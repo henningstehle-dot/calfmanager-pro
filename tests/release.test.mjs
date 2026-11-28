@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('Version 3.4.4 is consistent in the app and npm metadata', () => {
-  assert.match(read('../src/main.tsx'), /VERSION 3\.4\.4/);
-  assert.equal(JSON.parse(read('../package.json')).version, '3.4.4');
+test('Version 3.4.5 is consistent in the app and npm metadata', () => {
+  assert.match(read('../src/main.tsx'), /VERSION 3\.4\.5/);
+  assert.equal(JSON.parse(read('../package.json')).version, '3.4.5');
   const lock = JSON.parse(read('../package-lock.json'));
-  assert.equal(lock.version, '3.4.4');
-  assert.equal(lock.packages[''].version, '3.4.4');
+  assert.equal(lock.version, '3.4.5');
+  assert.equal(lock.packages[''].version, '3.4.5');
 });
 
 test('offline records are scoped to both user and farm', () => {
@@ -31,7 +31,7 @@ test('service worker only intercepts same-origin GET requests', () => {
 });
 
 test('service worker cache is versioned for this release', () => {
-  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-4-4/);
+  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-4-5/);
 });
 
 test('manifest exists and provides install metadata', () => {
@@ -57,4 +57,14 @@ test('workspace navigation hides weight page and provides birth weight and curve
  assert.match(code, /<MilkCurveChart drafts=\{pointDrafts\}/);
  assert.match(code, /name="birth_weight_kg"/);
  assert.match(read('../supabase/migration_3_2_4.sql'), /add column if not exists birth_weight_kg/);
+});
+
+test('health navigation is integrated without removing documentation', () => {
+ const code=read('../src/main.tsx');
+ assert.doesNotMatch(code.match(/const tabs=\[.*?\] as const;/)[0], /Gesundheit/);
+ assert.match(code, /page==='Aufgaben'&&taskView==='health'/);
+ assert.match(code, /page==='Aufgaben'&&taskView==='treatment'/);
+ assert.match(code, /settingsView==='medicines'/);
+ assert.match(code, /calfScope=\{calf.id\}/);
+ assert.match(code, /curveOpen&&editingCurveId===c.id/);
 });

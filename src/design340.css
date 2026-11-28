@@ -250,3 +250,6 @@
 .farmer-content .box-drag343{touch-action:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}
 .farmer-content .box-card.box-source344{outline:3px solid #236b43;outline-offset:-3px;background:#dcebd8}
 .farmer-content .box-card.box-drop344{outline:3px dashed #236b43;outline-offset:-3px;background:#edf7e9}
+
+@media(max-width:760px){.mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.curve-editing345 td{background:#fff0ef!important;border-top:2px solid #b42318;border-bottom:2px solid #b42318}.curve-editing345 td:first-child{border-left:2px solid #b42318}.curve-editing345 td:last-child{border-right:2px solid #b42318}.curve-editing345 button{color:#a11919;border-color:#b42318}

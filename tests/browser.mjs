@@ -344,7 +344,8 @@ async function groupAssignment(page, title, start, failFirst = false) {
 }
 
 async function treatmentFlow(page) {
-  await navigate(page, 'Gesundheit');
+  await navigate(page, 'Aufgaben');
+  await page.getByRole('button', {name:'Behandlungen planen',exact:true}).click();
   const treatment = page.locator('#treatment-planner-320');
   await treatment.getByLabel(/^Kalb/).selectOption(calf.id);
   await treatment.getByLabel(/^Vorlage/).selectOption(legacyTemplate.id);
@@ -402,7 +403,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.4.4', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.4.5', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -574,7 +575,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-4-4'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-4-5'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
