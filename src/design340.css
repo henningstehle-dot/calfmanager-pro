@@ -253,3 +253,4 @@
 
 @media(max-width:760px){.mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .curve-editing345 td{background:#fff0ef!important;border-top:2px solid #b42318;border-bottom:2px solid #b42318}.curve-editing345 td:first-child{border-left:2px solid #b42318}.curve-editing345 td:last-child{border-right:2px solid #b42318}.curve-editing345 button{color:#a11919;border-color:#b42318}
+.weaning-badge{display:inline-block;background:#e6f0ff;color:#174b88;border-radius:6px;padding:3px 7px;font-size:.78rem;margin:3px}.weaning-controls{margin:8px 0}.weaning-preview{border:1px solid #9bb9e0;border-radius:10px;padding:12px;margin:8px 0}.weaning-preview label{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}.weaning-preview input[type=checkbox]{width:20px;min-height:20px}
