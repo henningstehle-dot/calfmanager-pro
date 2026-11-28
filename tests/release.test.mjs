@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('Version 3.4.6 is consistent in the app and npm metadata', () => {
-  assert.match(read('../src/main.tsx'), /VERSION 3\.4\.6/);
-  assert.equal(JSON.parse(read('../package.json')).version, '3.4.6');
+test('Version 3.4.7 is consistent in the app and npm metadata', () => {
+  assert.match(read('../src/main.tsx'), /VERSION 3\.4\.7/);
+  assert.equal(JSON.parse(read('../package.json')).version, '3.4.7');
   const lock = JSON.parse(read('../package-lock.json'));
-  assert.equal(lock.version, '3.4.6');
-  assert.equal(lock.packages[''].version, '3.4.6');
+  assert.equal(lock.version, '3.4.7');
+  assert.equal(lock.packages[''].version, '3.4.7');
 });
 
 test('offline records are scoped to both user and farm', () => {
@@ -31,7 +31,7 @@ test('service worker only intercepts same-origin GET requests', () => {
 });
 
 test('service worker cache is versioned for this release', () => {
-  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-4-6/);
+  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-4-7/);
 });
 
 test('manifest exists and provides install metadata', () => {
@@ -67,4 +67,12 @@ test('health navigation is integrated without removing documentation', () => {
  assert.match(code, /settingsView==='medicines'/);
  assert.match(code, /calfScope=\{calf.id\}/);
  assert.match(code, /curveOpen&&editingCurveId===c.id/);
+});
+
+test('regular and weaning feeding share portion rounding including MAT and group totals',()=>{
+ const code=read('../src/main.tsx');
+ assert.match(code,/const plannedPortion=.*=>p\.liters===null\?0:roundFeedingPortion\(p\.liters\/p\.feedings\);/);
+ for(const name of ['whole','mat','powder','matPortions','matPowderPortions','portion']){
+  assert.match(code,new RegExp('const '+name+'=.*plannedPortion'));
+ }
 });
