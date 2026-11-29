@@ -273,3 +273,9 @@
 @media(max-width:360px){.farmer-content .topbar{padding-inline:8px;gap:4px}.farmer-content .topbar-heading{gap:5px}.farmer-content .topbar-title{gap:5px}}
 .task-treatment-details summary{cursor:pointer;font-size:12px;color:#42634e}
 .task-treatment-details small{display:block;overflow-wrap:anywhere}
+/* 3.5.6: version and connection status stacked on the right */
+.header-status356{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;white-space:nowrap}
+.farmer-content .topbar .topbar-account .header-status356 .test-pill{display:inline-flex;background:transparent;padding:0;color:#dce9df;font-size:10px}
+.farmer-content .header-status356 .topbar-sync{font-size:11px;margin:0}
+.header-status356 .topbar-sync small{display:none}
+@media(max-width:760px){.farmer-content .topbar{gap:5px;flex-wrap:nowrap}.farmer-content .topbar-heading{min-width:0}.farmer-content .topbar-title{font-size:clamp(11px,3.4vw,14px)}.farmer-content .topbar-account{gap:5px!important}.farmer-content .topbar .back-home{font-size:0;padding:5px;min-width:30px}.farmer-content .topbar .back-home svg{flex:none}.farmer-content .header-status356 .topbar-sync{font-size:10px}.farmer-content .topbar .topbar-account .header-status356 .test-pill{font-size:9px}}
