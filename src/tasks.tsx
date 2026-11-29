@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import {
   addTaskDays, dateInFarmTime, isActiveTaskCalf, maximumDailyTasks, maximumTaskDays,
-  taskCalfGroups, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
+  taskCalfGroups, taskDisplayName, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
   type FarmTask, type TaskBox, type TaskCalf, type TaskCategory, type TaskTemplate,
 } from './task-model';
 import type { FarmTasks } from './use-farm-tasks';
@@ -507,7 +507,7 @@ function TaskRows({ rows, tasks, boxes, onOpenCalf, visibleCategories, expanded,
           </summary>
           {taskWorkGroups(box.rows).map(group => <div className="task-work-group" key={group.key}>
             {box.id && due && group.rows.length > 1 && new Set(group.rows.map(row => row.calf_id)).size > 1 &&
-              <div className="task-box-batch"><strong>{group.rows[0].name}</strong>
+              <div className="task-box-batch"><strong>{taskDisplayName(group.rows[0])}</strong>
                 <small>{taskSummary(group.rows[0])}</small>
                 <button className="outline task-action" type="button" disabled={busy || !tasks.online}
                   aria-label={`${box.name}: ${group.rows[0].name} ${occurrenceLabel(group.rows[0])} für ${pluralCalves(group.rows.length)} abhaken`}
@@ -515,12 +515,12 @@ function TaskRows({ rows, tasks, boxes, onOpenCalf, visibleCategories, expanded,
               </div>}
             {group.rows.map(row => <div className="task-work-row" key={taskKey(row)}>
               <div className="task-info">
-                <strong>{row.name}{row.priority === 'urgent' && <span className="task-urgent">Dringend</span>}</strong>
+                <strong>{taskDisplayName(row)}{row.priority === 'urgent' && <span className="task-urgent">Dringend</span>}</strong>
                 {onOpenCalf && row.source !== "farm"
                   ? <button type="button" className="task-calf-link" onClick={() => onOpenCalf(row.calf_id)}>{row.ear_tag}</button>
                   : <span>{row.ear_tag}</span>}
                 {taskSummary(row) && <small>{taskSummary(row)}</small>}
-                {row.notes && <small>{row.notes}</small>}
+                {row.is_treatment && (taskDisplayName(row) !== row.name || row.notes) ? <details className="task-treatment-details"><summary>Details</summary><small>{row.name}</small>{row.notes && <small>{row.notes}</small>}</details> : row.notes && <small>{row.notes}</small>}
                 {row.category === 'completed' && completedLabel(row) && <small>{completedLabel(row)}</small>}
               </div>
               {row.category !== 'completed' && <div className="task-work-actions">

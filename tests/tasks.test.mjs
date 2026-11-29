@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   addTaskDays, cachedLegacyTasks, countDueTasks, dateInFarmTime,
-  taskCalfGroups, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
+  taskCalfGroups, taskDisplayName, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
 } from '../src/task-model.ts';
 
 const calves = [
@@ -85,4 +85,12 @@ test('farm-wide tasks appear in their own group without a calf', () => {
  assert.equal(tasksByBox([farm],[])[0].name,'Betrieb');
  assert.equal(countDueTasks([farm]),1);
  assert.notEqual(taskKey(farm),taskKey({...farm,occurrence:2}));
+});
+
+test('treatment display keeps duration but does not modify original task', () => {
+ const row = {name:'Holacour · 7 Tage · Tag 2/7 · Gabe 1/2',is_treatment:true};
+ assert.equal(taskDisplayName(row),'Holacour · 7 Tage');
+ assert.equal(row.name,'Holacour · 7 Tage · Tag 2/7 · Gabe 1/2');
+ assert.equal(taskDisplayName({...row,is_treatment:false}),row.name);
+ assert.equal(taskDisplayName({name:'Holacour',is_treatment:true}),'Holacour');
 });

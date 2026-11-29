@@ -190,3 +190,10 @@ export function taskWorkGroups(rows: FarmTask[]) {
   }
   return [...groups.entries()].map(([key, rows]) => ({ key, rows }));
 }
+
+/** Compact display only; original treatment text remains unchanged. */
+export function taskDisplayName(row: Pick<FarmTask, 'name' | 'is_treatment'>) {
+  if (!row.is_treatment) return row.name;
+  const duration = /\b\d+\s+Tag(?:e|en)?\b/i.exec(row.name);
+  return duration ? row.name.slice(0, duration.index + duration[0].length).trim() : row.name;
+}
