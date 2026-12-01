@@ -2,7 +2,7 @@ export type GeoHit={lat:string;lon:string;address?:Record<string,string>};
 const norm=(s:string)=>s.toLowerCase().normalize('NFKC').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]/gu,'');
 export function confirmedHit(hits:GeoHit[],street:string,zip:string){
  const parts=street.trim().match(/^(.*?)\s+(\d+\s*[a-z]?)$/i);if(!parts)return undefined;
- const valid=hits.filter(h=>{const a=h.address;if(!a||a.country_code!=='de'||a.postcode!==zip||norm(a.house_number??'')!==norm(parts[2]))return false;const road=a.road||a.pedestrian||a.residential||a.hamlet||a.village||a.suburb||'';return norm(road)===norm(parts[1])&&Number.isFinite(Number(h.lat))&&Number.isFinite(Number(h.lon))&&Number(h.lat)>=47&&Number(h.lat)<=56&&Number(h.lon)>=5&&Number(h.lon)<=16;});
+ const valid=hits.filter(h=>{const a=h.address;if(!a||a.country_code!=='de'||a.postcode!==zip||norm(a.house_number??'')!==norm(parts[2]))return false;const roads=[a.road,a.pedestrian,a.residential].filter(Boolean);const names=roads.length?roads:[a.hamlet,a.village,a.suburb,a.locality,a.neighbourhood].filter(Boolean);return names.some(road=>norm(road)===norm(parts[1]))&&Number.isFinite(Number(h.lat))&&Number.isFinite(Number(h.lon))&&Number(h.lat)>=47&&Number(h.lat)<=56&&Number(h.lon)>=5&&Number(h.lon)<=16;});
  const first=valid[0];if(!first||valid.some(h=>Math.hypot(Number(h.lat)-Number(first.lat),Number(h.lon)-Number(first.lon))>0.0005))return undefined;return first;
 }
 

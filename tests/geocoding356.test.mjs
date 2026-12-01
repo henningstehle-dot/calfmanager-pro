@@ -11,3 +11,8 @@ test('stored position is invalidated on address change',()=>{
  const row={farm_id:'a',street_address:'Gründlbach 2',postal_code:'95643',city:'Tirschenreuth',lat:49.9,lon:12.3};
  const farm={...row,id:'a'};assert.equal(matchesStored(row,farm),true);assert.equal(matchesStored(row,{...farm,street_address:'Gründlbach 10'}),false);assert.equal(matchesStored({...row,lat:0},farm),false);
 });
+test('rural address accepts matching locality only without explicit conflicting road',()=>{
+ const h={lat:'49.9',lon:'12.3',address:{country_code:'de',postcode:'95643',house_number:'2',village:'Tirschenreuth',hamlet:'Gründlbach'}};
+ assert.ok(confirmedHit([h],'Gründlbach 2','95643'));
+ assert.equal(confirmedHit([{...h,address:{...h.address,road:'Andere Straße'}}],'Gründlbach 2','95643'),undefined);
+});

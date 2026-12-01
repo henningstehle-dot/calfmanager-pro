@@ -279,3 +279,5 @@
 .farmer-content .header-status356 .topbar-sync{font-size:11px;margin:0}
 .header-status356 .topbar-sync small{display:none}
 @media(max-width:760px){.farmer-content .topbar{gap:5px;flex-wrap:nowrap}.farmer-content .topbar-heading{min-width:0}.farmer-content .topbar-title{font-size:clamp(11px,3.4vw,14px)}.farmer-content .topbar-account{gap:5px!important}.farmer-content .topbar .back-home{font-size:0;padding:5px;min-width:30px}.farmer-content .topbar .back-home svg{flex:none}.farmer-content .header-status356 .topbar-sync{font-size:10px}.farmer-content .topbar .topbar-account .header-status356 .test-pill{font-size:9px}}
+
+.admin-brand-logo{width:44px;height:44px;object-fit:contain;flex-shrink:0}.admin348 .topbar-title .header-logo{display:inline-block;width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-right:8px}
