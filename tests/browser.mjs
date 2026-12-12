@@ -347,14 +347,17 @@ async function treatmentFlow(page) {
   await navigate(page, 'Aufgaben');
   await page.getByRole('button', {name:'Behandlungen planen',exact:true}).click();
   const treatment = page.locator('#treatment-planner-320');
-  await treatment.getByLabel(/^Kalb/).selectOption(calf.id);
-  await treatment.getByLabel(/^Vorlage/).selectOption(legacyTemplate.id);
-  await treatment.getByLabel('Startdatum').fill(state.today);
-  const scheduled = page.waitForRequest(request => request.url().endsWith('/schedule_treatment_320'));
+  await treatment.getByRole('button',{name:'Behandlung planen',exact:true}).click();
+  await treatment.getByLabel(calf.ear_tag,{exact:true}).check();
+  await treatment.getByLabel('Behandlungsvorlage').selectOption(legacyTemplate.id);
+  await treatment.getByLabel('Beginn').fill(state.today);
+  await treatment.getByLabel('Menge je Anwendung').fill('1');
+  await treatment.getByLabel('Angaben nach tierärztlicher Vorgabe geprüft').check();
+  const scheduled = page.waitForRequest(request => request.url().endsWith('/schedule_treatment_359'));
   page.once('dialog', dialog => dialog.accept());
-  await treatment.getByRole('button', { name: 'Aufgaben nach Bestätigung planen' }).click();
+  await treatment.getByRole('button', { name: 'Behandlung planen (1)' }).click();
   await scheduled;
-  await treatment.getByText(/2 geplante Anwendungen erstellt/).waitFor();
+  await treatment.getByText(/2 Anwendungen geplant/).waitFor();
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
@@ -403,7 +406,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.8', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.9', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -575,7 +578,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-8'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-9'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

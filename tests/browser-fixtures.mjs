@@ -27,7 +27,7 @@ export const recurringTemplate = {
 };
 export const legacyTemplate = {
   id: '44444444-4444-4444-8444-222222222222', farm_id: farm.id, name: 'Bestehende Behandlung',
-  days: 2, times_per_day: 1, is_halocur: false, notes: null,
+  days: 2, times_per_day: 1, is_halocur: false, notes: null, archived_359: false, dose_359: null, unit_359: null,
 };
 
 function fixtureUser(id, role, first_name) {
@@ -298,6 +298,12 @@ export async function mockApi(request, response, state) {
         if (requestBody.p_assignment_id) state.assignments.find(item => item.id === requestBody.p_assignment_id).ended = true;
         else state.tables.calf_events.find(item => item.id === requestBody.p_event_id).task_status = 'cancelled';
         return json(200, null);
+      }
+      case 'schedule_treatment_359': {
+        assert.equal(requestBody.p_dose, 1);
+        assert.deepEqual(requestBody.p_calf_ids, [calf.id]);
+        requestBody.p_calf_id = requestBody.p_calf_ids[0];
+        // Existing fixture models the legacy scheduler invoked by the new RPC.
       }
       case 'schedule_treatment_320': {
         assert.equal(requestBody.p_template_id, legacyTemplate.id);
