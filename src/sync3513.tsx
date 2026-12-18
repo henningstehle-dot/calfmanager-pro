@@ -1,0 +1,39 @@
+import React,{useEffect,useRef,useState} from 'react'
+import type {SupabaseClient} from '@supabase/supabase-js'
+export const labels={CACHE:'Offline-Kopie konnte nicht gespeichert werden',READ:'Datenabruf fehlgeschlagen',SEND:'Übertragung unterbrochen',QUEUE:'Lokaler Speicher nicht verfügbar'}
+export type Issue=keyof typeof labels
+const last=new Map<Issue,number>()
+export function report(client:SupabaseClient,code:Issue){
+ if(!navigator.onLine||Date.now()-(last.get(code)||0)<60000)return
+ last.set(code,Date.now())
+ void client.rpc('sync_issue_3513',{p_code:code}).then(()=>{},()=>{})
+}
+type Props={online:boolean;busy:boolean;pending:number;saved:number|null;issues:Issue[];retry:()=>void}
+export function SyncStatus({online,busy,pending,saved,issues,retry}:Props){
+ const ref=useRef<HTMLDialogElement>(null)
+ const state=!online?'Offline':busy?'Synchronisiert …':issues.length?'Fehler':pending?pending+' offen':'Online'
+ const tone=!online?'offline':busy||(!issues.length&&pending)?'syncing':issues.length?'failed':'online'
+ return <><button type="button" className="topbar-sync sync13" onClick={()=>ref.current?.showModal()} aria-label={'Datenstatus: '+state}>
+ <span className={'topbar-sync-dot '+tone}/><span>{state}</span></button>
+ <dialog className="history12 status13" ref={ref} aria-label="Datenstatus">
+ <button className="close12" aria-label="Schließen" onClick={()=>ref.current?.close()}>×</button>
+ <h2>Datenstatus</h2><strong role="status">{state}</strong>
+ <p>Letzte Offline-Kopie von Bestand und Ereignissen<br/>{saved?new Date(saved).toLocaleString('de-DE'):'Noch keine Kopie vorhanden'}</p>
+ <p>Ausstehende lokale Gewichtseinträge: {pending}</p>
+ {issues.map(i=><p key={i} role="alert">{labels[i]} · {i}</p>)}
+ {!online&&<p>Gespeicherte Daten können veraltet sein. Bei erneuter Verbindung startet der Abgleich automatisch.</p>}
+ <button type="button" className="primary" disabled={!online||busy} onClick={retry}>Erneut abgleichen</button>
+ </dialog></>
+}
+type Row={latest:string;day:string;code:Issue;hits:number}
+export function SyncReport({client}:{client:SupabaseClient}){
+ const [rows,setRows]=useState<Row[]|null>(null)
+ const [failed,setFailed]=useState(false)
+ useEffect(()=>{let active=true
+ void client.rpc('sync_report_3513').then(({data,error})=>{if(active){setFailed(!!error);setRows(data??[])}})
+ return ()=>{active=false}
+ },[client])
+ return <section className="panel report13"><h3>Synchronisierung · letzte 30 Tage</h3>
+ {failed?<p>Protokoll nicht verfügbar. Verbindung und Migration 3.5.13 prüfen.</p>:!rows?<p>Wird geladen …</p>:!rows.length?<p>Keine Fehler gemeldet.</p>:rows.map(r=><p key={r.day+r.code}><b>{r.hits} × {labels[r.code]}</b><br/>{new Date(r.latest).toLocaleString('de-DE')} · {r.code}</p>)}
+ </section>
+}

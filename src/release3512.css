@@ -37,3 +37,11 @@ main.auth-video3511 .auth-hero .claim12 p{font-size:14px;max-width:50ch}
 .claim12 strong{font-size:clamp(10px,3vw,14px);letter-spacing:-.02em}
 main.auth-video3511 .auth-logo img{width:48px}
 }
+button.topbar-sync.sync13{border:none;background:none;cursor:pointer;color:inherit;padding:2px;font:inherit;font-size:12px}
+.sync13 .topbar-sync-dot.failed{background:#ff675f!important}
+.sync13 .topbar-sync-dot.offline{background:#ff993c!important}
+.sync13 .topbar-sync-dot.syncing{background:#ffd540!important}
+dialog.status13{position:fixed;inset:0;text-align:left;white-space:normal;color:#143923;text-transform:none;font-weight:400;letter-spacing:normal}
+.status13 .close12{font-size:24px}
+.status13 p[role=alert]{color:#a73524}
+.report13{margin-top:16px;max-height:360px;overflow:auto}
