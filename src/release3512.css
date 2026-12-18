@@ -1,0 +1,39 @@
+button.version12{cursor:pointer;border:none;font:inherit;white-space:nowrap;line-height:1.4}
+button.version12:hover{text-decoration:underline}
+.history12,.update12{box-sizing:border-box;width:min(420px,calc(100vw - 28px));border-radius:22px;border:1px solid #dfeae3;background:white;color:#193e31;box-shadow:0 12px 52px #03271938;text-align:left;line-height:1.5;font-size:15px}
+dialog.history12{margin:auto;padding:24px;max-height:85dvh;overflow:auto}
+.history12::backdrop{background:#03271980}
+.history12 h2{margin:0 0 16px;font-size:23px}
+.history12 h3{margin:16px 0 4px;border-top:1px solid #dde7e2;padding-top:12px;font-size:16px;color:#0a603e}
+.history12 p,.prompt12 p{margin:4px 0 10px;color:#466255}
+.history12 .close12{float:right;background:none;color:#194631;border:0;padding:4px;cursor:pointer}
+aside.update12{position:fixed;z-index:100001;bottom:calc(16px + env(safe-area-inset-bottom));right:14px;padding:18px}
+.prompt12 strong,.prompt12 div{display:flex;align-items:center;gap:8px}
+.prompt12 div{justify-content:flex-end;flex-wrap:wrap}
+.prompt12 button{border:0;border-radius:12px;padding:12px;background:#edf4ee;color:#165237;cursor:pointer;font-weight:650}
+.prompt12 button:last-child{background:#095636;color:white}
+.shell12{width:min(90%,560px);margin:14vh auto;color:#164e37}
+.shell12 i,.curve12{display:block;border-radius:14px;background:linear-gradient(100deg,#e1ebe4,#f5faf6,#e1ebe4);background-size:230% 100%;animation:shine12 1.7s ease infinite;margin-top:14px;padding:18px}
+.shell12 i:nth-child(3){height:120px}
+.shell12 i:last-child{width:64%}
+@keyframes shine12{to{background-position:-230% 0}}
+@media(prefers-reduced-motion:reduce){.shell12 i,.curve12{animation:none}}
+body .notice.feedback12{display:flex;gap:10px;align-items:center;background:#edf5fa;color:#225474;border:1px solid #cfe0ec;padding:12px;border-radius:14px;text-align:left;margin:12px 0}
+body .notice.feedback12.problem{background:#fff2ed;color:#922e1c;border-color:#efc4b8}
+body .notice.feedback12.success{background:#e8f7ed;color:#0a5734;border-color:#badfc5}
+.feedback12 span{flex:1;overflow-wrap:anywhere}
+body .notice.feedback12 button{background:transparent;color:inherit;border:0;padding:5px;cursor:pointer}
+.auth-video3511 .auth-hero .claim12 p{font-size:clamp(16px,1.35vw,22px);max-width:49ch;margin:16px 0 10px;line-height:1.4}
+.claim12 strong{display:block;font-size:clamp(13px,1.06vw,18px);color:#e2f5c2}
+main.auth-video3511 .auth-hero .film3511::after{background:linear-gradient(transparent 35%,#032a1e45 56%,#032a1ef5)}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+main.auth-video3511 .auth-hero .film3511::after{background:linear-gradient(transparent 25%,#032a1ed9 85%,#032a1ef5)}
+.auth-video3511 .auth-hero .claim12 p{font-size:15px;margin:6px 0}
+}
+@media(max-width:600px),(max-height:500px) and (pointer:coarse){
+main.auth-video3511 .hof-toggle{display:none}
+main.auth-video3511 .auth-hero{height:auto;min-height:clamp(290px,40svh,380px);padding:112px 5vw 38px}
+main.auth-video3511 .auth-hero .claim12 p{font-size:14px;max-width:50ch}
+.claim12 strong{font-size:clamp(10px,3vw,14px);letter-spacing:-.02em}
+main.auth-video3511 .auth-logo img{width:48px}
+}
