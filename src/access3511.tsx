@@ -32,10 +32,24 @@ export function EmergencySwitch({client}:{client:SupabaseClient}){
 }
 
 export function LoginFilm(){
- const [play,setPlay]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator as any).connection?.saveData)
+ const video=React.useRef<HTMLVideoElement>(null)
+ const [load,setLoad]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator as any).connection?.saveData)
+ const [playing,setPlaying]=useState(false)
+ const [failed,setFailed]=useState(false)
  const base=import.meta.env.BASE_URL
- return <div className="film3511" aria-hidden="true">
-   <img src={base+'login-poster.jpg'} alt=""/>
-   {play&&<video muted autoPlay playsInline loop poster={base+'login-poster.jpg'} src={base+'login-video.mp4'} onError={()=>setPlay(false)}/>}
- </div>
+ function toggle(){
+   if(!load){setLoad(true);return}
+   if(playing)video.current?.pause()
+   else void video.current?.play().catch(()=>setPlaying(false))
+ }
+ const label=playing?'Video pausieren':'Video abspielen'
+ return <>
+   <div className="film3511" aria-hidden="true">
+     <img src={base+'login-poster.jpg'} alt=""/>
+     {load&&!failed&&<video ref={video} muted autoPlay playsInline loop poster={base+'login-poster.jpg'} src={base+'hof-kalber.mp4'} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>setFailed(true)}/>}
+   </div>
+   {!failed&&<button type="button" className="hof-toggle" aria-label={label} title={label} onClick={toggle}>
+    <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="currentColor"><path d={playing?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2L18 10 5 18Z'}/></svg>
+   </button>}
+ </>
 }
