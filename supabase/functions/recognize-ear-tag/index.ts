@@ -13,6 +13,8 @@ Deno.serve(async req=>{
   const sb=createClient(url,anon,{global:{headers:{Authorization:`Bearer ${jwt}`}}});
   const {data:{user},error}=await sb.auth.getUser(jwt);
   if(error||!user)return respond({error:'Nicht angemeldet'},401);
+  const access=await sb.rpc('cm_allowed_3511');
+  if(access.error||access.data!==true)return respond({error:'Zugang vorübergehend gesperrt.'},403);
   const key=Deno.env.get('GOOGLE_VISION_API_KEY');
   if(!key)return respond({error:'Online-OCR ist noch nicht eingerichtet'},503);
   const body=await req.json();const img=body?.image_base64;
