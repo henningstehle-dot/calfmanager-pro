@@ -22,52 +22,124 @@ export function ReleasePanel({blocked}:{blocked:boolean}){
  const [later,setLater]=useState(false)
  const [notice,setNotice]=useState('')
  const [activating,setActivating]=useState(false)
- const edited=useRef(false)
+ const edited=useRef(0)
+ const blockedNow=useRef(blocked)
+ blockedNow.current=blocked
+ const [result,setResult]=useState('')
+ const [checking,setChecking]=useState(false)
+ const manual=useRef(()=>setResult('Updateprüfung ist hier nicht verfügbar.'))
+ const applying=useRef(false)
+ const alive=useRef(true)
  useEffect(()=>{
   const open=()=>modal.current?.showModal()
-  const mark=()=>{edited.current=true}
+  const mark=()=>{edited.current++}
   window.addEventListener('cm-history',open)
   document.addEventListener('input',mark,true)
   document.addEventListener('change',mark,true)
   return ()=>{window.removeEventListener('cm-history',open);document.removeEventListener('input',mark,true);document.removeEventListener('change',mark,true)}
  },[])
  useEffect(()=>{
+  alive.current=true
   if(!('serviceWorker' in navigator))return
-  let stopped=false,last=0
+  let stopped=false,last=-Infinity
   let reg:ServiceWorkerRegistration|undefined
+  let running=false
+  const tracked=new WeakSet<ServiceWorker>()
+  let initial=navigator.serviceWorker.controller
+  const offer=(next:ServiceWorker)=>{
+   if(stopped)return
+   setWorker(old=>old===next?old:next)
+   setResult('')
+  }
   const inspect=()=>{
    if(stopped||!reg)return
-   if(reg.waiting && navigator.serviceWorker.controller)setWorker(reg.waiting)
+   if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting)
    const next=reg.installing
-   if(next)next.onstatechange=()=>{
-    if(!stopped&&next.state==='installed'&&navigator.serviceWorker.controller)setWorker(next)
+   if(!next||tracked.has(next))return
+   tracked.add(next)
+   const state=()=>{
+    if(stopped)return
+    if(next.state==='installed'&&navigator.serviceWorker.controller){
+     setLater(false);setNotice('');offer(next)
+    }
+    if(next.state==='redundant'&&!reg?.waiting){
+     setWorker(old=>old===next?null:old)
+     setResult('Download fehlgeschlagen. Bitte die Verbindung prüfen und erneut suchen.')
+    }
+    if(next.state==='activated'&&!initial){initial=next;setResult('')}
    }
+   next.addEventListener('statechange',state)
+   state()
   }
-  const check=()=>{
-   if(reg&&!document.hidden&&navigator.onLine&&Date.now()-last>60000){
-    last=Date.now()
-    void reg.update().catch(()=>{last=0})
+  const changed=()=>{
+   const current=navigator.serviceWorker.controller
+   if(current&&initial&&current!==initial&&!applying.current){
+    offer(current);setLater(false);setNotice('Das Update ist bereit. Nach dem Speichern kannst du neu laden.')
    }
+   if(current)initial=current
   }
-  void navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js',{scope:import.meta.env.BASE_URL,updateViaCache:'none'}).then(r=>{
-   if(stopped)return
-   reg=r;inspect();r.addEventListener('updatefound',inspect)
-  }).catch(console.warn)
-  const timer=setInterval(check,30*60*1000)
-  window.addEventListener('online',check);document.addEventListener('visibilitychange',check)
-  return ()=>{stopped=true;clearInterval(timer);reg?.removeEventListener('updatefound',inspect);window.removeEventListener('online',check);document.removeEventListener('visibilitychange',check)}
+  const check=async(explicit=false)=>{
+   if(stopped||running||(!explicit&&document.hidden))return
+   if(!navigator.onLine){if(explicit)setResult('Offline. Bitte stelle für die Updateprüfung eine Verbindung her.');return}
+   if(!explicit&&performance.now()-last<60000)return
+   running=true;last=performance.now()
+   if(explicit){setChecking(true);setResult('')}
+   try{
+    if(!reg){
+     const r=await navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js',{scope:import.meta.env.BASE_URL,updateViaCache:'none'})
+     if(stopped)return
+     reg=r;r.addEventListener('updatefound',inspect)
+    }else if(!reg.installing&&!reg.waiting)await reg.update()
+    if(stopped)return
+    inspect()
+    if(explicit&&!reg.waiting)setResult(reg.installing?'Download läuft …':'Keine neuere Version gefunden.')
+   }catch{
+    if(!stopped)setResult('Updateprüfung fehlgeschlagen. Bitte die Verbindung prüfen und erneut versuchen.')
+   }finally{running=false;if(!stopped)setChecking(false)}
+  }
+  manual.current=()=>{void check(true)}
+  const auto=()=>{void check()}
+  const online=()=>{last=-Infinity;auto()}
+  navigator.serviceWorker.addEventListener('controllerchange',changed)
+  auto()
+  const timer=setInterval(auto,15*60*1000)
+  window.addEventListener('online',online);window.addEventListener('focus',auto);document.addEventListener('visibilitychange',auto)
+  return ()=>{alive.current=false;stopped=true;clearInterval(timer);reg?.removeEventListener('updatefound',inspect);navigator.serviceWorker.removeEventListener('controllerchange',changed);window.removeEventListener('online',online);window.removeEventListener('focus',auto);document.removeEventListener('visibilitychange',auto)}
  },[])
+ function safe(){
+  if(!navigator.onLine){setNotice('Offline. Bitte erst wieder online gehen.');return false}
+  if(blockedNow.current||document.querySelector('form[aria-busy=true]')){setNotice('Bitte zuerst die Speicherung und Synchronisierung abschließen.');return false}
+  if(document.querySelector('form[data-changed18],[data-unsaved26=true]')){setNotice('Bitte offene Eingaben zuerst speichern oder bewusst verwerfen.');return false}
+  return true
+ }
  async function apply(){
-  if(!worker||activating)return
-  if(blocked||!navigator.onLine){setNotice('Bitte zuerst online gehen und die Synchronisierung abschließen.');return}
-  if(!await ask18(edited.current?'Du hast Eingaben gemacht. Ungespeicherte Änderungen gehen beim Neuladen verloren. Alles gespeichert und jetzt aktualisieren?':'Die App wird neu geladen. Hast du alles gespeichert?'))return
-  if(worker.state==='activated'){location.reload();return}
-  if(worker.state!=='installed'){setNotice('Bitte später erneut versuchen.');return}
-  setActivating(true)
-  const done=()=>{if(worker.state==='activated')location.reload()}
+  if(!worker||applying.current||!safe())return
+  const revision=edited.current
+  if(!await ask18(revision?'Bitte prüfe deine Eingaben. Beim Neuladen gehen ungespeicherte Änderungen verloren.':'Die App wird neu geladen. Hast du alles gespeichert?','Jetzt aktualisieren','Update installieren?','Zurück'))return
+  if(!alive.current||!safe())return
+  const reload=()=>{
+   if(!alive.current||!safe())return
+   if(edited.current!==revision){setNotice('Neue Eingaben erkannt. Bitte zuerst speichern.');return}
+   location.reload()
+  }
+  if(worker.state==='activated'){reload();return}
+  if(worker.state!=='installed'){setWorker(null);setResult('Update nicht mehr verfügbar. Bitte erneut suchen.');manual.current();return}
+  applying.current=true;setActivating(true)
+  const finish=(message:string)=>{
+   clearTimeout(timer);worker.removeEventListener('statechange',done)
+   applying.current=false
+   if(!alive.current)return
+   setActivating(false)
+   if(message)setNotice(message)
+   else reload()
+  }
+  const done=()=>{
+   if(worker.state==='activated')finish('')
+   else if(worker.state==='redundant')finish('Update wurde ersetzt. Bitte erneut prüfen.')
+  }
+  const timer=setTimeout(()=>finish('Das Update dauert länger als erwartet. Bitte erneut versuchen.'),12000)
   worker.addEventListener('statechange',done)
-  worker.postMessage({type:'APPLY_RELEASE'})
-  setTimeout(()=>{worker.removeEventListener('statechange',done);setActivating(false);setNotice('Bitte die App nach dem Speichern schließen und neu öffnen.')},12000)
+  try{worker.postMessage({type:'APPLY_RELEASE'})}catch{finish('Aktualisierung fehlgeschlagen. Bitte erneut versuchen.')}
  }
  const prompt=<div className="prompt12"><strong><Download size={18}/> Neue Version verfügbar</strong>
  <p role="status">{notice||'Speichere deine Eingaben vor dem Aktualisieren.'}</p>
@@ -78,8 +150,8 @@ export function ReleasePanel({blocked}:{blocked:boolean}){
  <dialog ref={modal} className="history12" aria-labelledby="history-title">
  <button className="close12" aria-label="Schließen" onClick={()=>modal.current?.close()}><X/></button>
  <h2 id="history-title">Was ist neu?</h2>
- {worker&&prompt}
- <h3>3.5.25 · Aktuell installiert</h3><p>Auf dem Smartphone ist der Onlinestatus wieder transparent. Im Datenstatus findest du den Zeitpunkt der letzten Offline-Kopie und offene Einträge getrennt. Zusätzliche Browsertests prüfen wichtige Bedienabläufe vor der Veröffentlichung.</p><h3>3.5.24</h3><p>Die Ansicht lässt sich auf dem Smartphone vergrößern. Statusangaben, ausgewählte Schaltflächen und der Tastaturfokus sind deutlicher erkennbar. Im Kälberprofil wechseln die Pfeiltasten zwischen den Reitern, Enter öffnet die Auswahl.</p><h3>3.5.23</h3><p>Nach dem Schließen des Profils findest du deine Stelle in der Liste wieder. Bestand und Archiv behalten ihre eigene Suche und Sortierung. Aktive Filter lassen sich mit einem Tipp zurücksetzen.</p><h3>3.5.22</h3><p>Beim Speichern sind die Eingaben vor versehentlichen Änderungen geschützt. Bei fehlender Verbindung bleiben sie im geöffneten Formular erhalten. Hinweise direkt im Formular helfen beim nächsten Schritt.</p><h3>3.5.21</h3><p>Bei schwachem Empfang wiederholt die geöffnete App fehlgeschlagene Abrufe und ausstehende Gewichtsübertragungen. Der Datenstatus zeigt den nächsten Versuch an.</p><h3>3.5.20</h3><p>Kleineres Anmeldevideo auf schmalen Bildschirmen, verlustfrei komprimiertes Logo und weniger Datenabfragen beim Start und beim Seitenwechsel.</p><h3>3.5.19</h3><p>Zentrierte Profilreiter, besser lesbare Gesundheitsampel, deutsche Datumsangaben und verbesserte Formularhinweise. Lange Seiten bieten einen Sprung nach oben.</p><h3>3.5.18</h3><p>Bestätigungen im App-Design, Schutz vor dem Verwerfen von Eingaben und klarere Hinweise zum Datenabgleich.</p><h3>3.5.17</h3><p>Systemwarnungen per E-Mail, täglicher Speicherverlauf und verständliche Sicherungsdetails für die Administration.</p><h3>3.5.16</h3><p>Im Systemstatus können Plattform-Admins Sicherungsstände einsehen, die Wiederherstellung testen und Systemwarnungen prüfen.</p><h3>3.5.15</h3><p>Geräte und Anmeldungen im Profil, optionaler zweiter Faktor für Plattform-Admins und geplante Wartungszeiten.</p><h3>3.5.14</h3><p>Durchgängiges Video auf der Anmeldeseite. Nutzungsübersicht und Registrierungs-E-Mails für die Administration.</p><h3>3.5.13</h3><p>Tippe auf den Datenstatus für die letzte Offline-Kopie und einen neuen Abgleich. Neue Kälberszenen auf der Anmeldeseite.</p><h3>3.5.12</h3><p>Die App sucht automatisch nach Updates. Tippe auf die Versionsnummer, um die Neuerungen zu lesen oder ein Update nachzuholen.</p>
+ {worker?prompt:<div className="check26"><button className="outline" type="button" disabled={checking} onClick={()=>manual.current()}>{checking?'Suche läuft …':'Nach Updates suchen'}</button><p role="status">{result}</p></div>}
+ <h3>3.5.26 · Aktuell installiert</h3><p>Unter „Was ist neu?“ kannst du nach Updates suchen. Die App prüft vor dem Neuladen, ob Eingaben oder Übertragungen offen sind.</p><h3>3.5.25</h3><p>Auf dem Smartphone ist der Onlinestatus wieder transparent. Im Datenstatus findest du den Zeitpunkt der letzten Offline-Kopie und offene Einträge getrennt. Zusätzliche Browsertests prüfen wichtige Bedienabläufe vor der Veröffentlichung.</p><h3>3.5.24</h3><p>Die Ansicht lässt sich auf dem Smartphone vergrößern. Statusangaben, ausgewählte Schaltflächen und der Tastaturfokus sind deutlicher erkennbar. Im Kälberprofil wechseln die Pfeiltasten zwischen den Reitern, Enter öffnet die Auswahl.</p><h3>3.5.23</h3><p>Nach dem Schließen des Profils findest du deine Stelle in der Liste wieder. Bestand und Archiv behalten ihre eigene Suche und Sortierung. Aktive Filter lassen sich mit einem Tipp zurücksetzen.</p><h3>3.5.22</h3><p>Beim Speichern sind die Eingaben vor versehentlichen Änderungen geschützt. Bei fehlender Verbindung bleiben sie im geöffneten Formular erhalten. Hinweise direkt im Formular helfen beim nächsten Schritt.</p><h3>3.5.21</h3><p>Bei schwachem Empfang wiederholt die geöffnete App fehlgeschlagene Abrufe und ausstehende Gewichtsübertragungen. Der Datenstatus zeigt den nächsten Versuch an.</p><h3>3.5.20</h3><p>Kleineres Anmeldevideo auf schmalen Bildschirmen, verlustfrei komprimiertes Logo und weniger Datenabfragen beim Start und beim Seitenwechsel.</p><h3>3.5.19</h3><p>Zentrierte Profilreiter, besser lesbare Gesundheitsampel, deutsche Datumsangaben und verbesserte Formularhinweise. Lange Seiten bieten einen Sprung nach oben.</p><h3>3.5.18</h3><p>Bestätigungen im App-Design, Schutz vor dem Verwerfen von Eingaben und klarere Hinweise zum Datenabgleich.</p><h3>3.5.17</h3><p>Systemwarnungen per E-Mail, täglicher Speicherverlauf und verständliche Sicherungsdetails für die Administration.</p><h3>3.5.16</h3><p>Im Systemstatus können Plattform-Admins Sicherungsstände einsehen, die Wiederherstellung testen und Systemwarnungen prüfen.</p><h3>3.5.15</h3><p>Geräte und Anmeldungen im Profil, optionaler zweiter Faktor für Plattform-Admins und geplante Wartungszeiten.</p><h3>3.5.14</h3><p>Durchgängiges Video auf der Anmeldeseite. Nutzungsübersicht und Registrierungs-E-Mails für die Administration.</p><h3>3.5.13</h3><p>Tippe auf den Datenstatus für die letzte Offline-Kopie und einen neuen Abgleich. Neue Kälberszenen auf der Anmeldeseite.</p><h3>3.5.12</h3><p>Die App sucht automatisch nach Updates. Tippe auf die Versionsnummer, um die Neuerungen zu lesen oder ein Update nachzuholen.</p>
  <p>Überarbeitete Anmeldung, Ladeanzeigen und Rückmeldungen.</p>
  <h3>3.5.11</h3><p>Hofvideo mit Kälbern, vereinfachter Live Showcase und Not-Aus für Plattform-Admins.</p>
  <h3>3.5.10</h3><p>Live Showcase mit aktuellen Kennzahlen im Administrator-Dashboard.</p>

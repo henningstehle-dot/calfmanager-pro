@@ -55,7 +55,44 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_STATUS_ONLY){
+  if(process.env.CM_UPDATE_ONLY){
+    state=makeFixture();
+    await withPage(browser,mobile,async(page,context)=>{
+      await login(page,app,owner);
+      await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+      const history=()=>page.evaluate(()=>window.dispatchEvent(new Event('cm-history')));
+      const dialog=page.locator('dialog[aria-labelledby=history-title]');
+      await history();
+      await context.setOffline(true);
+      await dialog.getByText('Nach Updates suchen',{exact:true}).click();
+      await dialog.getByText(/Offline. Bitte stelle/).waitFor();
+      await context.setOffline(false);
+      await dialog.locator('.close12').click();
+      await navigate(page,'Kälber');
+      await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+      const ear=page.locator('.calf-entry-dialog input[name=ear_tag]');
+      await ear.fill('97531');
+      state.upgrade26=true;
+      await history();
+      await dialog.getByText('Nach Updates suchen',{exact:true}).click();
+      await dialog.getByText('Jetzt aktualisieren').click();
+      await dialog.getByText(/Bitte offene Eingaben/).waitFor();
+      await dialog.getByText('Später').click();
+      assert.equal(await ear.inputValue(),'97531');
+      await page.locator('.calf-entry-dialog').getByText('Abbrechen').click();
+      await page.locator('.confirm18 .yes18').click();
+      await history();
+      await dialog.getByText('Jetzt aktualisieren').click();
+      await page.locator('.confirm18 .stay18').click();
+      await dialog.getByText('Jetzt aktualisieren').click();
+      await Promise.all([page.waitForEvent('domcontentloaded'),page.locator('.confirm18 .yes18').click()]);
+      await page.waitForFunction(async()=> (await caches.keys()).includes('calfmanager-shell-test26'));
+      await context.setOffline(true);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.locator('.sync13').getByText('Offline',{exact:true}).waitFor();
+      console.log('Update mit offenen Eingaben, Abbruch, Aktivierung und Offline-Start OK');
+    });
+  }else if(process.env.CM_STATUS_ONLY){
     for(const device of [{...mobile,viewport:{width:320,height:640}},mobile,{viewport:{width:768,height:1024}},desktop]){
       state=makeFixture();
       await withPage(browser,device,async(page,context)=>{
@@ -346,6 +383,10 @@ async function serve(request, response) {
     if (error.code === 'ENOENT') return null;
     throw error;
   });
+  if(relativePath==='sw.js'&&state.upgrade26&&data){
+    response.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(data.toString().replace(/const CACHE='[^']+';/,"const CACHE='calfmanager-shell-test26';"));
+    return;
+  }
   if (data === null) response.writeHead(404).end();
   else response.writeHead(200, { 'Content-Type': mimeTypes[extname(relativePath)] ?? 'application/octet-stream' }).end(data);
 }
@@ -623,7 +664,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.25', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.26', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -792,7 +833,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-25'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-26'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

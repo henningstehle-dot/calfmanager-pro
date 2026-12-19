@@ -56,3 +56,5 @@ dialog.status13{position:fixed;inset:0;text-align:left;white-space:normal;color:
 .row14 meter{width:100%;height:14px}
 .row14 meter::-webkit-meter-optimum-value{background:#16714b}
 .old14{color:#995010}
+.history12 .check26 button{background:#edf6ef;color:#194631;border:1px solid #c9ded1;border-radius:12px;width:100%;padding:12px;min-height:44px;font-weight:650}
+.history12 .check26 p:empty{display:none}
