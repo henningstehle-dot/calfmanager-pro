@@ -1,4 +1,6 @@
 # CalfManager Pro 3.5.26
+ 
+Tablet-Korrektur für 3.5.26. Der Onlinestatus erscheint bei allen Bildschirmbreiten transparent. Bei bereits installierter 3.5.26 über die Versionsnummer nach Updates suchen. Die Versionsnummer bleibt gleich.
 
 ## Installation ab 3.5.25
 

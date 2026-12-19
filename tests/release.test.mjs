@@ -31,7 +31,7 @@ test('service worker only intercepts same-origin GET requests', () => {
 });
 
 test('service worker cache is versioned for this release', () => {
-  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-5-26/);
+  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-5-26-tablet/);
 });
 
 test('manifest exists and provides install metadata', () => {

@@ -1,8 +1,6 @@
-@media(max-width:760px){
- body .app .topbar .header-status356 button.topbar-sync.sync13{
+body .app .topbar .header-status356 button.topbar-sync.sync13{
   background:transparent!important;color:#e0eee4!important;box-shadow:none;border:0
  }
-}
 body .app dialog.status13[open]{
  display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:clamp(16px,5vw,24px);
  font-size:1rem;line-height:1.45;overflow-wrap:anywhere;overscroll-behavior:contain

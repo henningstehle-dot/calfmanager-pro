@@ -93,13 +93,13 @@ try {
       console.log('Update mit offenen Eingaben, Abbruch, Aktivierung und Offline-Start OK');
     });
   }else if(process.env.CM_STATUS_ONLY){
-    for(const device of [{...mobile,viewport:{width:320,height:640}},mobile,{viewport:{width:768,height:1024}},desktop]){
+    for(const device of [{...mobile,viewport:{width:320,height:640}},mobile,...[[768,1024],[820,1180],[1024,768],[1180,820],[1280,800],[1366,1024]].map(([width,height])=>({...mobile,viewport:{width,height}})),desktop]){
       state=makeFixture();
       await withPage(browser,device,async(page,context)=>{
         await login(page,app,owner);
         const trigger=page.locator('.sync13');
         await trigger.getByText('Online',{exact:true}).waitFor();
-        if(device.viewport.width<=760)assert.equal(await trigger.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+        assert.equal(await trigger.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
         await trigger.click();
         const dialog=page.getByRole('dialog',{name:'Datenstatus'});
         const retry=dialog.getByRole('button',{name:'Erneut abgleichen'});
@@ -833,7 +833,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-26'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-26-tablet'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
