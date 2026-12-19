@@ -1,0 +1,14 @@
+.password15{display:block;position:relative;width:100%}
+.password15 input{padding-right:48px!important;width:100%;margin:0}
+.password15 button[type=button]{position:absolute;inset:0 0 0 auto;width:44px;min-height:0;padding:0;border:none;background:transparent;color:#275c4a;display:grid;place-items:center;box-shadow:none}
+.security15{margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.security15 details,.line15{border-top:1px solid #dce7df;padding:12px 0}
+.security15 summary{cursor:pointer;font-weight:700;color:#205d47}
+.line15,.factor15,.times15{display:grid;gap:8px;min-width:0}
+.times15{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:12px 0}
+.times15 input,.times15 label{min-width:0;width:100%}
+.security15 button,.gate15 button{margin:6px 6px 6px 0}
+.factor15 img{width:220px;max-width:100%;background:white;padding:12px;justify-self:center}
+.hint15{grid-column:1/-1;background:#fff2cb;color:#653d06;padding:12px 16px;border-radius:12px;margin:10px 0}
+.gate15{min-height:100dvh;display:grid;place-items:center;padding:16px}
+.gate15>.panel{width:min(100%,430px);padding:24px}
