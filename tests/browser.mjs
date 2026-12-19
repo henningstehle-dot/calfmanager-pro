@@ -64,7 +64,11 @@ try {
         await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
         const form=page.locator('.calf-entry-dialog');
         const ear=form.locator('input[name=ear_tag]');
+        await ear.fill('');
+        await ear.evaluate(e=>e.reportValidity());
+        assert.ok(await ear.evaluate(e=>e.classList.contains('check19')));
         await ear.fill('123456');
+        assert.equal(await ear.evaluate(e=>e.classList.contains('check19')),false);
         const val=await ear.inputValue();
         assert.ok(val.length);
         const close=form.getByRole('button',{name:'Abbrechen'});
@@ -82,6 +86,16 @@ try {
         await page.locator('.yes18').click();
         await form.waitFor({state:'detached'});
         await page.getByRole('button',{name:calf.ear_tag,exact:true}).first().click();
+        await page.getByText('Geburt: 01.01.2026',{exact:true}).waitFor();
+        assert.equal(await page.locator('.desktop-brand-version').count(),0);
+        const tabs=page.locator('.calf-profile-tabs button');
+        assert.equal(await tabs.count(),5);
+        for(const diff of await tabs.evaluateAll(items=>items.map(el=>{
+          const r=document.createRange();r.selectNodeContents(el);
+          const t=r.getBoundingClientRect(),b=el.getBoundingClientRect();
+          return [Math.abs(t.left+t.right-b.left-b.right)/2,Math.abs(t.top+t.bottom-b.top-b.bottom)/2]
+        })))assert.ok(diff[0]<2&&diff[1]<3,JSON.stringify(diff));
+        assert.equal(await page.locator('.health-choice.selected').evaluate(e=>getComputedStyle(e).opacity),'1');
         await page.getByRole('button',{name:'Aufgabe',exact:true}).last().click();
         const task=page.locator('.task-dialog');
         await task.getByLabel('Bemerkung').fill('Kontrolle');
@@ -451,7 +465,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.18', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.19', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -620,7 +634,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-18'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-19'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

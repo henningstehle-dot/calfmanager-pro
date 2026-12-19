@@ -3,7 +3,7 @@ import React,{useEffect,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 import {Eye,EyeOff} from 'lucide-react'
 type Props={client:SupabaseClient}
-const stamp=(v:string)=>new Date(v).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})
+const stamp=(v:string)=>new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
 export function Password15(props:React.InputHTMLAttributes<HTMLInputElement>){
  const [show,set]=useState(false)
  return <span className="password15"><input {...props} type={show?'text':'password'} onBlur={()=>set(false)}/>
@@ -79,7 +79,7 @@ function local(min:number){
  const d=new Date(Date.now()+min*60000)
  return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
 }
-export function Maintenance({client}:Props){
+export function Maintenance({client,actorId,actorName,actors}:Props&{actorId:string;actorName:string;actors:Record<string,string>}){
  const [w,set]=useState<Window15|null>(null),[log,show]=useState<Audit[]>([])
  const [start,from]=useState(()=>local(10)),[end,to]=useState(()=>local(40))
  const [msg,note]=useState(''),[busy,lock]=useState(true)
@@ -106,7 +106,7 @@ export function Maintenance({client}:Props){
  {w&&<button className="outline" disabled={busy} onClick={()=>change(true)}>Wartung aufheben</button>}
  <p role="status">{msg}</p>
  <details><summary>Protokoll · Wartung und Not-Aus</summary>{log.length===0&&<p>Keine Einträge geladen.</p>}
- {log.map((x,i)=><div className="line15" key={i}><b>{x.action} · {stamp(x.at)}</b><small>Admin-ID {x.actor}</small></div>)}</details></section>
+ {log.map((x,i)=><div className="line15" key={i}><b>{x.action} · {stamp(x.at)}</b><details className="audit19"><summary>{actors[x.actor]||(x.actor===actorId?actorName:'Name nicht verfügbar')} · ID anzeigen</summary><code>{x.actor}</code></details></div>)}</details></section>
 }
 export function WindowHint({client}:Props){
  const [w,set]=useState<Window15|null>(null)

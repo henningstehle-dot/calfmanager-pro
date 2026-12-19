@@ -13,7 +13,7 @@ export const label17=(k:string)=>labels[k]||k
 type Point={day:string;bytes:number;copies:number}
 type Data={history:Point[];checked:string;ready:boolean;problems:string[];test:boolean;accepted:string|null;requested:string|null;attempts:number;claimed:boolean}
 const size=(n:number)=>(n/1048576).toLocaleString('de-DE',{maximumFractionDigits:2})+' MiB'
-const stamp=(v:string)=>new Date(v).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})
+const stamp=(v:string)=>new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
 export function Report17({client}:{client:SupabaseClient}){
  const [data,set]=useState<Data|null>(null),[busy,lock]=useState(false),[message,note]=useState(''),[fail,bad]=useState(false)
  async function read(){
@@ -55,7 +55,7 @@ export function Report17({client}:{client:SupabaseClient}){
  <article><h3><TrendingUp size={21}/> Datenbankgröße</h3>
  {last?<><strong className="total17">{size(last.bytes)}</strong>
  <p>Davon {size(last.copies)} für die internen Sicherungen</p>
- {h.length>1?<><div className="bars17" aria-hidden="true">{h.map(p=><i key={p.day} title={p.day+' · '+size(p.bytes)} style={{height:100*p.bytes/peak+'%'}}/>)}</div>
+ {h.length>1?<><div className="bars17" aria-hidden="true">{h.map(p=><i key={p.day} title={p.day.split('-').reverse().join('.')+' · '+size(p.bytes)} style={{height:100*p.bytes/peak+'%'}}/>)}</div>
  <p>Seit {h[0].day.split('-').reverse().join('.')} · {last.bytes>h[0].bytes?'+':''}{size(last.bytes-h[0].bytes)}</p></>:<p>Ab der zweiten Tagesmessung erscheint hier der Verlauf.</p>}
  <details><summary>Tageswerte · bis zu 30 Tage</summary>{[...h].reverse().map(p=><div className="row17" key={p.day}>{p.day.split('-').reverse().join('.')}<b>{size(p.bytes)}</b></div>)}</details>
  <small>Messung pro UTC-Tag. Ohne Dateispeicher und ohne Tarifberechnung.</small></>:<p>Noch keine Messung vorhanden.</p>}

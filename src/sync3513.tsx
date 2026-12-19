@@ -18,7 +18,7 @@ export function SyncStatus({online,busy,pending,saved,issues,retry}:Props){
  <dialog className="history12 status13" ref={ref} aria-label="Datenstatus">
  <button className="close12" aria-label="Schließen" onClick={()=>ref.current?.close()}>×</button>
  <h2>Datenstatus</h2><strong role="status" className={'tone18 notice '+(busy?'spin18':!online?'hold18':issues.length?'bad18':pending?'hold18':'good18')}>{busy?'Daten werden abgeglichen …':!online?'Offline · keine Verbindung':issues.length?'Abgleich prüfen':pending?'Übertragung ausstehend':'Online'}</strong>
- <p>Letzte Offline-Kopie von Bestand und Ereignissen<br/>{saved?new Date(saved).toLocaleString('de-DE'):'Noch keine Kopie vorhanden'}</p>
+ <p>Letzte Offline-Kopie von Bestand und Ereignissen<br/>{saved?new Date(saved).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Noch keine Kopie vorhanden'}</p>
  <p>Ausstehende lokale Gewichtseinträge: {pending}</p>
  {issues.map(i=><p key={i} role="alert">{labels[i]} · {i}</p>)}
  {!online&&<div className="syncNote18"><strong>{saved?'Gespeicherter Stand kann veraltet sein.':'Keine lokale Bestandskopie verfügbar.'}</strong>{pending?'Lokale Gewichtseinträge bleiben auf diesem Gerät. Bitte bis zum Abgleich keine Browserdaten löschen. ':''}Sobald du wieder online bist, startet der Abgleich automatisch.</div>}
@@ -34,6 +34,6 @@ export function SyncReport({client}:{client:SupabaseClient}){
  return ()=>{active=false}
  },[client])
  return <section className="panel report13"><h3>Synchronisierung · letzte 30 Tage</h3>
- {failed?<p>Protokoll nicht verfügbar. Verbindung und Migration 3.5.13 prüfen.</p>:!rows?<p>Wird geladen …</p>:!rows.length?<p>Keine Fehler gemeldet.</p>:rows.map(r=><p key={r.day+r.code}><b>{r.hits} × {labels[r.code]}</b><br/>{new Date(r.latest).toLocaleString('de-DE')} · {r.code}</p>)}
+ {failed?<p>Protokoll nicht verfügbar. Verbindung und Migration 3.5.13 prüfen.</p>:!rows?<p>Wird geladen …</p>:!rows.length?<p>Keine Fehler gemeldet.</p>:rows.map(r=><p key={r.day+r.code}><b>{r.hits} × {labels[r.code]}</b><br/>{new Date(r.latest).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})} · {r.code}</p>)}
  </section>
 }

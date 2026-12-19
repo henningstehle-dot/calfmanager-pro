@@ -5,7 +5,7 @@ import {Database,ShieldCheck} from 'lucide-react'
 import './safe3516.css'
 type Copy={day:string;made:string;tested:string|null;missing:string[];sizes:Record<string,number>}
 type Report={checked:string;alerts:string[];copies:Copy[]}
-const stamp=(v:string)=>new Date(v).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})
+const stamp=(v:string)=>new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
 export function Safe16({client}:{client:SupabaseClient}){
  const [report,set]=useState<Report|null>(null),[day,choose]=useState(''),[msg,note]=useState(''),[busy,lock]=useState(false),[fail,failed]=useState(false)
  const read=async()=>{

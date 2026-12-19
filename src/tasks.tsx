@@ -1,3 +1,4 @@
+import {once19,explain19} from './quality3519'
 import {ask18,leave18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
@@ -43,7 +44,7 @@ function pluralCalves(count: number) {
 }
 
 function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Bitte erneut versuchen.';
+  return error instanceof Error ? explain19(error.message) : 'Bitte erneut versuchen.';
 }
 
 function localDate(date: string) {
@@ -51,7 +52,7 @@ function localDate(date: string) {
 }
 
 const completionFormat = new Intl.DateTimeFormat('de-DE', {
-  dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Berlin',
+  day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit', timeZone: 'Europe/Berlin',
 });
 
 function TaskTiming({ edit, setEdit, dates }: {
@@ -245,7 +246,7 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
         {calf && <p className="task-help">Kalb {calf.ear_tag}</p>}</div>
       <button className="task-icon-button" type="button" aria-label="Aufgabe schließen" disabled={busy} onClick={()=>void leave18(onClose,'.task-dialog form')}><X size={22}/></button>
     </div>
-    <form className="task-form" onSubmit={event => void submit(event)}>
+    <form className="task-form" onSubmit={once19(submit)}>
       {!calf && <label>Zuordnung<select value={farmWide ? "farm" : "group"} onChange={e=>setFarmWide(e.target.value==="farm")}><option value="group">Kälber / Gruppe</option><option value="farm">Betrieb (ohne Tierbezug)</option></select></label>}
       {!calf && !farmWide && <GroupCalfPicker calves={calves} boxes={boxes} selected={eligibleSelection} setSelected={setSelected}/>}
       <label>Aufgabenvorlage
@@ -254,7 +255,7 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
           {choices.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
         </select>
       </label>
-      {tasks.templateError && <p className="task-feedback error" role="alert">Vorlagen konnten nicht geladen werden. {tasks.templateError}</p>}
+      {tasks.templateError && <p className="task-feedback error" role="alert">Vorlagen konnten nicht geladen werden. {explain19(tasks.templateError)}</p>}
       <label>Aufgabenbezeichnung
         <input value={edit.name} maxLength={120} required onChange={event => setEdit({ ...edit, name: event.target.value })}/>
       </label>
@@ -375,7 +376,7 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
       {editing === null && <button type="button" className="outline task-action" disabled={!tasks.online || busy}
         onClick={() => select()}><Plus size={17} aria-hidden="true"/> Vorlage anlegen</button>}
     </div>
-    {editing !== null && <form className="task-form task-template-form" onSubmit={event => void save(event)}>
+    {editing !== null && <form className="task-form task-template-form" onSubmit={once19(save)}>
       <h3>{editing ? 'Vorlage bearbeiten' : 'Neue Vorlage'}</h3>
       <label>Aufgabenbezeichnung<input value={edit.name} required maxLength={120}
         onChange={event => setEdit({ ...edit, name: event.target.value })}/></label>
@@ -389,7 +390,7 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
     </form>}
     {feedback && <p className={`task-feedback${feedback.failed ? ' error' : ''}`} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
     {!tasks.online && <p className="task-help">Aufgabenvorlagen sind online verfügbar.</p>}
-    {tasks.templateError && <p className="task-feedback error" role="alert">Vorlagen konnten nicht geladen werden. {tasks.templateError}</p>}
+    {tasks.templateError && <p className="task-feedback error" role="alert">Vorlagen konnten nicht geladen werden. {explain19(tasks.templateError)}</p>}
     {tasks.online && !tasks.templatesLoading && !tasks.templateError && !sorted.length && <p className="task-help">Noch keine Aufgabenvorlagen.</p>}
     {sorted.map(template => <div className="task-template-row" key={template.id}>
       <div className="task-info"><strong>{template.name}</strong>
@@ -578,7 +579,7 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows }: {
       {tasks.available ? `Offline · Aufgabenstand vom ${localDate(tasks.today)}. Zum Ändern bitte verbinden.`
         : 'Offline · Kein gespeicherter Aufgabenstand verfügbar.'}
     </p>}
-    {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {tasks.error}</p>}
+    {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {explain19(tasks.error)}</p>}
     {tasks.loading && !tasks.available && !fallbackRows?.length
       ? <p className="task-help spin18" role="status">Aufgaben werden geladen …</p>
       : !tasks.available && !fallbackRows?.length ? <p role="status">Aufgaben derzeit nicht verfügbar.</p> : <TaskRows expanded recurringOnly={view==="recurring"} visibleCategories={view==="open"||view==="recurring"?["today","overdue","planned"]:[view]} rows={tasks.available ? tasks.rows : fallbackRows ?? []} tasks={tasks} boxes={boxes} onOpenCalf={onOpenCalf}/>}
@@ -587,7 +588,7 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows }: {
 
 export function CalfTaskAssignments({ tasks, calf, boxes }: { tasks: FarmTasks; calf: TaskCalf; boxes: TaskBox[] }) {
   return <section className="task-panel calf-task-assignments" aria-label="Aufgaben dieses Kalbs">
-    {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {tasks.error}</p>}
+    {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {explain19(tasks.error)}</p>}
     {tasks.available
       ? <TaskRows tasks={tasks} boxes={boxes} rows={tasks.rows.filter(row => row.calf_id === calf.id)}/>
       : !tasks.error && <p className={tasks.loading?'task-help spin18':'task-help'} role="status">{tasks.loading ? 'Aufgaben werden geladen …' : 'Aufgaben sind derzeit nicht verfügbar.'}</p>}

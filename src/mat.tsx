@@ -1,3 +1,4 @@
+import {once19} from './quality3519'
 import {saved18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -161,7 +162,7 @@ function MatSettingsForm({ client, farmId, online, initialRecipe }: FarmMatProps
     setNotice(error ? 'Die MAT-Angaben konnten nicht gespeichert werden. Bitte versuche es erneut.' : 'MAT-Angaben gespeichert.');
   }
 
-  return <form data-draft18="" className="mat-settings-form" onSubmit={save}>
+  return <form data-draft18="" className="mat-settings-form" onSubmit={once19(save)}>
     <div className="form-grid mat-form-grid">
       <label>MAT-Konzentration (g je Liter)
         <input type="text" inputMode="decimal" required value={grams} onChange={event => setGrams(event.target.value)} />

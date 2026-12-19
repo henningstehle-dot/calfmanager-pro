@@ -1,0 +1,28 @@
+body .app :is(.calf-profile-tabs,.admin-tabs,.health-tabs,.work-tabs,.calf-status-tabs,.feeding-round-tabs)>button{
+ text-align:center!important;align-items:center!important;justify-content:center!important;min-height:44px;line-height:1.25
+}
+body .farmer-app .calf-detail-modal .calf-profile-tabs>button{
+ display:flex!important;justify-content:center!important;align-items:center!important;padding-block:8px
+}
+body .app .calf-health-actions .health-choice.selected:disabled{
+ opacity:1!important;filter:none!important;cursor:default;font-weight:750!important;
+ background:var(--selected-fill)!important;color:var(--selected-ink)!important;
+ -webkit-text-fill-color:var(--selected-ink);outline:2px solid var(--selected-ink);outline-offset:1px
+}
+.calf-health-actions .green{--selected-fill:#e0f5e7;--selected-ink:#125437}
+.calf-health-actions .yellow{--selected-fill:#fff1b9;--selected-ink:#704500}
+.calf-health-actions .red{--selected-fill:#ffe2df;--selected-ink:#922621}
+body .app .calf-health-actions>div{gap:10px}
+body .app :is(.entry-actions,.milk-actions,.modal-actions,.health-modal,.farm-settings-form) button:is(.primary,.outline){min-height:44px;border-radius:13px}
+body form :is(input,textarea,select).check19:invalid{border-color:#a52b27!important;box-shadow:0 0 0 2px #b22f2b38!important;background-color:#fff6f5!important}
+body form[aria-busy=true] button[type=submit]{cursor:progress}
+body .app button.top19{display:grid;place-items:center;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:24px;width:46px;height:46px;padding:0;z-index:18;border-radius:50%;border:1px solid #d5e5dc;background:#fff;color:#155b3c;box-shadow:0 4px 16px #16362129;cursor:pointer}
+body:has(.modal-backdrop,dialog[open],.sidebar.open) .app button.top19{display:none}
+@media(max-width:1024px){body .app button.top19{bottom:calc(94px + env(safe-area-inset-bottom))}}
+@media(min-width:1025px){body .farmer-sidebar .brand{padding-bottom:10px}}
+.security15 .audit19{border:0;padding:2px 0;font-size:.88rem}
+.security15 .audit19 summary{color:#426354;font-weight:500;min-height:28px}
+.security15 .audit19 code{display:block;padding:6px 0;overflow-wrap:anywhere}
+body .app .tone19{border-radius:12px;padding:10px 12px;color:#24513f;background:#e6f4eb}
+body .app .tone19.issue19{color:#902b25;background:#fff0ee}
+body .app .tone19.wait19{color:#754408;background:#fff4d9}
