@@ -1,3 +1,4 @@
+import {groupKeys24} from './access3524'
 import {Save22,reason22,once19,explain19} from './quality3519'
 import {ask18,leave18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -574,7 +575,7 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows }: {
       <div className="task-progress-ring" style={{background: `conic-gradient(#31852f ${percent}%, #e0e5df 0)`}}><div><strong>{done} / {total}</strong><small>erledigt</small></div></div>
       <div><h3>Heutige Aufgaben</h3><p>{done} erledigt · {total - done} offen</p><small>{localDate(tasks.today)}</small></div>
     </div>}
-    <div className="work-tabs task-count-tabs342" role="group" aria-label="Aufgabenansicht">{([ ["today","Heute"],["open","Offen"],["overdue","Überfällig"],["completed","Erledigt"],["planned","Geplant"],["recurring","Wiederkehrend"] ] as const).map(([v,l])=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}><span>{l}</span><strong>{tasks.available||fallbackRows?.length?counts[v]:"–"}{v==="recurring"&&tasks.farmCounts?"*":""}</strong></button>)}</div>{view==="recurring"&&tasks.farmCounts&&<small>* Anzahl der geladenen wiederkehrenden Aufgaben.</small>}{view==="completed"&&<FarmWorkHistory key={tasks.scope} tasks={tasks}/>} 
+    <div className="work-tabs task-count-tabs342" onKeyDown={groupKeys24} role="group" aria-label="Aufgabenansicht">{([ ["today","Heute"],["open","Offen"],["overdue","Überfällig"],["completed","Erledigt"],["planned","Geplant"],["recurring","Wiederkehrend"] ] as const).map(([v,l])=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}><span>{l}</span><strong>{tasks.available||fallbackRows?.length?counts[v]:"–"}{v==="recurring"&&tasks.farmCounts?"*":""}</strong></button>)}</div>{view==="recurring"&&tasks.farmCounts&&<small>* Anzahl der geladenen wiederkehrenden Aufgaben.</small>}{view==="completed"&&<FarmWorkHistory key={tasks.scope} tasks={tasks}/>} 
     {!tasks.online && <p className="task-help" role="status">
       {tasks.available ? `Offline · Aufgabenstand vom ${localDate(tasks.today)}. Zum Ändern bitte verbinden.`
         : 'Offline · Kein gespeicherter Aufgabenstand verfügbar.'}

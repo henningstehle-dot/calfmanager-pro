@@ -55,7 +55,49 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_LIST_ONLY){
+  if(process.env.CM_ACCESS_ONLY){
+    for(const device of [{...mobile,viewport:{width:320,height:640}},mobile,{viewport:{width:768,height:1024}},desktop]){
+      state=makeFixture();
+      await withPage(browser,device,async page=>{
+        await login(page,app,owner);
+        assert.doesNotMatch(await page.locator('meta[name=viewport]').getAttribute('content'),/maximum-scale|user-scalable=no/);
+        await page.addStyleTag({content:'html{font-size:200%!important}'});
+        const check=async label=>{
+          const bad=await page.evaluate(()=>[...document.querySelectorAll('.task-count-tabs342 button,.calf-profile-tabs button,.calf-status-tabs button,.calf-card-status,.navigation-tile,.mobile-nav button,.header-status356,.calf-detail-modal,.topbar,.calf-work-tabs button')].filter(el=>el.clientWidth&&(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2&&!el.matches('.calf-detail-modal'))).map(el=>[el.className,el.textContent.slice(0,20),el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight]));
+          console.log(label,device.viewport.width,JSON.stringify(bad));
+          await verifyFits(page);
+          assert.deepEqual(bad,[]);
+        };
+        await check('Dashboard');
+        await navigate(page,'Aufgaben');
+        await page.locator('.task-count-tabs342').waitFor();
+        await check('Aufgaben');
+        await dashboard(page);
+        await page.locator('.skip24').focus();
+        await page.keyboard.press('Enter');
+        assert(await page.locator('#content24').evaluate(el=>el===document.activeElement));
+        await navigate(page,'Kälber');
+        const row=page.getByRole('button',{name:calf.ear_tag,exact:true});
+        await row.waitFor();
+        await check('Liste');
+        await row.focus();
+        await page.keyboard.press('Enter');
+        const profile=page.locator('.calf-detail-modal');
+        await profile.waitFor();
+        assert(await profile.getByRole('button',{name:'Schließen',exact:true}).evaluate(el=>el===document.activeElement));
+        await check('Profil');
+        const tabs=profile.locator('.calf-profile-tabs button');
+        await tabs.first().focus();
+        await page.keyboard.press('ArrowRight');
+        assert(await tabs.nth(1).evaluate(el=>el===document.activeElement&&getComputedStyle(el).outlineStyle==='solid'));
+        await page.keyboard.press('Enter');
+        assert.equal(await tabs.nth(1).getAttribute('aria-pressed'),'true');
+        await page.keyboard.press('Escape');
+        await profile.waitFor({state:'detached'});
+        assert(await row.evaluate(el=>el===document.activeElement));
+      });
+    }
+  }else if(process.env.CM_LIST_ONLY){
     for(const device of [mobile,{viewport:{width:768,height:1024}},desktop]){
       state=makeFixture();
       for(let i=100;i<150;i++)state.tables.calves.push({...calf,id:crypto.randomUUID(),ear_tag:'LIST-'+i,name:'Test '+i});
@@ -549,7 +591,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.23', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.24', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -718,7 +760,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-23'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-24'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
