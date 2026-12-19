@@ -55,7 +55,47 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_LOAD_ONLY){
+  if(process.env.CM_SESSION_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture();
+      const other={...farm,id:crypto.randomUUID(),name:'Zusatzbetrieb'};
+      state.tables.farms.push(other);
+      state.tables.calves.push({...calf,id:crypto.randomUUID(),farm_id:other.id,ear_tag:'NUR-LEITUNG'});
+      state.farmIdsByUser={[owner.id]:[farm.id,other.id],[employee.id]:[farm.id]};
+      await withPage(browser,device,async(page,context)=>{
+        await login(page,app,owner);
+        await page.locator('.sync13').getByText('Online',{exact:true}).waitFor();
+        const picker=page.getByRole('combobox',{name:'Betrieb auswählen'}).filter({visible:true}).first();
+        await picker.selectOption(other.id);
+        await navigate(page,'Kälber');
+        await page.getByRole('button',{name:'NUR-LEITUNG',exact:true}).waitFor();
+        await verifyFits(page);
+        await page.getByRole('button',{name:'Mein Konto öffnen'}).click();
+        const account=page.locator('.account-dialog');
+        const logout=account.getByRole('button',{name:'Abmelden'});
+        await context.setOffline(true);
+        await logout.click();
+        await account.getByText(/Abmeldung nicht bestätigt/).waitFor();
+        await context.setOffline(false);
+        await logout.click();
+        const mail=page.locator('.auth-page input[type=email]');
+        await mail.waitFor();
+        assert.equal(await mail.inputValue(),'');
+        assert.equal(await page.locator('input[type=password]').inputValue(),'');
+        assert.equal(await page.evaluate(()=>localStorage.getItem('calfmanager-offline-identity-v2')),null);
+        await mail.fill(employee.email);
+        await page.locator('input[type=password]').fill(fixturePassword);
+        await page.getByRole('button',{name:'Anmelden',exact:true}).click();
+        await page.locator('.sync13').getByText('Online',{exact:true}).waitFor();
+        await navigate(page,'Kälber');
+        await page.getByRole('button',{name:calf.ear_tag,exact:true}).waitFor();
+        assert.equal(await page.locator('option[value="'+other.id+'"]').count(),0);
+        assert.equal(await page.getByText('NUR-LEITUNG').count(),0);
+        await verifyFits(page);
+        console.log('Kontowechsel OK',device.viewport.width);
+      });
+    }
+  }else if(process.env.CM_LOAD_ONLY){
     state=makeFixture();
     for(let i=0;i<500;i++){
       const c={...calf,id:crypto.randomUUID(),ear_tag:'LOAD-'+(1000+i),name:'Test '+i};
@@ -744,7 +784,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.28', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.29', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -913,7 +953,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-28'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-29'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

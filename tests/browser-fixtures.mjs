@@ -242,12 +242,14 @@ export async function mockApi(request, response, state) {
     const signedIn = { 'local-fixture-refresh-owner': owner, 'local-fixture-refresh-employee': employee }[requestBody.refresh_token];
     return signedIn ? session(signedIn) : json(400, { code: 'refresh_token_not_found' });
   }
+  if(route==='POST /auth/v1/logout')return state.rejectLogout29?json(503,{message:'Offline'}):json(200,{});
   if (route === 'GET /auth/v1/user') return json(200, user);
   if (pathname.startsWith('/rest/v1/rpc/')) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
       case 'cm_synced_3514': return json(200, null);
+      case 'my_public_id_244': return json(200,111);
       case 'cm_devices_3515': return json(200, []);
       case 'cm_window_3515': return json(200, null);
       case 'cm_status_3511': return json(200, false);
