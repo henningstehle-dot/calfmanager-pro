@@ -1,11 +1,13 @@
+import {ask18} from './dialog3518'
 import React,{useEffect,useRef,useState} from 'react'
 import {CheckCircle2,Info,AlertCircle,Download,X} from 'lucide-react'
 
 export function Feedback({text,close}:{text:string;close:()=>void}){
- const failed=/fehler|gesperrt|ungültig|fehlgeschlagen|nicht |keine verbindung|error|invalid/i.test(text)
- const success=!failed&&/gespeichert|erfolgreich|verschickt|angelegt|angenommen|übertragen|gelöscht|abgeschlossen/i.test(text)
+ const hold=/offline|wartet auf|ausstehend|veraltet|lokal gespeichert/i.test(text)
+ const failed=/fehler|gesperrt|ungültig|fehlgeschlagen|nicht (?:gespeichert|geladen|möglich|korrekt|verfügbar|angenommen|erlaubt)|konnte nicht|keine verbindung|error|invalid|stimmen nicht|pflichtfelder|mindestens|fehlende|abgelehnt/i.test(text)
+ const success=!hold&&!failed&&/gespeichert|erfolgreich|verschickt|angelegt|angenommen|übertragen|gelöscht|abgeschlossen|entfernt|aktualisiert|geplant|erstellt|aufgehoben/i.test(text)
  const Icon=failed?AlertCircle:success?CheckCircle2:Info
- return <div className={'notice feedback12 '+(failed?'problem':success?'success':'')} role={failed?'alert':'status'}>
+ return <div className={'notice feedback12 '+(failed?'problem':success?'success':hold?'warning18':'')} role={failed?'alert':'status'}>
   <Icon size={20}/><span>{text}</span><button type="button" onClick={close} aria-label="Meldung schließen"><X size={18}/></button>
  </div>
 }
@@ -53,10 +55,10 @@ export function ReleasePanel({blocked}:{blocked:boolean}){
   window.addEventListener('online',check);document.addEventListener('visibilitychange',check)
   return ()=>{stopped=true;clearInterval(timer);reg?.removeEventListener('updatefound',inspect);window.removeEventListener('online',check);document.removeEventListener('visibilitychange',check)}
  },[])
- function apply(){
+ async function apply(){
   if(!worker||activating)return
   if(blocked||!navigator.onLine){setNotice('Bitte zuerst online gehen und die Synchronisierung abschließen.');return}
-  if(!confirm(edited.current?'Du hast Eingaben gemacht. Ungespeicherte Änderungen gehen beim Neuladen verloren. Alles gespeichert und jetzt aktualisieren?':'Die App wird neu geladen. Hast du alles gespeichert?'))return
+  if(!await ask18(edited.current?'Du hast Eingaben gemacht. Ungespeicherte Änderungen gehen beim Neuladen verloren. Alles gespeichert und jetzt aktualisieren?':'Die App wird neu geladen. Hast du alles gespeichert?'))return
   if(worker.state==='activated'){location.reload();return}
   if(worker.state!=='installed'){setNotice('Bitte später erneut versuchen.');return}
   setActivating(true)
@@ -75,7 +77,7 @@ export function ReleasePanel({blocked}:{blocked:boolean}){
  <button className="close12" aria-label="Schließen" onClick={()=>modal.current?.close()}><X/></button>
  <h2 id="history-title">Was ist neu?</h2>
  {worker&&prompt}
- <h3>3.5.17 · Aktuell installiert</h3><p>Systemwarnungen per E-Mail, täglicher Speicherverlauf und verständliche Sicherungsdetails für die Administration.</p><h3>3.5.16</h3><p>Im Systemstatus können Plattform-Admins Sicherungsstände einsehen, die Wiederherstellung testen und Systemwarnungen prüfen.</p><h3>3.5.15</h3><p>Geräte und Anmeldungen im Profil, optionaler zweiter Faktor für Plattform-Admins und geplante Wartungszeiten.</p><h3>3.5.14</h3><p>Durchgängiges Video auf der Anmeldeseite. Nutzungsübersicht und Registrierungs-E-Mails für die Administration.</p><h3>3.5.13</h3><p>Tippe auf den Datenstatus für die letzte Offline-Kopie und einen neuen Abgleich. Neue Kälberszenen auf der Anmeldeseite.</p><h3>3.5.12</h3><p>Die App sucht automatisch nach Updates. Tippe auf die Versionsnummer, um die Neuerungen zu lesen oder ein Update nachzuholen.</p>
+ <h3>3.5.18 · Aktuell installiert</h3><p>Bestätigungen im App-Design, Schutz vor dem Verwerfen von Eingaben und klarere Hinweise zum Datenabgleich.</p><h3>3.5.17</h3><p>Systemwarnungen per E-Mail, täglicher Speicherverlauf und verständliche Sicherungsdetails für die Administration.</p><h3>3.5.16</h3><p>Im Systemstatus können Plattform-Admins Sicherungsstände einsehen, die Wiederherstellung testen und Systemwarnungen prüfen.</p><h3>3.5.15</h3><p>Geräte und Anmeldungen im Profil, optionaler zweiter Faktor für Plattform-Admins und geplante Wartungszeiten.</p><h3>3.5.14</h3><p>Durchgängiges Video auf der Anmeldeseite. Nutzungsübersicht und Registrierungs-E-Mails für die Administration.</p><h3>3.5.13</h3><p>Tippe auf den Datenstatus für die letzte Offline-Kopie und einen neuen Abgleich. Neue Kälberszenen auf der Anmeldeseite.</p><h3>3.5.12</h3><p>Die App sucht automatisch nach Updates. Tippe auf die Versionsnummer, um die Neuerungen zu lesen oder ein Update nachzuholen.</p>
  <p>Überarbeitete Anmeldung, Ladeanzeigen und Rückmeldungen.</p>
  <h3>3.5.11</h3><p>Hofvideo mit Kälbern, vereinfachter Live Showcase und Not-Aus für Plattform-Admins.</p>
  <h3>3.5.10</h3><p>Live Showcase mit aktuellen Kennzahlen im Administrator-Dashboard.</p>

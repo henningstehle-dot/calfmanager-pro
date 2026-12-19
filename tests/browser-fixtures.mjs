@@ -240,6 +240,10 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'cm_synced_3514': return json(200, null);
+      case 'cm_devices_3515': return json(200, []);
+      case 'cm_window_3515': return json(200, null);
+      case 'cm_status_3511': return json(200, false);
       case 'is_platform_admin': return json(200, false);
       case 'list_farm_members': return json(200, requestBody.p_farm_id === farm.id ? state.members : state.members.filter(member => member.user_id === owner.id));
       case 'list_farm_invitations': return json(200, []);

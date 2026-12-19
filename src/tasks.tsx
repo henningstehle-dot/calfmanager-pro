@@ -1,3 +1,4 @@
+import {ask18,leave18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import {
@@ -238,11 +239,11 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
   }
 
   return <dialog ref={dialog} className="modal task-dialog" aria-labelledby={labelId}
-    onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+    onCancel={event => { event.preventDefault(); if (!busy) void leave18(onClose,'.task-dialog form'); }}>
     <div className="modal-head">
       <div><h2 id={labelId}>{calf ? 'Aufgabe anlegen' : 'Aufgabe anlegen'}</h2>
         {calf && <p className="task-help">Kalb {calf.ear_tag}</p>}</div>
-      <button className="task-icon-button" type="button" aria-label="Aufgabe schließen" disabled={busy} onClick={onClose}><X size={22}/></button>
+      <button className="task-icon-button" type="button" aria-label="Aufgabe schließen" disabled={busy} onClick={()=>void leave18(onClose,'.task-dialog form')}><X size={22}/></button>
     </div>
     <form className="task-form" onSubmit={event => void submit(event)}>
       {!calf && <label>Zuordnung<select value={farmWide ? "farm" : "group"} onChange={e=>setFarmWide(e.target.value==="farm")}><option value="group">Kälber / Gruppe</option><option value="farm">Betrieb (ohne Tierbezug)</option></select></label>}
@@ -269,7 +270,7 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
       </label>
       {notice && <p className="task-feedback error" role="alert">{notice}</p>}
       <div className="task-form-actions">
-        <button className="outline" type="button" disabled={busy} onClick={onClose}>Abbrechen</button>
+        <button className="outline" type="button" disabled={busy} onClick={()=>void leave18(onClose,'.task-dialog form')}>Abbrechen</button>
         <button className="primary" type="submit" disabled={busy || !tasks.online || (!calf && !farmWide && !eligibleSelection.size)}>
           {busy ? 'Wird angelegt …' : 'Anlegen'}
         </button>
@@ -318,9 +319,11 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
   const sorted = [...tasks.templates].sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, 'de'));
 
   function select(template?: TaskTemplate) {
+    void leave18(()=>{
     setEditing(template?.id ?? '');
     setEdit(template ? taskFromTemplate(template) : blankTask());
     setFeedback(undefined);
+    },'.task-template-form')
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -380,7 +383,7 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
       <label>Beschreibung (optional)<textarea rows={2} value={edit.notes} maxLength={2000}
         onChange={event => setEdit({ ...edit, notes: event.target.value })}/></label>
       <div className="task-form-actions">
-        <button type="button" className="outline" disabled={busy} onClick={() => setEditing(null)}>Abbrechen</button>
+        <button type="button" className="outline" disabled={busy} onClick={() => void leave18(()=>setEditing(null),'.task-template-form')}>Abbrechen</button>
         <button type="submit" className="primary" disabled={busy || !tasks.online}>Vorlage speichern</button>
       </div>
     </form>}
@@ -451,8 +454,8 @@ function TaskRows({ rows, tasks, boxes, onOpenCalf, visibleCategories, expanded,
       const question = first.is_treatment
         ? `${scope} bei ${pluralCalves(items.length)} tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.`
         : `${scope} für ${pluralCalves(items.length)} als erledigt bestätigen?`;
-      if (!window.confirm(question)) return;
-    } else if (first.is_treatment && !window.confirm('Arzneimittel tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.')) {
+      if (!await ask18(question)) return;
+    } else if (first.is_treatment && !await ask18('Arzneimittel tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.')) {
       return;
     }
     locked.current = true;
@@ -471,7 +474,7 @@ function TaskRows({ rows, tasks, boxes, onOpenCalf, visibleCategories, expanded,
   }
 
   async function end(row: FarmTask) {
-    if (locked.current || !window.confirm(`Aufgabe „${row.name}“ ${row.source === "farm" ? "für den Betrieb" : `für Kalb ${row.ear_tag}`} beenden? Bereits erfasste Durchführungen bleiben in der Historie.`)) return;
+    if (locked.current || !await ask18(`Aufgabe „${row.name}“ ${row.source === "farm" ? "für den Betrieb" : `für Kalb ${row.ear_tag}`} beenden? Bereits erfasste Durchführungen bleiben in der Historie.`)) return;
     locked.current = true;
     setBusy(true);
     setFeedback(undefined);
@@ -577,7 +580,7 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows }: {
     </p>}
     {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {tasks.error}</p>}
     {tasks.loading && !tasks.available && !fallbackRows?.length
-      ? <p className="task-help" role="status">Aufgaben werden geladen …</p>
+      ? <p className="task-help spin18" role="status">Aufgaben werden geladen …</p>
       : !tasks.available && !fallbackRows?.length ? <p role="status">Aufgaben derzeit nicht verfügbar.</p> : <TaskRows expanded recurringOnly={view==="recurring"} visibleCategories={view==="open"||view==="recurring"?["today","overdue","planned"]:[view]} rows={tasks.available ? tasks.rows : fallbackRows ?? []} tasks={tasks} boxes={boxes} onOpenCalf={onOpenCalf}/>}
   </section>;
 }
@@ -587,6 +590,6 @@ export function CalfTaskAssignments({ tasks, calf, boxes }: { tasks: FarmTasks; 
     {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {tasks.error}</p>}
     {tasks.available
       ? <TaskRows tasks={tasks} boxes={boxes} rows={tasks.rows.filter(row => row.calf_id === calf.id)}/>
-      : !tasks.error && <p className="task-help" role="status">{tasks.loading ? 'Aufgaben werden geladen …' : 'Aufgaben sind derzeit nicht verfügbar.'}</p>}
+      : !tasks.error && <p className={tasks.loading?'task-help spin18':'task-help'} role="status">{tasks.loading ? 'Aufgaben werden geladen …' : 'Aufgaben sind derzeit nicht verfügbar.'}</p>}
   </section>;
 }

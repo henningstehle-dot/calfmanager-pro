@@ -1,3 +1,4 @@
+import {ask18} from './dialog3518'
 import React,{useEffect,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 
@@ -13,9 +14,9 @@ export function EmergencySwitch({client}:{client:SupabaseClient}){
    return ()=>{active=false}
  },[client,busy])
  async function toggle(){
-   if(locked===null||busy||!window.confirm(locked?
+   if(locked===null||busy||!await ask18(locked?
      'Not-Aus aufheben und den Zugang wieder freigeben? Einzelsperren bleiben bestehen.':
-     'Not-Aus aktivieren? Alle Nutzer außer Plattform-Admins verlieren den Online-Zugriff. Nicht gespeicherte Eingaben können verloren gehen.'))return
+     'Not-Aus aktivieren? Alle Nutzer außer Plattform-Admins verlieren den Online-Zugriff. Nicht gespeicherte Eingaben können verloren gehen.',locked?'Zugang freigeben':'Not-Aus aktivieren','Plattformzugang'))return
    setBusy(true);setError('')
    try{
      const result=await client.rpc('cm_switch_3511',{p_locked:!locked})

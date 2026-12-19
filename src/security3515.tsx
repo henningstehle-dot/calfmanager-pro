@@ -1,3 +1,4 @@
+import {ask18} from './dialog3518'
 import React,{useEffect,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 import {Eye,EyeOff} from 'lucide-react'
@@ -19,7 +20,7 @@ export function Account15({client,admin}:Props&{admin:boolean}){
  }
  useEffect(()=>{void refresh()},[client])
  async function revoke(){
-  if(!confirm('Alle anderen Sitzungen abmelden? Bereits ausgestellte Zugangstoken bleiben bis zu ihrem Ablauf gültig.'))return
+  if(!await ask18('Alle anderen Sitzungen abmelden? Bereits ausgestellte Zugangstoken bleiben bis zu ihrem Ablauf gültig.'))return
   const {error}=await client.auth.signOut({scope:'others'})
   note(error?'Abmeldung fehlgeschlagen.':'Andere Sitzungen abgemeldet. Bereits ausgestellte Zugangstoken gelten bis zum Ablauf.')
   await refresh()
@@ -57,7 +58,7 @@ export function Factor({client,challenge=false}:Props&{challenge?:boolean}){
     if(error)throw error
     if(challenge){location.reload();return}
     enter('');image('');note('Zweiter Faktor bestätigt.')
-   }else if(confirm('Zweiten Faktor wirklich entfernen? Danach genügt wieder dein Passwort.')){
+   }else if(await ask18('Zweiten Faktor wirklich entfernen? Danach genügt wieder dein Passwort.')){
     const {error}=await m.unenroll({factorId:id})
     if(error)throw error
     choose('');note('Zweiter Faktor entfernt.')
@@ -91,7 +92,7 @@ export function Maintenance({client}:Props){
  async function change(cancel:boolean){
   const s=new Date(start),e=new Date(end)
   if(!cancel&&(!start||!end||!(+s<+e)||+e<=Date.now()||+e-+s>86400000)){note('Gültigen Zeitraum von höchstens 24 Stunden wählen.');return}
-  if(!confirm(cancel?'Wartung jetzt aufheben?':'Wartungszeit ersetzen? In diesem Zeitraum pausiert der Datenzugriff für alle normalen Nutzer.'))return
+  if(!await ask18(cancel?'Wartung jetzt aufheben?':'Wartungszeit ersetzen? In diesem Zeitraum pausiert der Datenzugriff für alle normalen Nutzer.'))return
   lock(true)
   const {error}=await client.rpc('cm_plan_3515',{p_start:cancel?null:s.toISOString(),p_end:cancel?null:e.toISOString()})
   note(error?'Änderung fehlgeschlagen.':cancel?'Wartung aufgehoben.':'Zeitraum gespeichert.')

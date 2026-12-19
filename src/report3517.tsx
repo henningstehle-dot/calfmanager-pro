@@ -1,3 +1,4 @@
+import {ask18} from './dialog3518'
 import React,{useEffect,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 import {Mail,TrendingUp} from 'lucide-react'
@@ -27,7 +28,7 @@ export function Report17({client}:{client:SupabaseClient}){
   return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check)}
  },[client])
  async function test(){
-  if(!confirm('Eine Testmail an die hinterlegte Admin-Adresse senden?'))return
+  if(!await ask18('Eine Testmail an die hinterlegte Admin-Adresse senden?'))return
   lock(true)
   try{
    const {error}=await client.rpc('cm_test_3517')

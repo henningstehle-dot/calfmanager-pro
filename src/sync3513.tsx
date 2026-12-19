@@ -11,18 +11,18 @@ export function report(client:SupabaseClient,code:Issue){
 type Props={online:boolean;busy:boolean;pending:number;saved:number|null;issues:Issue[];retry:()=>void}
 export function SyncStatus({online,busy,pending,saved,issues,retry}:Props){
  const ref=useRef<HTMLDialogElement>(null)
- const state=!online?'Offline':busy?'Synchronisiert …':issues.length?'Fehler':pending?pending+' offen':'Online'
+ const state=!online?'Offline':busy?'Abgleich …':issues.length?'Prüfen':pending?pending+' offen':'Online'
  const tone=!online?'offline':busy||(!issues.length&&pending)?'syncing':issues.length?'failed':'online'
  return <><button type="button" className="topbar-sync sync13" onClick={()=>ref.current?.showModal()} aria-label={'Datenstatus: '+state}>
  <span className={'topbar-sync-dot '+tone}/><span>{state}</span></button>
  <dialog className="history12 status13" ref={ref} aria-label="Datenstatus">
  <button className="close12" aria-label="Schließen" onClick={()=>ref.current?.close()}>×</button>
- <h2>Datenstatus</h2><strong role="status">{state}</strong>
+ <h2>Datenstatus</h2><strong role="status" className={'tone18 notice '+(busy?'spin18':!online?'hold18':issues.length?'bad18':pending?'hold18':'good18')}>{busy?'Daten werden abgeglichen …':!online?'Offline · keine Verbindung':issues.length?'Abgleich prüfen':pending?'Übertragung ausstehend':'Online'}</strong>
  <p>Letzte Offline-Kopie von Bestand und Ereignissen<br/>{saved?new Date(saved).toLocaleString('de-DE'):'Noch keine Kopie vorhanden'}</p>
  <p>Ausstehende lokale Gewichtseinträge: {pending}</p>
  {issues.map(i=><p key={i} role="alert">{labels[i]} · {i}</p>)}
- {!online&&<p>Gespeicherte Daten können veraltet sein. Bei erneuter Verbindung startet der Abgleich automatisch.</p>}
- <button type="button" className="primary" disabled={!online||busy} onClick={retry}>Erneut abgleichen</button>
+ {!online&&<div className="syncNote18"><strong>{saved?'Gespeicherter Stand kann veraltet sein.':'Keine lokale Bestandskopie verfügbar.'}</strong>{pending?'Lokale Gewichtseinträge bleiben auf diesem Gerät. Bitte bis zum Abgleich keine Browserdaten löschen. ':''}Sobald du wieder online bist, startet der Abgleich automatisch.</div>}
+ <button type="button" className="primary" disabled={!online||busy} onClick={retry}>{busy?'Abgleich läuft …':'Erneut abgleichen'}</button>
  </dialog></>
 }
 type Row={latest:string;day:string;code:Issue;hits:number}

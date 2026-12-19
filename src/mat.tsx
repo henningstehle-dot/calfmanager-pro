@@ -1,3 +1,4 @@
+import {saved18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Plus, X } from 'lucide-react';
@@ -156,10 +157,11 @@ function MatSettingsForm({ client, farmId, online, initialRecipe }: FarmMatProps
     setNotice('');
     const { error } = await client.from('farm_mat_settings').upsert({ farm_id: farmId, ...recipe }, { onConflict: 'farm_id' });
     setSaving(false);
+    if(!error)saved18('.mat-settings-form');
     setNotice(error ? 'Die MAT-Angaben konnten nicht gespeichert werden. Bitte versuche es erneut.' : 'MAT-Angaben gespeichert.');
   }
 
-  return <form className="mat-settings-form" onSubmit={save}>
+  return <form data-draft18="" className="mat-settings-form" onSubmit={save}>
     <div className="form-grid mat-form-grid">
       <label>MAT-Konzentration (g je Liter)
         <input type="text" inputMode="decimal" required value={grams} onChange={event => setGrams(event.target.value)} />
@@ -184,7 +186,7 @@ function MatSettingsForm({ client, farmId, online, initialRecipe }: FarmMatProps
       <p className="subtle mat-recipe-note">Der Rechner übernimmt aus diesen beiden Mengen das Mischungsverhältnis.</p>
     </fieldset>
     {!online && <p className="subtle">Zum Speichern ist eine Internetverbindung erforderlich.</p>}
-    {notice && <p className="notice" role="status">{notice}</p>}
+    {notice && <p className={'notice tone18 '+(notice==='MAT-Angaben gespeichert.'?'good18':'bad18')} role="status">{notice}</p>}
     <button type="submit" className="primary mat-touch-target" disabled={!online || saving}>
       {saving ? 'Speichert …' : 'MAT-Angaben speichern'}
     </button>

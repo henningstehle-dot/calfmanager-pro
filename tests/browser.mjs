@@ -55,6 +55,47 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
+  if(process.env.CM_COMFORT_ONLY){
+    for(const device of [mobile,{viewport:{width:768,height:1024}},desktop]){
+      state=makeFixture();
+      await withPage(browser, device, async page=>{
+        await login(page,app,owner);
+        await navigate(page,'Kälber');
+        await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+        const form=page.locator('.calf-entry-dialog');
+        const ear=form.locator('input[name=ear_tag]');
+        await ear.fill('123456');
+        const val=await ear.inputValue();
+        assert.ok(val.length);
+        const close=form.getByRole('button',{name:'Abbrechen'});
+        await close.click();
+        await page.locator('.confirm18').waitFor();
+        assert.equal(await page.locator('.stay18').evaluate(x=>x===document.activeElement),true);
+        assert.equal(await page.locator('.confirm18').evaluate(x=>x.scrollWidth<=x.clientWidth),true);
+        await page.keyboard.press('Escape');
+        await page.locator('.confirm18').waitFor({state:'detached'});
+        assert.equal(await ear.inputValue(),val);
+        await close.click();
+        await page.locator('.stay18').click();
+        assert.equal(await ear.inputValue(),val);
+        await close.click();
+        await page.locator('.yes18').click();
+        await form.waitFor({state:'detached'});
+        await page.getByRole('button',{name:calf.ear_tag,exact:true}).first().click();
+        await page.getByRole('button',{name:'Aufgabe',exact:true}).last().click();
+        const task=page.locator('.task-dialog');
+        await task.getByLabel('Bemerkung').fill('Kontrolle');
+        await task.getByRole('button',{name:'Abbrechen'}).click();
+        await page.locator('.stay18').click();
+        assert.equal(await task.getByLabel('Bemerkung').inputValue(),'Kontrolle');
+        await task.getByRole('button',{name:'Abbrechen'}).click();
+        await page.locator('.yes18').click();
+        await task.waitFor({state:'detached'});
+        assert.equal(state.assignments.length,0);
+        console.log('Eingabeschutz OK',device.viewport.width);
+      });
+    }
+  }else{
   state = makeFixture();
   await withPage(browser, mobile, async (page, context) => {
     await verifyMobile(page, context, app);
@@ -77,6 +118,7 @@ try {
       await dashboard(employeePage);
       await assertDueCount(employeePage, 1);
       await navigate(employeePage, 'Aufgaben');
+      for(const client of [ownerPage,employeePage])await client.locator('.task-count-tabs342').getByText('Offen',{exact:true}).click();
       let releaseOwner;
       state.delayOwnerCompletion = new Promise(resolve => { releaseOwner = resolve; });
       try {
@@ -94,9 +136,11 @@ try {
       assert.equal(state.completions.size, 1);
       assert.equal([...state.completions.values()][0].completed_by, employee.id);
       await navigate(employeePage, 'Aufgaben');
+      await employeePage.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
       const completed = taskSection(employeePage, 'Heute erledigt');
-      await completed.locator('.task-category-heading').click();
-      await completed.locator('.task-box-heading').first().click();
+      if(!await completed.evaluate(e=>e.open))await completed.locator('.task-category-heading').click();
+      const group=completed.locator('.task-box-heading').first();
+      if(!await group.evaluate(e=>e.closest('details').open))await group.click();
       await employeePage.getByText(/Toni Test/).waitFor();
     });
   });
@@ -107,6 +151,7 @@ try {
   await verifyFeedingStatus(browser, mobile, app);
   assert.deepEqual(state.unexpected, []);
   console.log('Chromium (390 × 844) prüfte die Fütterungsampel über Runden und Tageswechsel, Bestätigungen, Historie, Mitarbeiterrechte und Betriebswechsel.');
+  }
 } finally {
   await browser?.close();
   if (server.listening) await new Promise(resolve => server.close(resolve));
@@ -234,11 +279,11 @@ async function verifyMobile(page, context, app) {
   await assertDueCount(page, 3);
 
   await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Erledigt',exact:true}).click();
+  await page.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
   const completed = taskSection(page, 'Heute erledigt');
   await completed.locator('.task-category-heading').waitFor();
   assert.notEqual(await completed.getAttribute('open'), null);
-  await page.getByRole('button',{name:'Offen',exact:true}).click();
+  await page.locator('.task-count-tabs342').getByText('Offen',{exact:true}).click();
   await taskSection(page, 'Überfällig').getByText(/Ältere Bestandsaufgabe/).first().waitFor();
   assert.equal(await page.getByText('Archivierte Aufgabe', { exact: true }).count(), 0);
   await taskSection(page, 'Heute').locator('.task-category-heading').waitFor();
@@ -246,7 +291,7 @@ async function verifyMobile(page, context, app) {
   await completeCalfTask(page, recurringTemplate.name, calf);
   await completionButton(page, recurringTemplate.name, calf).nth(1).waitFor({ state: 'detached' });
   assert.equal(await completionButton(page, recurringTemplate.name, calf).count(), 1);
-  await page.getByRole('button',{name:'Erledigt',exact:true}).click();
+  await page.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
   await completed.getByText(/Hanna Test/).waitFor();
   assert.equal(state.completions.size, 1);
   await dashboard(page);
@@ -255,23 +300,23 @@ async function verifyMobile(page, context, app) {
   await navigate(page, 'Aufgaben');
   await groupAssignment(page, 'Gruppenmessung', initialDate, true);
   await taskSection(page, 'Heute').getByText('Gruppenmessung', { exact: true }).first().waitFor();
-  page.once('dialog', dialog => dialog.accept());
   await taskSection(page, 'Heute').getByRole('button', { name: /Box Nord: Gruppenmessung.*abhaken/ }).click();
+  await page.locator('.confirm18 .yes18').click();
   await completionButton(page, 'Gruppenmessung', secondCalf).waitFor({ state: 'detached' });
   await completionButton(page, 'Gruppenmessung', unboxedCalf).waitFor();
   assert.equal(state.completions.size, 3);
   const bulk = state.requests.filter(request => request.route.endsWith('/complete_farm_tasks_322')).at(-1).body;
   assert.equal(bulk.p_tasks.length, 2);
   await groupAssignment(page, 'Kontrolle in vier Wochen', futureDay);
-  await page.getByRole('button',{name:'Geplant',exact:true}).click();
+  await page.locator('.task-count-tabs342').getByText('Geplant',{exact:true}).click();
   const planned = taskSection(page, 'Geplant');
   await planned.getByText('Kontrolle in vier Wochen', { exact: true }).first().waitFor();
 
   await dashboard(page);
   await navigate(page, 'Stallübersicht');
   await page.getByRole('button', {name:'Boxen und Gruppen', exact:true}).click();
-  page.once('dialog', dialog => dialog.accept());
   await page.getByLabel(`Box für ${unboxedCalf.ear_tag}`, { exact: true }).selectOption(boxes[1].id);
+  await page.locator('.confirm18 .yes18').click();
   await page.getByText(/Boxenzuordnung gespeichert\./).waitFor();
   await dashboard(page);
   await assertDueCount(page, 3);
@@ -287,10 +332,10 @@ async function verifyMobile(page, context, app) {
   await taskSection(page, 'Heute').getByText(recurringTemplate.name, { exact: true }).first().waitFor();
   await taskSection(page, 'Heute').getByText(/Tag 2\/3/).first().waitFor();
   assert.equal(await taskSection(page, 'Heute').getByRole('button', { name: new RegExp(`${recurringTemplate.name}.*${calf.ear_tag}.*erledigen`, 'i') }).count(), 2);
-  await page.getByRole('button',{name:'Offen',exact:true}).click();
+  await page.locator('.task-count-tabs342').getByText('Offen',{exact:true}).click();
   await taskSection(page, 'Überfällig').getByText('Gruppenmessung', { exact: true }).waitFor();
-  page.once('dialog', dialog => dialog.accept());
   await taskSection(page, 'Heute').getByRole('button', { name: /Aufgabe beenden/ }).first().click();
+  await page.locator('.confirm18 .yes18').click();
   await completionButton(page, recurringTemplate.name, calf).first().waitFor({ state: 'detached' });
   await dashboard(page);
   await assertDueCount(page, 2);
@@ -354,16 +399,16 @@ async function treatmentFlow(page) {
   await treatment.getByLabel('Menge je Anwendung').fill('1');
   await treatment.getByLabel('Angaben nach tierärztlicher Vorgabe geprüft').check();
   const scheduled = page.waitForRequest(request => request.url().endsWith('/schedule_treatment_359'));
-  page.once('dialog', dialog => dialog.accept());
   await treatment.getByRole('button', { name: 'Behandlung planen (1)' }).click();
+  await page.locator('.confirm18 .yes18').click();
   await scheduled;
   await treatment.getByText(/2 Anwendungen geplant/).waitFor();
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
   await taskSection(page, 'Heute').getByText('Behandlungstag 1/2', { exact: true }).waitFor();
-  page.once('dialog', dialog => dialog.accept());
   await completeCalfTask(page, legacyTemplate.name, calf);
+  await page.locator('.confirm18 .yes18').click();
   await completionButton(page, legacyTemplate.name, calf).first().waitFor({ state: 'detached' });
   assert.equal(state.tables.calf_events.filter(event => event.details.includes(legacyTemplate.id) && event.task_status === 'done').length, 1);
   await dashboard(page);
@@ -406,7 +451,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.17', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.18', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -427,8 +472,9 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
     // A cancelled red → green change leaves current and historical data intact.
     const prompts = [];
-    page.once('dialog', async dialog => { prompts.push(dialog.message()); await dialog.dismiss(); });
     await picker(page, secondCalf).selectOption('green');
+    prompts.push(await page.locator('#body18').innerText());
+    await page.locator('.confirm18 .stay18').click();
     await expectStatus(page, secondCalf, 'red');
     assert.match(prompts[0], /Kalb auf Grün setzen/);
     assert.equal(statusWrites().length, 2);
@@ -446,15 +492,12 @@ async function verifyFeedingStatus(browser, mobile, app) {
     // A confirmed change still updates the calf when this round already has a snapshot.
     await dashboard(page);
     await openFeeding(page);
-    const acceptGreen = async dialog => {
-      prompts.push(dialog.message());
-      if (dialog.message().includes('Kalb auf Grün setzen?')) await dialog.accept();
-      else await dialog.dismiss();
-    };
-    page.on('dialog', acceptGreen);
     await picker(page, secondCalf).selectOption('green');
+    prompts.push(await page.locator('#body18').innerText());
+    await page.locator('.confirm18 .yes18').click();
+    prompts.push(await page.locator('#body18').innerText());
+    await page.locator('.confirm18 .stay18').click();
     await expectStatus(page, secondCalf, 'green');
-    page.off('dialog', acceptGreen);
     assert.equal(prompts.length, 3);
     assert.match(prompts[2], /offenen Krankheitsfälle/);
     assert.deepEqual(state.tables.calf_feeding_rounds.find(row =>
@@ -523,14 +566,13 @@ async function verifyFeedingStatus(browser, mobile, app) {
     state.tables.calf_health_cases.push(openCase);
     await page.getByRole('button', { name: calf.ear_tag, exact: true }).click();
     const redProfile = page.getByRole('dialog', { name: `Kalb ${calf.ear_tag}` });
-    const confirmBoth = dialog => dialog.accept();
-    page.on('dialog', confirmBoth);
     const profileReload = page.waitForResponse(response => response.url().includes('/calves') && response.request().method() === 'GET');
     await redProfile.getByRole('button', { name: '🟢 Grün', exact: true }).click();
+    await page.locator('.confirm18 .yes18').click();
+    await page.locator('.confirm18 .yes18').click();
     await redProfile.getByRole('button', { name: '🟢 Grün', exact: true, pressed: true }).waitFor();
     await redProfile.getByRole('button', { name: 'Schließen', exact: true }).click();
     await profileReload;
-    page.off('dialog', confirmBoth);
     assert.equal(openCase.status, 'recovered');
     assert.equal(openCase.resolved_on, switchingDay);
     await expectStatus(page, calf, 'green');
@@ -578,11 +620,11 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-9'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-18'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
-  await page.getByRole('status').getByText('Offline', { exact: true }).waitFor();
+  await page.locator('.sync13').getByText('Offline',{exact:true}).waitFor();
   // Old clients may have queued weights; seed the exact legacy storage contract.
   const queuedId=await page.evaluate(async ({userId,farmId,calfId,eventDate})=>{
     const id=crypto.randomUUID();
@@ -590,10 +632,10 @@ async function offlineWeight(page, context) {
   },{userId:owner.id,farmId:farm.id,calfId:calf.id,eventDate:state.today});
   assert.equal(state.tables.calf_events.filter(event=>event.kind==='weight').length,0);
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.getByRole('status').getByText('Offline',{exact:true}).waitFor();
+  await page.locator('.sync13').getByText('Offline',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Gewichte',exact:true}).count(),0);
   await context.setOffline(false);
-  await page.getByRole('status').getByText('Online', { exact: true }).waitFor();
+  await page.locator('.sync13').getByText('Online',{exact:true}).waitFor();
   await page.waitForFunction(()=>navigator.onLine);
   for(let i=0;i<50&&!state.tables.calf_events.some(e=>e.id===queuedId);i++) await new Promise(r=>setTimeout(r,100));
   const uploaded = state.tables.calf_events.filter(event => event.kind === 'weight');

@@ -1,0 +1,25 @@
+dialog.confirm18{box-sizing:border-box;max-width:calc(100vw - 28px);width:430px;max-height:88dvh;margin:auto;padding:clamp(17px,4vw,25px);border:1px solid #dfeae4;border-radius:22px;background:#fff;color:#183932;box-shadow:0 20px 70px #112c2540;overflow:auto;overscroll-behavior:contain}
+.confirm18::backdrop{background:#102e2973;backdrop-filter:blur(3px)}
+.confirm18 header,.confirm18 footer{display:flex;align-items:center;gap:12px}
+.confirm18 header span{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#e2f1e9;color:#216249;font-weight:800;font-size:21px}
+.confirm18 h2{font-size:1.13rem;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.confirm18 p{color:#405951;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin:18px 0 23px}
+.confirm18 footer{justify-content:flex-end;flex-wrap:wrap}
+.confirm18 button{padding:10px 15px;min-height:46px;border-radius:13px;border:1px solid #ccdcd3;background:white;color:#284e40;font:inherit;font-weight:700;cursor:pointer}
+.confirm18 button:focus-visible{outline:3px solid #65a58c;outline-offset:3px}
+.confirm18 button.yes18{background:#206344;color:white;border-color:transparent}
+.confirm18 button.danger18{background:#a6312b}
+@media(max-width:470px){.confirm18 footer{display:grid;grid-template-columns:1fr;gap:10px}.confirm18 button{width:100%}}
+body .feedback12,body .task-feedback,body .syncNote18,body .notice.tone18{border-radius:14px;padding:12px 15px;line-height:1.45;overflow-wrap:anywhere;white-space:normal;background:#edf4fb;color:#234d6d;border:1px solid #cfe0ee}
+body .feedback12.success,body .task-feedback:not(.error),body .tone18.good18{background:#e5f5ec;color:#15553e;border-color:#bfdfce}
+body .feedback12.problem,body .task-feedback.error,body .tone18.bad18{background:#fff0ee;color:#8f2926;border-color:#efc5c0}
+body .notice.feedback12.warning18,body .syncNote18,body .tone18.hold18{background:#fff4d9;color:#754408;border-color:#ead6a4}
+.feedback12>svg,.feedback12>button{flex-shrink:0}
+.feedback12>span{min-width:0}
+.feedback12>button{min-width:40px;min-height:40px}
+.syncNote18{margin-block:12px}
+.syncNote18 strong{display:block;margin-bottom:4px}
+.spin18::before,.shell12 strong::before,.sync13 .topbar-sync-dot.syncing{content:"";display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-.15em;animation:rotate18 .85s linear infinite}
+.sync13 .topbar-sync-dot.syncing{width:12px;height:12px;background:none;margin:0}
+@keyframes rotate18{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin18::before,.shell12 strong::before,.sync13 .topbar-sync-dot.syncing,.shell12 i{animation:none!important}}
