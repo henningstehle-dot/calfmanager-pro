@@ -8,18 +8,22 @@ export function report(client:SupabaseClient,code:Issue){
  last.set(code,Date.now())
  void client.rpc('sync_issue_3513',{p_code:code}).then(()=>{},()=>{})
 }
-type Props={online:boolean;busy:boolean;pending:number;saved:number|null;issues:Issue[];retry:()=>void}
-export function SyncStatus({online,busy,pending,saved,issues,retry}:Props){
+type Props={boxError:boolean;blocked:boolean;retryAt:number;online:boolean;busy:boolean;pending:number;saved:number|null;issues:Issue[];retry:()=>void}
+export function SyncStatus({boxError,blocked,retryAt,online,busy,pending,saved,issues,retry}:Props){
  const ref=useRef<HTMLDialogElement>(null)
- const state=!online?'Offline':busy?'Abgleich …':issues.length?'Prüfen':pending?pending+' offen':'Online'
- const tone=!online?'offline':busy||(!issues.length&&pending)?'syncing':issues.length?'failed':'online'
+ const problem=issues.length>0||boxError
+ const state=!online?'Offline':busy?'Abgleich …':pending?pending+' offen':problem?'Prüfen':'Online'
+ const tone=!online?'offline':busy||(!problem&&pending)?'syncing':problem?'failed':'online'
  return <><button type="button" className="topbar-sync sync13" onClick={()=>ref.current?.showModal()} aria-label={'Datenstatus: '+state}>
  <span className={'topbar-sync-dot '+tone}/><span>{state}</span></button>
  <dialog className="history12 status13" ref={ref} aria-label="Datenstatus">
  <button className="close12" aria-label="Schließen" onClick={()=>ref.current?.close()}>×</button>
- <h2>Datenstatus</h2><strong role="status" className={'tone18 notice '+(busy?'spin18':!online?'hold18':issues.length?'bad18':pending?'hold18':'good18')}>{busy?'Daten werden abgeglichen …':!online?'Offline · keine Verbindung':issues.length?'Abgleich prüfen':pending?'Übertragung ausstehend':'Online'}</strong>
+ <h2>Datenstatus</h2><strong role="status" className={'tone18 notice '+(busy?'spin18':!online?'hold18':problem?'bad18':pending?'hold18':'good18')}>{busy?'Daten werden abgeglichen …':!online?'Offline · keine Verbindung':problem?'Abgleich prüfen':pending?'Übertragung ausstehend':'Online'}</strong>
  <p>Letzte Offline-Kopie von Bestand und Ereignissen<br/>{saved?new Date(saved).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Noch keine Kopie vorhanden'}</p>
  <p>Ausstehende lokale Gewichtseinträge: {pending}</p>
+ {boxError&&<p role="alert">Boxen konnten nicht aktualisiert werden.</p>}
+ {online&&blocked&&<p>Gewichtseintrag abgelehnt. Bitte Zugang und Daten prüfen und den Abgleich erneut starten.</p>}
+ {online&&!busy&&retryAt>0&&<p role="status">{blocked?'Nächster Datenabruf':'Automatischer Versuch'} um {new Date(retryAt).toLocaleTimeString('de-DE')} Uhr, solange die App im Vordergrund ist.</p>}
  {issues.map(i=><p key={i} role="alert">{labels[i]} · {i}</p>)}
  {!online&&<div className="syncNote18"><strong>{saved?'Gespeicherter Stand kann veraltet sein.':'Keine lokale Bestandskopie verfügbar.'}</strong>{pending?'Lokale Gewichtseinträge bleiben auf diesem Gerät. Bitte bis zum Abgleich keine Browserdaten löschen. ':''}Sobald du wieder online bist, startet der Abgleich automatisch.</div>}
  <button type="button" className="primary" disabled={!online||busy} onClick={retry}>{busy?'Abgleich läuft …':'Erneut abgleichen'}</button>

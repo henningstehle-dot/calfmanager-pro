@@ -218,6 +218,7 @@ export async function mockApi(request, response, state) {
     response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     response.end(JSON.stringify(body));
   }
+  if(route==='POST /rest/v1/rpc/sync_issue_3513')return json(200,null);
   function session(signedIn) {
     const account = signedIn === owner ? 'owner' : 'employee';
     return json(200, {
@@ -356,6 +357,10 @@ export async function mockApi(request, response, state) {
       const item = existing ?? { id: randomUUID(), ...defaults, ...requestBody };
       if (!existing) rows.push(item);
       else if (!request.headers.prefer?.includes('ignore-duplicates')) Object.assign(item, requestBody);
+      if(table==='calf_events'&&state.lostAck===item.id){
+        state.lostAck=null;
+        return json(503,{message:'Antwort unterbrochen'});
+      }
       return json(201, representation ? (single ? item : [item]) : null);
     }
   }

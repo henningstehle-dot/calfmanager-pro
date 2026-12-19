@@ -468,7 +468,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.20', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.21', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -637,7 +637,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-20'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-21'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
@@ -651,11 +651,17 @@ async function offlineWeight(page, context) {
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('.sync13').getByText('Offline',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Gewichte',exact:true}).count(),0);
+  state.lostAck=queuedId;
   await context.setOffline(false);
+  await page.locator('.sync13').getByText('1 offen',{exact:true}).waitFor();
+  await page.locator('.sync13').click();
+  await page.getByText(/Automatischer Versuch um/).waitFor();
+  await page.locator('.status13 .close12').click();
   await page.locator('.sync13').getByText('Online',{exact:true}).waitFor();
   await page.waitForFunction(()=>navigator.onLine);
   for(let i=0;i<50&&!state.tables.calf_events.some(e=>e.id===queuedId);i++) await new Promise(r=>setTimeout(r,100));
   const uploaded = state.tables.calf_events.filter(event => event.kind === 'weight');
+  assert.equal(state.requests.filter(r=>r.route==='POST /rest/v1/calf_events'&&r.body.id===queuedId).length,2);
   assert.equal(uploaded.length, 1);
   assert.equal(uploaded[0].weight_kg, 42.5);
   assert.equal(uploaded[0].calf_id, calf.id);
