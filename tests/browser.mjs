@@ -55,7 +55,33 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_UPDATE_ONLY){
+  if(process.env.CM_DATA_ONLY){
+    state=makeFixture();
+    const other=crypto.randomUUID();
+    state.farmIdsByUser={[owner.id]:[farm.id,other]};
+    state.tables.calves.push({...calf,id:crypto.randomUUID(),ear_tag:' test-001 ',box_id:crypto.randomUUID()},
+      {...calf,id:crypto.randomUUID(),farm_id:other,ear_tag:'FREMD-27'});
+    state.tables.calf_events.push({...state.tables.calf_events[0],kind:'feeding',id:crypto.randomUUID(),calf_id:crypto.randomUUID()});
+    await withPage(browser,mobile,async page=>{
+      await login(page,app,owner);
+      await navigate(page,'Kälber');
+      const panel=page.locator('.audit27');
+      await panel.locator('summary').click();
+      await panel.getByText(/Zugeordnete Box fehlt/).waitFor();
+      assert.equal(await panel.locator('button').count(),2);
+      await panel.getByText(/Ereignisse ohne passendes Kalb.*1/).waitFor();
+      assert.equal(await page.getByText('FREMD-27').count(),0);
+      assert(state.requests.some(r=>r.route==='GET /rest/v1/calves'&&r.query.farm_id==='eq.'+farm.id));
+      await verifyFits(page);
+      await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+      const f=page.locator('.calf-entry-dialog');
+      await f.locator('[name=ear_tag]').fill('778899');
+      await f.locator('[name=birth_date]').fill('2099-12-01');
+      await f.evaluate(el=>el.requestSubmit());
+      await f.getByText(/Geburtsdatum liegt in der Zukunft/).waitFor();
+      assert(!state.requests.some(r=>r.route==='POST /rest/v1/calves'));
+    });
+  }else if(process.env.CM_UPDATE_ONLY){
     state=makeFixture();
     await withPage(browser,mobile,async(page,context)=>{
       await login(page,app,owner);
@@ -97,6 +123,8 @@ try {
       state=makeFixture();
       await withPage(browser,device,async(page,context)=>{
         await login(page,app,owner);
+        assert.equal(await page.locator('.farm-chip .farm-avatar').count(),0);
+        assert.equal(await page.locator('.farm-chip select').inputValue(),farm.id);
         const trigger=page.locator('.sync13');
         await trigger.getByText('Online',{exact:true}).waitFor();
         assert.equal(await trigger.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
@@ -219,6 +247,9 @@ try {
         await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
         const form=page.locator('.calf-entry-dialog');
         const ear=form.locator('input[name=ear_tag]');
+        await ear.fill(' test-001 ');
+        await form.evaluate(f=>f.requestSubmit());
+        await form.getByText(/Ohrmarkennummer ist im Betrieb bereits vorhanden/).waitFor();
         await ear.fill('123456');
         const original=await ear.inputValue();
         const save=form.getByRole('button',{name:'Kalb speichern'});
@@ -664,7 +695,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.26', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.27', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -833,7 +864,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-26-tablet'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-27'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
