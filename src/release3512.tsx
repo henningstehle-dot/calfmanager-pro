@@ -75,7 +75,7 @@ export function ReleasePanel({blocked}:{blocked:boolean}){
  <button className="close12" aria-label="Schließen" onClick={()=>modal.current?.close()}><X/></button>
  <h2 id="history-title">Was ist neu?</h2>
  {worker&&prompt}
- <h3>3.5.13 · Aktuell installiert</h3><p>Tippe auf den Datenstatus für die letzte Offline-Kopie und einen neuen Abgleich. Neue Kälberszenen auf der Anmeldeseite.</p><h3>3.5.12</h3><p>Die App sucht automatisch nach Updates. Tippe auf die Versionsnummer, um die Neuerungen zu lesen oder ein Update nachzuholen.</p>
+ <h3>3.5.14 · Aktuell installiert</h3><p>Durchgängiges Video auf der Anmeldeseite. Nutzungsübersicht und Registrierungs-E-Mails für die Administration.</p><h3>3.5.13</h3><p>Tippe auf den Datenstatus für die letzte Offline-Kopie und einen neuen Abgleich. Neue Kälberszenen auf der Anmeldeseite.</p><h3>3.5.12</h3><p>Die App sucht automatisch nach Updates. Tippe auf die Versionsnummer, um die Neuerungen zu lesen oder ein Update nachzuholen.</p>
  <p>Überarbeitete Anmeldung, Ladeanzeigen und Rückmeldungen.</p>
  <h3>3.5.11</h3><p>Hofvideo mit Kälbern, vereinfachter Live Showcase und Not-Aus für Plattform-Admins.</p>
  <h3>3.5.10</h3><p>Live Showcase mit aktuellen Kennzahlen im Administrator-Dashboard.</p>
