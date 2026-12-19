@@ -1,0 +1,22 @@
+@media(max-width:760px){
+ body .app .topbar .header-status356 button.topbar-sync.sync13{
+  background:transparent!important;color:#e0eee4!important;box-shadow:none;border:0
+ }
+}
+body .app dialog.status13[open]{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:clamp(16px,5vw,24px);
+ font-size:1rem;line-height:1.45;overflow-wrap:anywhere;overscroll-behavior:contain
+}
+.statusHead25{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body .app .statusHead25 h2{margin:0;font-size:1.4rem;line-height:1.25}
+body .app .statusHead25 .close12{flex:none;display:grid;place-items:center;float:none;width:44px;height:44px;margin:-4px -8px -4px 0;font-size:26px;line-height:1}
+body .app dialog.status13>strong.tone18{display:block;position:static;justify-self:start;margin:0;padding:7px 14px;max-width:100%;border-radius:14px;line-height:1.4}
+.info25{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.info25>div{background:#f2f7f3;border:1px solid #dfeae2;border-radius:14px;padding:14px 16px}
+.info25 dt,.info25 small{color:#456152;font-size:.92rem;font-weight:500;line-height:1.4}
+.info25 dd{margin:4px 0 0;font-size:1.14rem;color:#153f2a;font-weight:750;font-variant-numeric:tabular-nums}
+.info25 small{display:block;margin-top:3px}
+.info25 .queue25{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.info25 .queue25 dd{margin:0;flex:none}
+body .app dialog.status13>p{margin:0}
+body .app dialog.status13>button.primary{display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;height:auto;margin:0;white-space:normal;text-align:center;padding:12px}

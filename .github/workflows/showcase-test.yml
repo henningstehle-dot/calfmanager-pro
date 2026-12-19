@@ -15,6 +15,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Browser für die Qualitätssicherung vorbereiten
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cm-browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          echo "CALFMANAGER_PLAYWRIGHT=$RUNNER_TEMP/cm-browser/node_modules/playwright-core" >> "$GITHUB_ENV"
+          chrome="$(command -v google-chrome)"
+          echo "CALFMANAGER_CHROMIUM=$chrome" >> "$GITHUB_ENV"
+      - name: Bedienabläufe mit Testdaten prüfen
+        timeout-minutes: 12
+        run: node tests/quality3525.mjs
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}

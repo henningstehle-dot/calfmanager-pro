@@ -1,3 +1,4 @@
+import './status3525.css'
 import React,{useEffect,useRef,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 export const labels={CACHE:'Offline-Kopie konnte nicht gespeichert werden',READ:'Datenabruf fehlgeschlagen',SEND:'Übertragung unterbrochen',QUEUE:'Lokaler Speicher nicht verfügbar'}
@@ -17,10 +18,12 @@ export function SyncStatus({boxError,blocked,retryAt,online,busy,pending,saved,i
  return <><button type="button" className="topbar-sync sync13" onClick={()=>ref.current?.showModal()} aria-label={'Datenstatus: '+state}>
  <span className={'topbar-sync-dot '+tone}/><span>{state}</span></button>
  <dialog className="history12 status13" ref={ref} aria-label="Datenstatus">
- <button className="close12" aria-label="Schließen" onClick={()=>ref.current?.close()}>×</button>
- <h2>Datenstatus</h2><strong role="status" className={'tone18 notice '+(busy?'spin18':!online?'hold18':problem?'bad18':pending?'hold18':'good18')}>{busy?'Daten werden abgeglichen …':!online?'Offline · keine Verbindung':problem?'Abgleich prüfen':pending?'Übertragung ausstehend':'Online'}</strong>
- <p>Letzte Offline-Kopie von Bestand und Ereignissen<br/>{saved?new Date(saved).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Noch keine Kopie vorhanden'}</p>
- <p>Ausstehende lokale Gewichtseinträge: {pending}</p>
+ <div className="statusHead25"><h2>Datenstatus</h2><button className="close12" aria-label="Schließen" onClick={()=>ref.current?.close()}>×</button></div>
+ <strong role="status" className={'tone18 notice '+(busy?'spin18':!online?'hold18':problem?'bad18':pending?'hold18':'good18')}>{busy?'Daten werden abgeglichen …':!online?'Offline · keine Verbindung':problem?'Abgleich prüfen':pending?'Übertragung ausstehend':'Online'}</strong>
+ <dl className="info25">
+  <div><dt>Letzte Offline-Kopie</dt><dd>{saved?new Date(saved).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Noch keine Kopie vorhanden'}<small>Bestand und Ereignisse</small></dd></div>
+  <div className="queue25"><dt>Offene Gewichtseinträge</dt><dd>{pending}</dd></div>
+ </dl>
  {boxError&&<p role="alert">Boxen konnten nicht aktualisiert werden.</p>}
  {online&&blocked&&<p>Gewichtseintrag abgelehnt. Bitte Zugang und Daten prüfen und den Abgleich erneut starten.</p>}
  {online&&!busy&&retryAt>0&&<p role="status">{blocked?'Nächster Datenabruf':'Automatischer Versuch'} um {new Date(retryAt).toLocaleTimeString('de-DE')} Uhr, solange die App im Vordergrund ist.</p>}

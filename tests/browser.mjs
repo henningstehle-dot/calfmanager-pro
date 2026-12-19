@@ -55,7 +55,39 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_ACCESS_ONLY){
+  if(process.env.CM_STATUS_ONLY){
+    for(const device of [{...mobile,viewport:{width:320,height:640}},mobile,{viewport:{width:768,height:1024}},desktop]){
+      state=makeFixture();
+      await withPage(browser,device,async(page,context)=>{
+        await login(page,app,owner);
+        const trigger=page.locator('.sync13');
+        await trigger.getByText('Online',{exact:true}).waitFor();
+        if(device.viewport.width<=760)assert.equal(await trigger.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+        await trigger.click();
+        const dialog=page.getByRole('dialog',{name:'Datenstatus'});
+        const retry=dialog.getByRole('button',{name:'Erneut abgleichen'});
+        await retry.waitFor();
+        assert.equal(await dialog.locator('.queue25 dd').innerText(),'0');
+        assert(await dialog.evaluate(el=>{
+          const rect=q=>el.querySelector(q).getBoundingClientRect();
+          return el.scrollWidth<=el.clientWidth+1&&rect('.info25').top>=rect('strong').bottom+10&&
+            rect('button.primary').width>=rect('.info25').width-1&&rect('button.primary').top>rect('.info25').bottom;
+        }));
+        if(process.env.CM_PREVIEW&&device.viewport.width===390)await page.screenshot({path:process.env.CM_PREVIEW});
+        const reads=()=>state.requests.filter(r=>r.route==='GET /rest/v1/calves').length;
+        const before=reads();
+        await retry.click();
+        for(let i=0;i<50&&reads()===before;i++)await page.waitForTimeout(100);
+        assert(reads()>before);
+        await context.setOffline(true);
+        await dialog.getByText('Offline · keine Verbindung',{exact:true}).waitFor();
+        assert(await retry.isDisabled());
+        await dialog.locator('.close12').click();
+        await dialog.waitFor({state:'hidden'});
+        console.log('Datenstatus OK',device.viewport.width);
+      });
+    }
+  }else if(process.env.CM_ACCESS_ONLY){
     for(const device of [{...mobile,viewport:{width:320,height:640}},mobile,{viewport:{width:768,height:1024}},desktop]){
       state=makeFixture();
       await withPage(browser,device,async page=>{
@@ -591,7 +623,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.24', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.25', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -760,7 +792,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-24'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-25'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
