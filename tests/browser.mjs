@@ -55,7 +55,51 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_SAVE_ONLY){
+  if(process.env.CM_LIST_ONLY){
+    for(const device of [mobile,{viewport:{width:768,height:1024}},desktop]){
+      state=makeFixture();
+      for(let i=100;i<150;i++)state.tables.calves.push({...calf,id:crypto.randomUUID(),ear_tag:'LIST-'+i,name:'Test '+i});
+      await withPage(browser,device,async page=>{
+        await login(page,app,owner);
+        await navigate(page,'Kälber');
+        const search=page.getByPlaceholder('Kälber suchen');
+        const sort=page.getByLabel('Sortierung',{exact:true});
+        await search.fill('LIST-');
+        await sort.selectOption('ear');
+        await page.getByRole('button',{name:/^Gesund \(/}).click();
+        await verifyFits(page);
+        const row=page.getByRole('button',{name:'LIST-125',exact:true});
+        await row.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        const before=await row.evaluate(el=>el.getBoundingClientRect().top);
+        await row.click();
+        const profile=page.getByRole('dialog',{name:'Kalb LIST-125'});
+        await profile.waitFor();
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        await profile.getByRole('button',{name:'Schließen',exact:true}).click();
+        await profile.waitFor({state:'detached'});
+        assert.ok(await row.evaluate(el=>document.activeElement===el));
+        const after=await row.evaluate(el=>el.getBoundingClientRect().top);
+        assert.ok(Math.abs(before-after)<4,'Scrollposition '+before+' / '+after);
+        await page.keyboard.press('ArrowDown');
+        assert.equal(await page.getByRole('button',{name:'LIST-126',exact:true}).evaluate(el=>document.activeElement===el),true);
+        await page.getByRole('button',{name:'Zur Suche',exact:true}).click();
+        assert.equal(await search.evaluate(el=>document.activeElement===el),true);
+        await page.getByRole('button',{name:'Archiv und Abgänge'}).click();
+        assert.equal(await search.inputValue(),'');
+        await search.fill('Archiv');
+        await page.getByRole('button',{name:'Aktive Kälber',exact:true}).first().click();
+        assert.equal(await search.inputValue(),'LIST-');
+        assert.equal(await sort.inputValue(),'ear');
+        assert.equal(await page.getByRole('button',{name:/^Gesund \(/}).getAttribute('aria-pressed'),'true');
+        await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
+        assert.equal(await search.inputValue(),'');
+        assert.equal(await sort.inputValue(),'newest');
+        await page.getByRole('button',{name:'Archiv und Abgänge'}).click();
+        assert.equal(await search.inputValue(),'Archiv');
+        console.log('Listenrückkehr und Filter OK',device.viewport.width);
+      });
+    }
+  }else if(process.env.CM_SAVE_ONLY){
     for(const device of [mobile,{viewport:{width:768,height:1024}},desktop]){
       state=makeFixture();
       await withPage(browser,device,async(page,context)=>{
@@ -505,7 +549,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.22', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.23', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -674,7 +718,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-22'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-23'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

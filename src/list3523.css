@@ -1,0 +1,10 @@
+.filters23{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.filters23 span{background:#e5f1e7;color:#194930;font-size:.92rem;font-weight:650;padding:7px 12px;border-radius:14px;max-width:100%;overflow-wrap:anywhere}
+body .app .filters23 button,body .app .back23{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;touch-action:manipulation}
+body .app .filters23 button{background:white;border:1px solid #b9d1c1;border-radius:12px;color:#245a3c;font-weight:700}
+body .app button[data-calf23]:focus-visible{outline:3px solid #32774c;outline-offset:-3px;border-radius:8px}
+body .app .calf-bottom-actions{flex-wrap:wrap;gap:10px}
+@media(max-width:760px){
+ body .app #calf-search23{font-size:16px;min-height:44px}
+ body .app .calf-status-tabs button,body .app .calf-work-tabs button{min-height:46px;touch-action:manipulation}
+}

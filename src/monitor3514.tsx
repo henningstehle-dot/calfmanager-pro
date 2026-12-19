@@ -6,7 +6,7 @@ const date=(v:string|null)=>v?new Date(v).toLocaleString('de-DE',{day:'2-digit',
 function older(v:string){
  if(!/^\d+\.\d+\.\d+$/.test(v))return false
  const [a,b,c]=v.split('.').map(Number)
- return a<3||(a===3&&(b<5||(b===5&&c<22)))
+ return a<3||(a===3&&(b<5||(b===5&&c<23)))
 }
 export function UsageCell({device:d}:{device?:Device}){
  return d?<td><strong className={older(d.version)?'old14':''}>{d.version} · {d.device}</strong><br/><small>{date(d.seen)}{d.installed?' · App':''}</small></td>:<td>–</td>
@@ -24,7 +24,7 @@ export function MonitorPanel({data:m,ids,system=false}:{data:MonitorData|null;id
  <p>{m.pending} ausstehend · {m.failed} fehlgeschlagen</p>
  <small>Letzte Prüfung · {date(m.mail.heartbeat)}<br/>Zuletzt vom Anbieter angenommen · {date(m.lastMail)}</small></article>
  <article><h3>App-Versionen</h3><strong>{d.filter(x=>older(x.version)).length} mit älterer Version</strong>
- <p>{d.filter(x=>x.version==='3.5.22').length} mit 3.5.22 · {d.filter(x=>x.installed).length} zuletzt im App-Modus</p>
+ <p>{d.filter(x=>x.version==='3.5.23').length} mit 3.5.23 · {d.filter(x=>x.installed).length} zuletzt im App-Modus</p>
  <small>Je Nutzer die letzte Meldung der vergangenen 30 Kalendertage (UTC). Details in der Nutzerverwaltung.</small></article></section>
  return <section className="monitor14">
  <article><h3><Clock size={20}/> Aktive Nutzung</h3><div className="stats14">
