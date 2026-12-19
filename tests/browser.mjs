@@ -55,7 +55,47 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_DATA_ONLY){
+  if(process.env.CM_LOAD_ONLY){
+    state=makeFixture();
+    for(let i=0;i<500;i++){
+      const c={...calf,id:crypto.randomUUID(),ear_tag:'LOAD-'+(1000+i),name:'Test '+i};
+      state.tables.calves.push(c);
+      for(let j=0;j<10;j++)state.tables.calf_events.push({id:crypto.randomUUID(),farm_id:farm.id,calf_id:c.id,event_date:'2026-01-'+(10+j),kind:j%2?'feeding':'health',milk_liters:j,details:'Test'});
+    }
+    const measure=async(device,user,rounds)=>withPage(browser,device,async page=>{
+      const start=performance.now();
+      await login(page,app,user);
+      await page.locator('.sync13').getByText('Online',{exact:true}).waitFor();
+      const loginMs=Math.round(performance.now()-start);
+      const samples=[];
+      for(let n=0;n<rounds;n++){
+        const ms=await page.evaluate(async()=>{
+          const button=Array.from(document.querySelectorAll('.navigation-tile')).find(el=>el.textContent.trim().startsWith('Kälber'));
+          const start=performance.now();
+          button.click();
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          return Math.round(performance.now()-start);
+        });
+        const rows=page.locator('.calf-desktop-table:visible, .calf-mobile-list:visible').locator('[data-calf23]');
+        assert.equal(await rows.count(),503);
+        const nodes=await page.locator('.calf-mobile-list *, .calf-desktop-table *').count();
+        samples.push({ms,nodes});
+        await page.getByPlaceholder('Kälber suchen').fill('LOAD-1499');
+        await page.getByRole('button',{name:'LOAD-1499',exact:true}).waitFor();
+        assert.equal(await rows.count(),1);
+        if(device===desktop)assert.match(await page.locator('.calf-desktop-table tbody').innerText(),/9 l/);
+        await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
+        await dashboard(page);
+      }
+      if(state.delay28)await page.waitForTimeout(1200);
+      console.log('LOAD28',device.viewport.width,state.delay28||0,loginMs,JSON.stringify(samples));
+    });
+    await measure(mobile,owner,5);
+    await measure(desktop,owner,5);
+    state.delay28=450;
+    await Promise.all([measure(mobile,employee,1),measure(desktop,owner,1)]);
+    assert.deepEqual(state.unexpected,[]);
+  }else if(process.env.CM_DATA_ONLY){
     state=makeFixture();
     const other=crypto.randomUUID();
     state.farmIdsByUser={[owner.id]:[farm.id,other]};
@@ -207,6 +247,15 @@ try {
         await sort.selectOption('ear');
         await page.getByRole('button',{name:/^Gesund \(/}).click();
         await verifyFits(page);
+        if(device===mobile){
+          await page.setViewportSize({width:900,height:460});
+          await page.locator('.calf-desktop-table').waitFor();
+          assert.equal(await page.locator('.calf-mobile-list').count(),0);
+          await page.setViewportSize(device.viewport);
+          await page.locator('.calf-mobile-list').waitFor();
+          assert.equal(await page.locator('.calf-desktop-table').count(),0);
+          assert.equal(await search.inputValue(),'LIST-');
+        }
         const row=page.getByRole('button',{name:'LIST-125',exact:true});
         await row.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
         const before=await row.evaluate(el=>el.getBoundingClientRect().top);
@@ -695,7 +744,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.27', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.28', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -864,7 +913,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-27'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-28'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
