@@ -1,3 +1,4 @@
+import {Report17,label17} from './report3517'
 import React,{useEffect,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 import {Database,ShieldCheck} from 'lucide-react'
@@ -34,20 +35,20 @@ export function Safe16({client}:{client:SupabaseClient}){
  if(Date.now()-Date.parse(report.checked)>35*60000)alerts.unshift('Systemprüfung überfällig.')
  return <section className="safe16">
  <article><h3><ShieldCheck size={21}/> Systemprüfung</h3>
- <strong className={alerts.length?'warn16':''}>{alerts.length?'Prüfung erforderlich':'Keine Warnungen'}</strong>
+ <strong className={alerts.length?'warn16':'ok17'}>{alerts.length?'Prüfung erforderlich':'Keine Warnungen'}</strong>
  <p>Zuletzt geprüft am {stamp(report.checked)} · alle 15 Minuten</p>
- {alerts.map(a=><p role="status" key={a}>{a}</p>)}
+ {alerts.map(a=><p className="error17" role="status" key={a}>{a}</p>)}
  <details><summary>Umfang der Prüfung</summary><p>Alter der Sicherung, Zeitplan, Registrierungsversand, Konfiguration des Zugriffsschutzes und Zeilenschutz der vier Kerntabellen. Hinweise erscheinen hier im Dashboard.</p></details>
  </article>
  <article><h3><Database size={21}/> Datensicherung</h3>
  {c?<><label>Stand auswählen<select disabled={busy} value={c.day} onChange={e=>{choose(e.target.value);note('')}}>{report.copies.map(x=><option key={x.day} value={x.day}>{stamp(x.made)}</option>)}</select></label>
  <p>{c.sizes.farms} Betriebe · {c.sizes.calves} Kälber inkl. Archiv · {Object.keys(c.sizes).length} Tabellen</p>
  <details><summary>{c.missing.length?'Umfang prüfen · '+c.missing.length+' Tabellen fehlen':'Gesicherte Tabellen'}</summary>
- {c.missing.length>0&&<p className="warn16">Im Schema nicht gefunden oder keine Tabelle · {c.missing.join(', ')}</p>}
- {Object.entries(c.sizes).map(([k,n])=><div key={k}><code>{k}</code> · {n}</div>)}</details>
+ {c.missing.length>0&&<p className="warn16">Im Schema nicht gefunden oder keine Tabelle · {c.missing.map(label17).join(', ')}</p>}
+ {Object.entries(c.sizes).map(([k,n])=><div className="row17" key={k}><span title={k}>{label17(k)}</span><b>{n}</b></div>)}</details>
  <p>{c.tested?'Probe erfolgreich am '+stamp(c.tested):'Dieser Stand wurde noch nicht geprüft.'}</p>
  <button type="button" className="outline" disabled={busy} onClick={trial}>{busy?'Probe läuft …':'Wiederherstellung testen'}</button>
- <p role="status">{msg}</p>
+ {msg&&<p role="status" className={msg.startsWith('Probe abgeschlossen')?'ok17':'error17'}>{msg}</p>}
  <small>Die Probe verwendet temporäre Kopien. Die täglichen Sicherungen bleiben bis zu sieben Kalendertage im selben Projekt. Externe Sicherung separat einrichten.</small></>:<p>Kein Sicherungsstand verfügbar.</p>}
- </article></section>
+ </article><Report17 client={client}/></section>
 }

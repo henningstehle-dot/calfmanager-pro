@@ -7,3 +7,11 @@
 .safe16 .warn16,.safe16 p[role=status]:not(:empty){color:#854815;background:#fff3dc;border-radius:10px;padding:8px 12px;display:block}
 .safe16 select{display:block;width:100%;margin-top:5px}
 .safe16 button{white-space:normal;max-width:100%}
+.safe16 .ok17,.safe16 .error17,.safe16 .warn16{display:block;border-radius:10px;padding:9px 12px}
+.safe16 .ok17,.safe16 p.ok17[role=status]:not(:empty){color:#15573d;background:#e1f5e9}
+.safe16 .error17,.safe16 p.error17[role=status]:not(:empty){color:#8f2825;background:#fce9e7}
+.safe16 .row17{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #e6eee9}
+.safe16 .bars17{display:flex;gap:3px;align-items:end;height:68px}
+.safe16 .bars17 i{flex:1;background:#407d67;border-radius:5px 5px 0 0;max-width:34px}
+.safe16 .total17{font-size:1.55rem}
+@media(min-width:1000px){.safe16{grid-template-columns:repeat(2,minmax(0,1fr))}}

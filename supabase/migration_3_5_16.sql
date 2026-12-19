@@ -7,6 +7,8 @@ create table if not exists cm_safe16.copies(
  missing text[] not null, tested timestamptz);
 create table if not exists cm_safe16.monitor(
  id int primary key check(id=1), checked timestamptz, alerts text[]);
+alter table cm_safe16.copies enable row level security;
+alter table cm_safe16.monitor enable row level security;
 revoke all on all tables in schema cm_safe16 from public,anon,authenticated,service_role;
 
 create or replace function cm_safe16.capture() returns void language plpgsql security invoker set search_path='' as $$
@@ -66,6 +68,7 @@ begin
   if n<>(b.sizes->>t)::bigint then raise exception 'Anzahl abweichend: %',t;end if;
   execute format('select exists(select from %I.%I r where not (to_jsonb(r) ?& array(select jsonb_object_keys($1->0))))',dest,t) into bad using b.payload->t;
   if bad then raise exception 'Spalten fehlen: %',t;end if;
+  execute format('alter table %I.%I enable row level security',dest,t);
   execute format('revoke all on table %I.%I from public,anon,authenticated,service_role',dest,t);
  end loop;
  execute format('select exists(select from %1$I.calves c left join %1$I.farms f on f.id=c.farm_id where f.id is null) or exists(select from %1$I.calf_events e left join %1$I.calves c on c.id=e.calf_id and c.farm_id=e.farm_id where e.calf_id is not null and c.id is null)',dest) into bad;
