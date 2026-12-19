@@ -1,7 +1,7 @@
 import React,{useEffect,useRef} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import html from './showcase.html?raw';
-import logo from '../assets/cman-original.png';
+import logo from '../assets/cman-original.webp';
 import {resolveRegion,areaName,norm} from '../area-model';
 export default function LiveShowcase({db,onClose}:{db:SupabaseClient;onClose:()=>void}){
  const frame=useRef<HTMLIFrameElement>(null);

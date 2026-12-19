@@ -14,10 +14,10 @@ const repo = fileURLToPath(new URL('..', import.meta.url));
 const workspace = await mkdtemp(join(tmpdir(), 'calfmanager-pwa-'));
 const previousSource = join(workspace, 'previous');
 const previousOutput = join(workspace, '3.2.4');
-const output = join(workspace, '3.5.19');
+const output = join(workspace, '3.5.20');
 const base = '/calfmanager-pro/';
 const oldCache = 'calfmanager-shell-v3-2-4';
-const currentCache = 'calfmanager-shell-v3-5-19';
+const currentCache = 'calfmanager-shell-v3-5-20';
 const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const contentTypes = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
@@ -44,7 +44,7 @@ const server = createServer((request, response) => {
   }
   const file = path.slice(base.length) || 'index.html';
   void readFile(join(oldRelease ? previousOutput : output, file)).then(content => {
-    response.writeHead(200, { 'Content-Type': contentTypes[extname(file)] }).end(content);
+    response.writeHead(200, { 'Content-Type': contentTypes[extname(file)] || ({'.mp4':'video/mp4','.webp':'image/webp','.jpg':'image/jpeg'})[extname(file)] || 'application/octet-stream' }).end(content);
   }, () => response.writeHead(404).end());
 });
 
@@ -135,7 +135,7 @@ try {
   await afterUpgrade.getByRole('heading', { name: 'Anmelden', exact: true }).waitFor();
   assert.equal(await afterUpgrade.locator('script[type="module"][src]').getAttribute('src'), currentScript);
   await upgrading.close();
-  console.log('Chromium 390 × 844: 3.2.4 → 3.5.19, Wartephase, Cache-Wechsel und erster Offline-Start geprüft.');
+  console.log('Chromium 390 × 844: 3.2.4 → 3.5.20, Wartephase, Cache-Wechsel und erster Offline-Start geprüft.');
 
   networkAvailable = true;
   const fresh = await browser.newContext(mobile);

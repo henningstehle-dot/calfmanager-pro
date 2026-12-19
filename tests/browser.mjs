@@ -60,6 +60,7 @@ try {
       state=makeFixture();
       await withPage(browser, device, async page=>{
         await login(page,app,owner);
+        assert(!state.requests.some(r=>/farm_milk_curves|farm_growth_settings|list_farm_invitations|calf_box_moves/.test(r.route)));
         await navigate(page,'Kälber');
         await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
         const form=page.locator('.calf-entry-dialog');
@@ -87,6 +88,8 @@ try {
         await form.waitFor({state:'detached'});
         await page.getByRole('button',{name:calf.ear_tag,exact:true}).first().click();
         await page.getByText('Geburt: 01.01.2026',{exact:true}).waitFor();
+        assert(state.requests.some(r=>r.route.endsWith('/farm_milk_curves')));
+        assert(!state.requests.some(r=>r.route.endsWith('/calf_box_moves')));
         assert.equal(await page.locator('.desktop-brand-version').count(),0);
         const tabs=page.locator('.calf-profile-tabs button');
         assert.equal(await tabs.count(),5);
@@ -465,7 +468,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.19', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.20', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -634,7 +637,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-19'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-20'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
