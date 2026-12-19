@@ -1,4 +1,4 @@
-import {once19,explain19} from './quality3519'
+import {Save22,reason22,once19,explain19} from './quality3519'
 import {ask18,leave18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
@@ -44,7 +44,7 @@ function pluralCalves(count: number) {
 }
 
 function errorMessage(error: unknown) {
-  return error instanceof Error ? explain19(error.message) : 'Bitte erneut versuchen.';
+  return reason22(error);
 }
 
 function localDate(date: string) {
@@ -246,7 +246,7 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
         {calf && <p className="task-help">Kalb {calf.ear_tag}</p>}</div>
       <button className="task-icon-button" type="button" aria-label="Aufgabe schließen" disabled={busy} onClick={()=>void leave18(onClose,'.task-dialog form')}><X size={22}/></button>
     </div>
-    <form className="task-form" onSubmit={once19(submit)}>
+    <form className="task-form" onSubmit={once19(submit)}><Save22/>
       {!calf && <label>Zuordnung<select value={farmWide ? "farm" : "group"} onChange={e=>setFarmWide(e.target.value==="farm")}><option value="group">Kälber / Gruppe</option><option value="farm">Betrieb (ohne Tierbezug)</option></select></label>}
       {!calf && !farmWide && <GroupCalfPicker calves={calves} boxes={boxes} selected={eligibleSelection} setSelected={setSelected}/>}
       <label>Aufgabenvorlage
@@ -376,7 +376,7 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
       {editing === null && <button type="button" className="outline task-action" disabled={!tasks.online || busy}
         onClick={() => select()}><Plus size={17} aria-hidden="true"/> Vorlage anlegen</button>}
     </div>
-    {editing !== null && <form className="task-form task-template-form" onSubmit={once19(save)}>
+    {editing !== null && <form className="task-form task-template-form" onSubmit={once19(save)}><Save22/>
       <h3>{editing ? 'Vorlage bearbeiten' : 'Neue Vorlage'}</h3>
       <label>Aufgabenbezeichnung<input value={edit.name} required maxLength={120}
         onChange={event => setEdit({ ...edit, name: event.target.value })}/></label>

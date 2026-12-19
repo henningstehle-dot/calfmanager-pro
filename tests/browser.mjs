@@ -55,7 +55,44 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_COMFORT_ONLY){
+  if(process.env.CM_SAVE_ONLY){
+    for(const device of [mobile,{viewport:{width:768,height:1024}},desktop]){
+      state=makeFixture();
+      await withPage(browser,device,async(page,context)=>{
+        await login(page,app,owner);
+        await navigate(page,'Kälber');
+        await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+        const form=page.locator('.calf-entry-dialog');
+        const ear=form.locator('input[name=ear_tag]');
+        await ear.fill('123456');
+        const original=await ear.inputValue();
+        const save=form.getByRole('button',{name:'Kalb speichern'});
+        const writes=()=>state.requests.filter(r=>r.route==='POST /rest/v1/calves');
+        await context.setOffline(true);
+        await page.waitForFunction(()=>!navigator.onLine);
+        await save.click();
+        await form.getByText(/Offline. Deine Eingaben/).waitFor();
+        assert.equal(await ear.inputValue(),original);
+        assert.equal(writes().length,0);
+        await context.setOffline(false);
+        await page.waitForFunction(()=>navigator.onLine);
+        state.failCalf22=true;
+        const twice=()=>form.evaluate(f=>{f.requestSubmit();f.requestSubmit()});
+        await twice();
+        await form.getByText('Speichern …',{exact:true}).waitFor();
+        assert(await ear.evaluate(el=>!!el.closest('[inert]')));
+        await form.getByText(/Keine Bestätigung/).waitFor();
+        assert.equal(await ear.inputValue(),original);
+        assert.equal(writes().length,1);
+        assert(await ear.isEditable());
+        await twice();
+        await form.waitFor({state:'detached'});
+        assert.equal(writes().length,2);
+        assert.equal(state.tables.calves.filter(c=>c.ear_tag===original).length,1);
+        console.log('Offline, Serverfehler, Doppelversand OK',device.viewport.width);
+      });
+    }
+  }else if(process.env.CM_COMFORT_ONLY){
     for(const device of [mobile,{viewport:{width:768,height:1024}},desktop]){
       state=makeFixture();
       await withPage(browser, device, async page=>{
@@ -468,7 +505,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.5.21', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.5.22', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -637,7 +674,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-21'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-5-22'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

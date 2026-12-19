@@ -21,6 +21,23 @@ export function explain19(text:string){
  return text
 }
 
+export function Save22(){
+ return <div className="save22" role="status" aria-live="polite" aria-atomic="true"/>
+}
+export function reason22(err:unknown){
+ const raw=String(err&&typeof err==='object'&&'message' in err?err.message:err)
+ if(/timeout|aborterror|failed to fetch|networkerror|load failed|network request failed|bad gateway|service unavailable|gateway time/i.test(raw))
+  return 'Keine Bestätigung vom Server. Bitte erst prüfen, ob der Eintrag schon vorhanden ist.'
+ if(!raw||/^(undefined|null|\[object Object\])$/.test(raw))return 'Speichern nicht bestätigt. Bitte den Datenstand prüfen.'
+ return explain19(raw)
+}
+export function feedback22(form:HTMLFormElement,text:string,tone='error'){
+ const out=form.querySelector<HTMLElement>('.save22')
+ if(!out)return
+ out.dataset.tone=tone
+ out.textContent=text
+ if(text&&tone!=='working')out.scrollIntoView({block:'nearest'})
+}
 const submitting=new WeakSet<HTMLFormElement>()
 export function once19(fn:(e:React.FormEvent<HTMLFormElement>)=>Promise<unknown>){
  return async(e:React.FormEvent<HTMLFormElement>)=>{
@@ -29,14 +46,37 @@ export function once19(fn:(e:React.FormEvent<HTMLFormElement>)=>Promise<unknown>
   if(submitting.has(form))return
   submitting.add(form)
   form.setAttribute('aria-busy','true')
-  try{await fn(e)}
-  finally{submitting.delete(form);form.removeAttribute('aria-busy')}
+  const out=form.querySelector<HTMLElement>('.save22')
+  const locked:HTMLElement[]=[]
+  try{
+   if(out){
+    if(!navigator.onLine){
+     feedback22(form,'Offline. Deine Eingaben bleiben im geöffneten Formular. Bitte wieder online speichern.')
+     return
+    }
+    feedback22(form,'Speichern …','working')
+    for(const node of Array.from(form.children)){
+     if(node instanceof HTMLElement&&node!==out&&!node.inert){node.inert=true;locked.push(node)}
+    }
+   }
+   await fn(e)
+  }catch(err){
+   if(!out)throw err
+   feedback22(form,reason22(err))
+  }finally{
+   locked.forEach(node=>{node.inert=false})
+   if(out?.dataset.tone==='working')out.textContent=''
+   submitting.delete(form)
+   form.removeAttribute('aria-busy')
+  }
  }
 }
 
 function field19(e:Event){
  const field=e.target
  if(!(field instanceof HTMLInputElement||field instanceof HTMLTextAreaElement||field instanceof HTMLSelectElement))return
+ const note=field.form?.querySelector<HTMLElement>('.save22')
+ if(note&&note.dataset.tone!=='working')note.textContent=''
  if(e.type==='invalid')field.classList.add('check19')
  else if(field.validity.valid)field.classList.remove('check19')
 }

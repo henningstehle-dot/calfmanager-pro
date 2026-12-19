@@ -219,6 +219,11 @@ export async function mockApi(request, response, state) {
     response.end(JSON.stringify(body));
   }
   if(route==='POST /rest/v1/rpc/sync_issue_3513')return json(200,null);
+  if(route==='POST /rest/v1/calves'&&state.failCalf22){
+    state.failCalf22=false;
+    await new Promise(resolve=>setTimeout(resolve,300));
+    return json(503,{message:'Service Unavailable'});
+  }
   function session(signedIn) {
     const account = signedIn === owner ? 'owner' : 'employee';
     return json(200, {

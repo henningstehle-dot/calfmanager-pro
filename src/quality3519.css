@@ -26,3 +26,12 @@ body:has(.modal-backdrop,dialog[open],.sidebar.open) .app button.top19{display:n
 body .app .tone19{border-radius:12px;padding:10px 12px;color:#24513f;background:#e6f4eb}
 body .app .tone19.issue19{color:#902b25;background:#fff0ee}
 body .app .tone19.wait19{color:#754408;background:#fff4d9}
+
+.save22:empty{display:none}
+.save22:not(:empty){position:sticky;top:0;z-index:6;grid-column:1/-1;flex-basis:100%;padding:12px 14px;border-radius:12px;background:#fff0dd;color:#763600;font-weight:650;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 2px 6px #14372a12}
+.save22[data-tone=success],.save22[data-tone=working]{background:#e2f4e9;color:#164b36}
+form[aria-busy=true]:has(.save22){cursor:progress}
+@media(max-width:760px){
+ form:has(.save22) button.primary,form:has(.save22) button.outline{min-height:46px;touch-action:manipulation;white-space:normal}
+ form:has(.save22) :is(input,textarea,select){font-size:16px;scroll-margin-block:72px}
+}

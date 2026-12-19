@@ -45,6 +45,7 @@ export function saved18(scope:string){
  document.querySelectorAll<HTMLFormElement>(scope).forEach(f=>delete f.dataset.changed18)
 }
 export async function leave18(action:()=>void,scope='form'){
+ if(Array.from(document.querySelectorAll('form[aria-busy=true]')).some(f=>f.matches(scope)&&f.querySelector('.save22')))return
  const forms=Array.from(document.querySelectorAll<HTMLFormElement>(dirty)).filter(f=>f.matches(scope))
  if(forms.length){
   if(!await ask18('Deine Änderungen sind noch nicht gespeichert. Wenn du jetzt gehst, gehen diese Eingaben verloren.','Verwerfen','Eingaben verwerfen?','Weiter bearbeiten'))return
