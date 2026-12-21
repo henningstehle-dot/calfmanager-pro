@@ -55,7 +55,45 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_ROOT_ONLY){
+  if(process.env.CM_PORTAL_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture()
+      await withPage(browser,device,async page=>{
+        await login(page,app,owner)
+        await navigate(page,'Einstellungen')
+        await page.getByRole('button',{name:'Vertrag & Rechnungen'}).click()
+        const panel=page.getByRole('region',{name:'Kundenportal'})
+        await panel.getByText('Angaben hinterlegen').click()
+        await panel.getByText('Betriebsadresse übernehmen').click()
+        assert.equal(await panel.getByLabel('Postleitzahl').inputValue(),farm.postal_code)
+        await panel.getByLabel('E-Mail für Rechnungen').fill('bill@example.test')
+        await panel.getByText('Jährlich',{exact:true}).click()
+        await panel.getByRole('checkbox').check()
+        await verifyFits(page)
+        await panel.getByText('Angaben speichern').click()
+        await panel.getByText(/Angaben gespeichert/).waitFor()
+        assert.equal(state.portal.preference,'year')
+        await panel.getByText('Angaben bearbeiten').click()
+        await panel.getByText('Monatlich',{exact:true}).click()
+        await panel.getByRole('checkbox').check()
+        await panel.getByText('Angaben speichern').click()
+        await panel.getByText('Angaben entfernen').waitFor()
+        assert.equal(state.portal.preference,'month')
+        await panel.getByText('Angaben entfernen').click()
+        await page.getByRole('dialog').getByRole('button',{name:'Entfernen',exact:true}).click()
+        await panel.getByText('Angaben hinterlegen').waitFor()
+        assert.equal(state.portal,null)
+        console.log('Portal OK',device.viewport.width)
+      })
+    }
+    await withPage(browser,mobile,async page=>{
+      await login(page,app,employee)
+      await navigate(page,'Einstellungen')
+      await page.getByRole('button',{name:'Betriebsdaten',exact:true}).waitFor()
+      assert.equal(await page.getByRole('button',{name:'Vertrag & Rechnungen'}).count(),0)
+      console.log('Mitarbeiter OK')
+    })
+  }else if(process.env.CM_ROOT_ONLY){
     state=makeFixture();state.root362=true;state.test362=[]
     await withPage(browser,desktop,async page=>{
       await page.goto(app)
@@ -75,6 +113,7 @@ try {
       await page.locator('.admin-tabs button').filter({hasText:'Betriebsverwaltung'}).click()
       await page.locator('table .tag-link').filter({hasText:farm.name}).first().click()
       await page.getByText('Notiz oder Supporthinweis hinzufügen').waitFor()
+      await page.getByText('Vertragsübersicht',{exact:true}).waitFor()
       console.log('Plattformadmin OK')
     })
   }else if(process.env.CM_ADMIN_ONLY){
@@ -823,7 +862,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.2', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.3', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -992,7 +1031,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-2'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-3'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

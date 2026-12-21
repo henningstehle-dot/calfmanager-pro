@@ -1,3 +1,4 @@
+import {AdminStatus363} from './Portal363'
 import React,{useEffect,useRef,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 import {Factor} from './security3515'
@@ -10,6 +11,7 @@ export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
  const [state,set]=useState<Row>({}),[n,bump]=useState(0),[busy,lock]=useState(false)
  const pending=useRef(false)
  const reload=()=>bump(i=>i+1)
+ async function overview(){if(db&&online){const {data,error}=await db.rpc('cm_portal_363',{p:{op:'overview'}});if(!error)return data}}
  async function call(p:Row){
   if(!db||!online)throw Error('Verbindung prüfen')
   const {data,error}=await db.rpc('cm_admin_362',{p})
@@ -23,6 +25,7 @@ export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
    const i=++seq
    try{
     const v=await call({op:'read'})
+    if(v?.rights?.includes('service'))v.portal=await overview().catch(()=>null)
     if(alive&&i===seq){repeat=!!v?.rights;set({uid,...v})}
    }catch(e:any){if(alive&&i===seq)set({uid,failed:e.code==='PGRST202'?'Verwaltung noch nicht eingerichtet.':'Verwaltung konnte nicht geladen werden.'})}
   }
@@ -91,7 +94,7 @@ export function Farm362({b,id}:{b:Admin,id:string}){
  if(!farm)return null
  const rows=b.tickets.filter(r=>r.farm===id&&!r.closed)
  return <section className="a362"><small>Erstellt am {when(farm.created)}</small>
- <div className="a362cells"><div><strong>{rows.length}</strong>Offene Hinweise</div><div><strong>{farm.notes}</strong>Interne Notizen</div></div>
+ <AdminStatus363 s={b.d.portal?.[id]}/><div className="a362cells"><div><strong>{rows.length}</strong>Offene Hinweise</div><div><strong>{farm.notes}</strong>Interne Notizen</div></div>
  {rows.map(t=><Ticket key={t.version} t={t} b={b}/>)}
  <details><summary>Notiz oder Supporthinweis hinzufügen</summary><Compose b={b} f={id}/></details>
  <details><summary>Betriebshistorie · letzte 200 Einträge</summary>{failed?'Historie nicht verfügbar':!log?'Wird geladen …':log.length?<Log rows={log}/>:'Noch keine Einträge.'}</details>

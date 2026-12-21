@@ -248,6 +248,14 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'cm_portal_363': {
+        const p=requestBody.p
+        if(p.op==='overview')return json(200,{[farm.id]:{existing:true,complete:true}})
+        if(user.id!==owner.id||p.farm!==farm.id)return json(403,{code:'42501'})
+        if(p.op==='save')state.portal={...p,version:crypto.randomUUID(),updated:new Date().toISOString()}
+        if(p.op==='clear')state.portal=null
+        return json(200,{existing:true,days:30,profile:state.portal||null})
+      }
       case 'cm_admin_362':
         if(!state.test362)return json(200,{})
         if(requestBody.p.op==='roles'){state.assigned=requestBody.p;return json(200,true)}

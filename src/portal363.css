@@ -1,0 +1,15 @@
+.portal363{margin:16px 0;overflow-wrap:anywhere;min-width:0}
+.portal363 h3{margin-top:22px}
+.portal363 .phead363,.actions363,.cycle363,.portal363 .confirm363{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.portal363 .phead363 h2{margin:0}
+.portal363 .facts363,.portal363 .fields363{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.facts363>div,.portal363 .msg363{background:#edf5ee;color:#17452d;border-radius:14px;padding:14px;font-weight:700}
+.portal363 small{display:block;color:#52695d;font-weight:500;margin-bottom:4px}
+.portal363 address{font-style:normal;line-height:1.55;border-left:3px solid #609155;padding-left:14px}
+.portal363 fieldset{border:0;min-width:0;padding:0;margin:0}
+.portal363 .fields363 label:nth-child(1),.portal363 .fields363 label:nth-child(2),.portal363 .fields363 label:last-child{grid-column:1/-1}
+.portal363 .fields363 input{width:100%;min-width:0}
+.portal363 button{justify-content:center;max-width:100%;white-space:normal}
+.portal363 .confirm363{flex-wrap:nowrap;margin:14px 0}
+.portal363 .confirm363 input{width:21px;height:21px;min-height:21px;flex:none;margin:0}
+@media(max-width:620px){.portal363 .facts363,.portal363 .fields363{grid-template-columns:1fr}.actions363 button,.cycle363 button{flex:1 1 130px}}
