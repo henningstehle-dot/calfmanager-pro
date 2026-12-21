@@ -1,14 +1,16 @@
+import {Sign364,Filters364,Tariff364,match364} from './Tariff364'
 import {AdminStatus363} from './Portal363'
 import React,{useEffect,useRef,useState} from 'react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 import {Factor} from './security3515'
 import './admin362.css'
 type Row=Record<string,any>
-const titles:Record<string,string>={service:'Betriebsbetreuung',tech:'Technik',finance:'Finanzen (vorgemerkt)'}
+const titles:Record<string,string>={service:'Betriebsbetreuung',tech:'Technik',finance:'Finanzen (Preise lesen)'}
 const when=(v:string)=>v?new Date(v).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–'
 const who=(v:Row)=>[v.first_name,v.last_name].filter(Boolean).join(' ')||v.email||v.uid
 export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
  const [state,set]=useState<Row>({}),[n,bump]=useState(0),[busy,lock]=useState(false)
+ const [filter364,select364]=useState('')
  const pending=useRef(false)
  const reload=()=>bump(i=>i+1)
  async function overview(){if(db&&online){const {data,error}=await db.rpc('cm_portal_363',{p:{op:'overview'}});if(!error)return data}}
@@ -25,7 +27,10 @@ export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
    const i=++seq
    try{
     const v=await call({op:'read'})
-    if(v?.rights?.includes('service'))v.portal=await overview().catch(()=>null)
+    if(v?.rights?.some((r:string)=>r==='service'||r==='finance')){
+     const [a,t]=await Promise.all([v.rights.includes('service')?overview().catch(()=>null):null,db?.rpc('cm_tariff_364',{p:{op:'read'}})])
+     v.portal=a;v.tariff=t?.data
+    }
     if(alive&&i===seq){repeat=!!v?.rights;set({uid,...v})}
    }catch(e:any){if(alive&&i===seq)set({uid,failed:e.code==='PGRST202'?'Verwaltung noch nicht eingerichtet.':'Verwaltung konnte nicht geladen werden.'})}
   }
@@ -43,7 +48,7 @@ export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
   catch(e:any){window.alert(e.message||'Speichern fehlgeschlagen');reload();return false}
   finally{pending.current=false;lock(false)}
  }
- return {d,db,busy,change,call,reload,n,farms:(d.farms||[]) as Row[],tickets:(d.tickets||[]) as Row[]}
+ return {filter364,select364,d,db,busy,change,call,reload,n,farms:(d.farms||[]) as Row[],tickets:(d.tickets||[]) as Row[]}
 }
 type Admin=ReturnType<typeof useAdmin362>
 function Log({rows}:{rows:Row[]}){
@@ -94,7 +99,7 @@ export function Farm362({b,id}:{b:Admin,id:string}){
  if(!farm)return null
  const rows=b.tickets.filter(r=>r.farm===id&&!r.closed)
  return <section className="a362"><small>Erstellt am {when(farm.created)}</small>
- <AdminStatus363 s={b.d.portal?.[id]}/><div className="a362cells"><div><strong>{rows.length}</strong>Offene Hinweise</div><div><strong>{farm.notes}</strong>Interne Notizen</div></div>
+ <AdminStatus363 s={b.d.portal?.[id]} status={b.d.tariff?.status?.[id]}/><div className="a362cells"><div><strong>{rows.length}</strong>Offene Hinweise</div><div><strong>{farm.notes}</strong>Interne Notizen</div></div>
  {rows.map(t=><Ticket key={t.version} t={t} b={b}/>)}
  <details><summary>Notiz oder Supporthinweis hinzufügen</summary><Compose b={b} f={id}/></details>
  <details><summary>Betriebshistorie · letzte 200 Einträge</summary>{failed?'Historie nicht verfügbar':!log?'Wird geladen …':log.length?<Log rows={log}/>:'Noch keine Einträge.'}</details>
@@ -102,7 +107,7 @@ export function Farm362({b,id}:{b:Admin,id:string}){
 }
 export function Badge362({b,id}:{b:Admin,id:string}){
  const count=b.tickets.filter(t=>t.farm===id&&!t.closed).length
- return count?<span className="a362badge">{count} offen</span>:null
+ return <><Sign364 s={b.d.tariff?.status?.[id]}/>{count>0&&<span className="a362badge">{count} offen</span>}</>
 }
 function Roles({b,users}:{b:Admin,users:Row[]}){
  const [id,pick]=useState(''),[list,set]=useState<string[]>([]),[version,rev]=useState<string|undefined>()
@@ -119,7 +124,7 @@ function Roles({b,users}:{b:Admin,users:Row[]}){
  }}>
  <label>Persönliches Konto<select value={id} required onChange={e=>select(e.target.value)}><option value="">Konto auswählen</option>{options.map(u=><option key={u.id||u.uid} value={u.id||u.uid}>{who(u)} {who(u)!==u.email?u.email:''} {u.blocked?'· Gesperrt':''}</option>)}</select></label>
  {id&&<fieldset key={id}><legend>Neue Rechte</legend>{Object.keys(titles).map(r=><label key={r}><input type="checkbox" checked={list.includes(r)} onChange={e=>set(e.target.checked?[...list,r]:list.filter(x=>x!==r))}/>{titles[r]}</label>)}
- <small>Finanzen ist für eine spätere Version reserviert. Ohne Auswahl werden alle Zusatzrechte entzogen.</small>
+ <small>Finanzen erlaubt Leserechte für interne Preisentwürfe. Ohne Auswahl werden alle Zusatzrechte entzogen.</small>
  <label>Begründung<input required minLength={3} maxLength={500} name="reason"/></label><button className="primary" disabled={b.busy}>Rechte speichern</button></fieldset>}</form>
  <details><summary>Änderungsprotokoll · letzte 150 Aktionen</summary><Log rows={b.d.audit||[]}/></details></details>
 }
@@ -129,11 +134,11 @@ export function Tools362({b,root,users}:{b:Admin,root:boolean,users:Row[]}){
  if(b.d.failed)return root?<p role="status">{b.d.failed} <button className="outline" onClick={b.reload}>Erneut versuchen</button></p>:null
  if(b.d.verify&&b.db)return <section className="panel a362"><strong>Admin-Verwaltung</strong>{b.d.verify==='code'?<Factor client={b.db} challenge/>:<p>Bitte zuerst im eigenen Konto die Zwei-Faktor-Anmeldung einrichten und erneut anmelden.</p>}</section>
  if(!b.d.rights)return null
- if(root)return b.d.root?<Roles b={b} users={users}/>:null
+ if(root)return b.d.root?<><Tariff364 b={b}/><Roles b={b} users={users}/></>:null
  return <details className="panel a362"><summary>Administration · {b.d.rights.map((v:string)=>titles[v]).join(' · ')}</summary>
- <Notices362 b={b} open={f=>{pick(f);search('');if(ref.current){ref.current.open=true;ref.current.scrollIntoView()}}}/>
+ <Notices362 b={b} open={f=>{b.select364('');pick(f);search('');if(ref.current){ref.current.open=true;ref.current.scrollIntoView()}}}/>
  {b.d.rights.includes('service')&&<details ref={ref}><summary>Betriebsbetreuung</summary>
  <input placeholder="Betrieb suchen" aria-label="Betrieb suchen" value={q} onChange={e=>{search(e.target.value);pick('')}}/>
- {b.farms.filter(f=>f.name.toLowerCase().includes(q.toLowerCase())).map(f=><div key={f.id}><button className="tag-link" onClick={()=>pick(id===f.id?'':f.id)}>{f.name}</button><Badge362 b={b} id={f.id}/>{f.id===id&&<Farm362 b={b} id={id}/>}</div>)}</details>}
- {b.d.rights.includes('finance')&&<p>Finanzen ist vorgemerkt. Die Abrechnung ist deaktiviert.</p>}</details>
+ <Filters364 b={b}/>{b.farms.filter(f=>match364(b.d.tariff?.status?.[f.id],b.filter364)&&f.name.toLowerCase().includes(q.toLowerCase())).map(f=><div key={f.id}><button className="tag-link" onClick={()=>pick(id===f.id?'':f.id)}>{f.name}</button><Badge362 b={b} id={f.id}/>{f.id===id&&<Farm362 b={b} id={id}/>}</div>)}</details>}
+ {b.d.rights.includes('finance')&&<Tariff364 b={b}/>}</details>
 }

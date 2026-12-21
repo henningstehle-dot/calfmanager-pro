@@ -1,3 +1,4 @@
+import {Facts364} from './Tariff364'
 import React,{useEffect,useRef,useState} from 'react'
 import {FileText,CheckCircle2} from 'lucide-react'
 import type {SupabaseClient} from '@supabase/supabase-js'
@@ -12,12 +13,11 @@ const when=(v:string)=>new Date(v).toLocaleString('de-DE',{dateStyle:'medium',ti
 const cycle:Record<string,string>={none:'Noch offen',month:'Monatlich',year:'Jährlich'}
 const fields=['recipient','street','postal','city','email'] as const
 const labels={recipient:'Rechnungsempfänger / Firma',street:'Straße und Hausnummer',postal:'Postleitzahl',city:'Ort',email:'E-Mail für Rechnungen'}
-export function AdminStatus363({s}:{s?:Status}){
+export function AdminStatus363({s,status}:{s?:Status,status?:Record<string,any>}){
  return s?<section className="portal363"><h3>Vertragsübersicht</h3><div className="facts363">
  <div><small>Betrieb</small>{s.existing?'Bestandsbetrieb':'Neu seit Einführung'}</div>
  <div><small>Rechnungsangaben</small>{s.complete?'Hinterlegt':'Noch offen'}</div>
- <div><small>Vertrag</small>Kein Abo</div><div><small>Zugang</small>Keine Abo-Einschränkung</div></div>
- <p className="subtle">Testphase nicht gestartet{s.updated?' · Angaben vom '+when(s.updated):''}</p></section>:null
+ </div><Facts364 s={status}/>{s.updated&&<p className="subtle">Angaben vom {when(s.updated)}</p>}</section>:null
 }
 export function Portal363({client,farm,online}:{client:SupabaseClient,farm:Farm,online:boolean}){
  const [view,setView]=useState<View|null>(null),[draft,setDraft]=useState<Profile>(blank)

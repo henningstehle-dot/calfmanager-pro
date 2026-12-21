@@ -55,7 +55,36 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_PORTAL_ONLY){
+  if(process.env.CM_TARIFF_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture();state.root362=true;state.test362=[]
+      await withPage(browser,device,async page=>{
+        await page.goto(app)
+        await page.locator('input[type=email]').fill(owner.email)
+        await page.locator('input[type=password]').fill(fixturePassword)
+        await page.getByRole('button',{name:'Anmelden',exact:true}).click()
+        await page.locator('.tiles364 button').filter({hasText:'Zahlungsprobleme'}).click()
+        const filter=page.locator('.filter364 select')
+        assert.equal(await filter.inputValue(),'problem')
+        await page.locator('table .sign364 .A.ring').waitFor()
+        await filter.selectOption('trial')
+        await page.locator('table .sign364').waitFor({state:'detached'})
+        await page.locator('.admin-tabs button').filter({hasText:'Systemstatus'}).click()
+        await page.locator('summary').filter({hasText:'Tarif & Preise'}).click()
+        await page.getByText('Preise bearbeiten').click()
+        await page.getByLabel('Monatspreis in Euro').fill('12,50')
+        await page.getByLabel('Jahrespreis in Euro').fill('120')
+        await page.getByLabel('Änderungsgrund').fill('Lokaler Test')
+        await verifyFits(page)
+        await page.getByText('Entwurf prüfen').click()
+        await page.getByRole('dialog').getByRole('button',{name:'Entwurf speichern'}).click()
+        await page.getByText(/Entwurf gespeichert/).waitFor()
+        assert.equal(state.price.monthly,1250)
+        assert.equal(state.price.annual,12000)
+        console.log('Tarif OK',device.viewport.width)
+      })
+    }
+  }else if(process.env.CM_PORTAL_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture()
       await withPage(browser,device,async page=>{
@@ -862,7 +891,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.3', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.4', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1031,7 +1060,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-3'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-4'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

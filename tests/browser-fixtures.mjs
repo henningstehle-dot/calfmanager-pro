@@ -248,6 +248,10 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'cm_tariff_364': {
+        if(requestBody.p.op==='save'){state.price=requestBody.p;return json(200,requestBody.p)}
+        return json(200,{finance:!!state.root362,edit:!!state.root362,draft:state.root362?(state.price||{monthly:null,annual:null,version:'v1'}):null,status:{[farm.id]:{state:'active',cycle:'month',problem:state.root362?initialDate:null}}})
+      }
       case 'cm_portal_363': {
         const p=requestBody.p
         if(p.op==='overview')return json(200,{[farm.id]:{existing:true,complete:true}})
