@@ -1,4 +1,6 @@
-# CalfManager Pro 3.6.0
+# CalfManager Pro 3.6.2
+
+[Installation und Rollenverwaltung 3.6.2](START-3.6.2.md)
 
 Mobile Web-App für die tägliche Kälberarbeit im Stall. CalfManager Pro verwendet React, TypeScript, Vite und Supabase. Das Frontend läuft als installierbare PWA auf GitHub Pages. Supabase trennt die Daten der Betriebe über Row Level Security.
 

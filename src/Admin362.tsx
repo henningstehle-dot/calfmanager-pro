@@ -1,0 +1,136 @@
+import React,{useEffect,useRef,useState} from 'react'
+import type {SupabaseClient} from '@supabase/supabase-js'
+import {Factor} from './security3515'
+import './admin362.css'
+type Row=Record<string,any>
+const titles:Record<string,string>={service:'Betriebsbetreuung',tech:'Technik',finance:'Finanzen (vorgemerkt)'}
+const when=(v:string)=>v?new Date(v).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–'
+const who=(v:Row)=>[v.first_name,v.last_name].filter(Boolean).join(' ')||v.email||v.uid
+export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
+ const [state,set]=useState<Row>({}),[n,bump]=useState(0),[busy,lock]=useState(false)
+ const pending=useRef(false)
+ const reload=()=>bump(i=>i+1)
+ async function call(p:Row){
+  if(!db||!online)throw Error('Verbindung prüfen')
+  const {data,error}=await db.rpc('cm_admin_362',{p})
+  if(error)throw error
+  return data
+ }
+ useEffect(()=>{
+  if(!uid||!online)return
+  let alive=true,seq=0,repeat=true
+  async function load(){
+   const i=++seq
+   try{
+    const v=await call({op:'read'})
+    if(alive&&i===seq){repeat=!!v?.rights;set({uid,...v})}
+   }catch(e:any){if(alive&&i===seq)set({uid,failed:e.code==='PGRST202'?'Verwaltung noch nicht eingerichtet.':'Verwaltung konnte nicht geladen werden.'})}
+  }
+  load()
+  const poll=()=>{if(repeat&&!document.hidden)load()}
+  const timer=setInterval(poll,60000)
+  document.addEventListener('visibilitychange',poll)
+  return()=>{alive=false;clearInterval(timer);document.removeEventListener('visibilitychange',poll)}
+ },[uid,online,n])
+ const d:Row=state.uid===uid&&online?state:{}
+ async function change(p:Row){
+  if(pending.current)return false
+  pending.current=true;lock(true)
+  try{await call(p);reload();return true}
+  catch(e:any){window.alert(e.message||'Speichern fehlgeschlagen');reload();return false}
+  finally{pending.current=false;lock(false)}
+ }
+ return {d,db,busy,change,call,reload,n,farms:(d.farms||[]) as Row[],tickets:(d.tickets||[]) as Row[]}
+}
+type Admin=ReturnType<typeof useAdmin362>
+function Log({rows}:{rows:Row[]}){
+ return <div className="a362log">{rows.map(r=><article key={r.id}><strong>{r.action}</strong> · {when(r.at)}<small>{r.who||r.actor||'System'}</small><div style={{whiteSpace:'pre-wrap'}}>{r.reason}</div>
+ {Object.keys(r.changes||{}).length>0&&<details><summary>Details</summary>{Object.entries(r.changes).map(([k,v])=><p key={k}>{k} · {Array.isArray(v)?v.map(a=>titles[a]||a).join(', ')||'Keine':String(v??'–')}</p>)}</details>}</article>)}</div>
+}
+function Compose({b,f}:{b:Admin,f?:string}){
+ const [mode,set]=useState(f?'note':'create')
+ return <form onSubmit={async e=>{
+  e.preventDefault();const form=e.currentTarget,fields=new FormData(form)
+  if(await b.change({op:mode,farm:f,text:fields.get('text'),priority:fields.get('priority')}))form.reset()
+ }}>
+ {f&&<label>Eintrag<select value={mode} onChange={e=>set(e.target.value)}><option value="note">Interne Notiz</option><option value="create">Supporthinweis</option></select></label>}
+ {mode==='create'&&<label>Dringlichkeit<select name="priority" defaultValue="2"><option value="3">Kritisch</option><option value="2">Wichtig</option><option value="1">Normal</option></select></label>}
+ <label>{mode==='note'?'Nur für die Betriebsbetreuung':'Hinweis für die Verwaltung'}<textarea name="text" required minLength={3} maxLength={1500} placeholder="Kurze Beschreibung ohne Zugangsdaten" disabled={b.busy}/></label>
+ <button className="primary" disabled={b.busy}>{mode==='note'?'Notiz speichern':'Hinweis erstellen'}</button></form>
+}
+function Ticket({b,t,open}:{b:Admin,t:Row,open?:(id:string)=>void}){
+ const [resolve,set]=useState(false)
+ const name=b.farms.find(f=>f.id===t.farm)?.name
+ return <article className={'a362p'+t.priority}>
+ <small>{['','Normal','Wichtig','Kritisch'][t.priority]} · {when(t.opened)} · {t.closed?'Behoben':t.assigned?'In Bearbeitung':'Offen'}</small>
+ {open&&name?<button className="tag-link" onClick={()=>open(t.farm)}>{name}</button>:<strong>{name||'System'}</strong>}
+ <p>{t.message}</p><small>{t.who?'Zuständig · '+t.who:'Noch nicht zugewiesen'}{t.closed&&' · '+when(t.closed)}</small>
+ {!t.closed&&<><button className="outline" disabled={b.busy} onClick={()=>b.change({op:'claim',id:t.id,version:t.version})}>Übernehmen</button>
+ {t.automatic?<small>Schließt nach Entwarnung der Systemprüfung.</small>:<button className="outline" onClick={()=>set(!resolve)}>{resolve?'Abbrechen':'Als behoben markieren'}</button>}
+ {resolve&&<form onSubmit={e=>{e.preventDefault();b.change({op:'close',id:t.id,version:t.version,reason:new FormData(e.currentTarget).get('reason')})}}><label>Lösung<input required minLength={3} maxLength={500} name="reason"/></label><button disabled={b.busy} className="primary">Abschließen</button></form>}</>}
+ </article>
+}
+export function Notices362({b,open}:{b:Admin,open:(id:string)=>void}){
+ const [past,set]=useState(false),[all,more]=useState(false)
+ if(!b.d.rights?.some((v:string)=>v!=='finance'))return null
+ const rows=b.tickets.filter(t=>!!t.closed===past)
+ return <section className="a362 panel"><div className="a362head"><h2>{past?'Behoben · 90 Tage':'Aktuelle Hinweise'} ({rows.length})</h2><button className="outline" onClick={()=>{set(!past);more(false)}}>{past?'Aktuelle Hinweise':'Historie'}</button></div>
+ {b.d.checked&&<small>Systemprüfung · {when(b.d.checked)}</small>}
+ {!rows.length&&<p>{past?'Keine abgeschlossenen Hinweise.':'Keine offenen Hinweise.'}</p>}
+ {rows.slice(0,all?undefined:4).map(t=><Ticket key={t.version} b={b} t={t} open={open}/>)}
+ {rows.length>4&&<button className="outline" onClick={()=>more(!all)}>{all?'Weniger anzeigen':'Alle anzeigen'}</button>}
+ {b.d.rights.includes('tech')&&!past&&<details><summary>Technischen Hinweis erstellen</summary><Compose b={b}/></details>}</section>
+}
+export function Farm362({b,id}:{b:Admin,id:string}){
+ const [log,set]=useState<Row[]|null>(null),[failed,fail]=useState(false)
+ const farm=b.farms.find(f=>f.id===id)
+ useEffect(()=>{let alive=true
+ if(farm)b.call({op:'history',farm:id}).then(rows=>{if(alive){set(rows);fail(false)}}).catch(()=>{if(alive){set(null);fail(true)}})
+ return()=>{alive=false}
+ },[id,b.n,!!farm])
+ if(!farm)return null
+ const rows=b.tickets.filter(r=>r.farm===id&&!r.closed)
+ return <section className="a362"><small>Erstellt am {when(farm.created)}</small>
+ <div className="a362cells"><div><strong>{rows.length}</strong>Offene Hinweise</div><div><strong>{farm.notes}</strong>Interne Notizen</div></div>
+ {rows.map(t=><Ticket key={t.version} t={t} b={b}/>)}
+ <details><summary>Notiz oder Supporthinweis hinzufügen</summary><Compose b={b} f={id}/></details>
+ <details><summary>Betriebshistorie · letzte 200 Einträge</summary>{failed?'Historie nicht verfügbar':!log?'Wird geladen …':log.length?<Log rows={log}/>:'Noch keine Einträge.'}</details>
+ </section>
+}
+export function Badge362({b,id}:{b:Admin,id:string}){
+ const count=b.tickets.filter(t=>t.farm===id&&!t.closed).length
+ return count?<span className="a362badge">{count} offen</span>:null
+}
+function Roles({b,users}:{b:Admin,users:Row[]}){
+ const [id,pick]=useState(''),[list,set]=useState<string[]>([]),[version,rev]=useState<string|undefined>()
+ const team:Row[]=b.d.team||[]
+ const options=Array.from(new Map([...team,...users].map(u=>[u.id||u.uid,u])).values())
+ function select(uid:string){const a=team.find(s=>s.uid===uid);pick(uid);set(a?.rights||[]);rev(a?.version)}
+ return <details className="panel a362"><summary>Persönliche Admin-Rechte</summary>
+ <p>Plattformadmins behalten ihre bisherigen Vollrechte. Zusatzrechte gelten nur für die hier aufgeführten Bereiche und erfordern einen zweiten Faktor.</p>
+ {team.map(a=><article key={a.uid}><button className="tag-link" onClick={()=>select(a.uid)}>{a.email||a.uid}</button><small>{a.rights.map((r:string)=>titles[r]).join(' · ')}</small></article>)}
+ <form onSubmit={async e=>{e.preventDefault();const reason=new FormData(e.currentTarget).get('reason')
+ const user=options.find(u=>(u.id||u.uid)===id)
+ if(!user||!window.confirm((user.email||id)+'\nNeue Zusatzrechte: '+(list.map(r=>titles[r]).join(', ')||'Alle entziehen')+'?'))return
+ if(await b.change({op:'roles',uid:id,rights:list,reason,version}))select('')
+ }}>
+ <label>Persönliches Konto<select value={id} required onChange={e=>select(e.target.value)}><option value="">Konto auswählen</option>{options.map(u=><option key={u.id||u.uid} value={u.id||u.uid}>{who(u)} {who(u)!==u.email?u.email:''} {u.blocked?'· Gesperrt':''}</option>)}</select></label>
+ {id&&<fieldset key={id}><legend>Neue Rechte</legend>{Object.keys(titles).map(r=><label key={r}><input type="checkbox" checked={list.includes(r)} onChange={e=>set(e.target.checked?[...list,r]:list.filter(x=>x!==r))}/>{titles[r]}</label>)}
+ <small>Finanzen ist für eine spätere Version reserviert. Ohne Auswahl werden alle Zusatzrechte entzogen.</small>
+ <label>Begründung<input required minLength={3} maxLength={500} name="reason"/></label><button className="primary" disabled={b.busy}>Rechte speichern</button></fieldset>}</form>
+ <details><summary>Änderungsprotokoll · letzte 150 Aktionen</summary><Log rows={b.d.audit||[]}/></details></details>
+}
+export function Tools362({b,root,users}:{b:Admin,root:boolean,users:Row[]}){
+ const [id,pick]=useState(''),[q,search]=useState('')
+ const ref=useRef<HTMLDetailsElement>(null)
+ if(b.d.failed)return root?<p role="status">{b.d.failed} <button className="outline" onClick={b.reload}>Erneut versuchen</button></p>:null
+ if(b.d.verify&&b.db)return <section className="panel a362"><strong>Admin-Verwaltung</strong>{b.d.verify==='code'?<Factor client={b.db} challenge/>:<p>Bitte zuerst im eigenen Konto die Zwei-Faktor-Anmeldung einrichten und erneut anmelden.</p>}</section>
+ if(!b.d.rights)return null
+ if(root)return b.d.root?<Roles b={b} users={users}/>:null
+ return <details className="panel a362"><summary>Administration · {b.d.rights.map((v:string)=>titles[v]).join(' · ')}</summary>
+ <Notices362 b={b} open={f=>{pick(f);search('');if(ref.current){ref.current.open=true;ref.current.scrollIntoView()}}}/>
+ {b.d.rights.includes('service')&&<details ref={ref}><summary>Betriebsbetreuung</summary>
+ <input placeholder="Betrieb suchen" aria-label="Betrieb suchen" value={q} onChange={e=>{search(e.target.value);pick('')}}/>
+ {b.farms.filter(f=>f.name.toLowerCase().includes(q.toLowerCase())).map(f=><div key={f.id}><button className="tag-link" onClick={()=>pick(id===f.id?'':f.id)}>{f.name}</button><Badge362 b={b} id={f.id}/>{f.id===id&&<Farm362 b={b} id={id}/>}</div>)}</details>}
+ {b.d.rights.includes('finance')&&<p>Finanzen ist vorgemerkt. Die Abrechnung ist deaktiviert.</p>}</details>
+}

@@ -55,7 +55,46 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_SESSION_ONLY){
+  if(process.env.CM_ROOT_ONLY){
+    state=makeFixture();state.root362=true;state.test362=[]
+    await withPage(browser,desktop,async page=>{
+      await page.goto(app)
+      await page.locator('input[type=email]').fill(owner.email)
+      await page.locator('input[type=password]').fill(fixturePassword)
+      await page.getByRole('button',{name:'Anmelden',exact:true}).click()
+      await page.locator('.admin-tabs button').filter({hasText:'Systemstatus'}).click()
+      await page.getByText('Persönliche Admin-Rechte',{exact:true}).click()
+      await page.getByLabel('Persönliches Konto').selectOption(employee.id)
+      await page.getByRole('checkbox',{name:'Technik',exact:true}).check()
+      await page.getByLabel('Begründung',{exact:true}).fill('Technik testen')
+      page.once('dialog',d=>d.accept())
+      await page.getByText('Rechte speichern').click()
+      await page.getByText('Rechte speichern').waitFor({state:'detached'})
+      assert.deepEqual(state.assigned.rights,['tech'])
+      assert.equal(state.assigned.uid,employee.id)
+      await page.locator('.admin-tabs button').filter({hasText:'Betriebsverwaltung'}).click()
+      await page.locator('table .tag-link').filter({hasText:farm.name}).first().click()
+      await page.getByText('Notiz oder Supporthinweis hinzufügen').waitFor()
+      console.log('Plattformadmin OK')
+    })
+  }else if(process.env.CM_ADMIN_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture();state.test362=[]
+      await withPage(browser,device,async page=>{
+        await login(page,app,owner)
+        await page.locator('summary').filter({hasText:'Administration · Betriebsbetreuung'}).click()
+        await page.getByText('Rückruf erbeten').waitFor()
+        await page.locator('.a362 article .tag-link').click()
+        await page.getByText('Notiz oder Supporthinweis hinzufügen').click()
+        await page.locator('.a362 textarea:visible').fill('Telefontermin vereinbart')
+        await page.getByText('Notiz speichern').click()
+        await page.getByText(/Betriebshistorie · letzte/).click()
+        await page.locator('.a362log').getByText('Telefontermin vereinbart').waitFor()
+        await verifyFits(page)
+        console.log('Betreuung OK',device.viewport.width)
+      })
+    }
+  }else if(process.env.CM_SESSION_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture();
       const other={...farm,id:crypto.randomUUID(),name:'Zusatzbetrieb'};
@@ -784,7 +823,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.0', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.2', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -953,7 +992,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-0'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-2'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

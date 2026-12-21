@@ -1,0 +1,17 @@
+.a362{margin:14px 0;overflow-wrap:anywhere;min-width:0;color:#153a2b}
+.a362 summary{cursor:pointer;color:#28583f;font-weight:750;padding:12px 0}
+.a362 article{padding:12px 14px;border:1px solid #dfe8df;border-radius:14px;background:white;margin:10px 0}
+.a362 article.a362p3{border-inline-start:5px solid #ad392d}
+.a362 article.a362p2{border-inline-start:5px solid #d4a835}
+.a362 article p{margin:7px 0}
+.a362 small{display:block;color:#506558;margin:5px 0}
+.a362 form,.a362 fieldset{display:grid;gap:12px;min-width:0;border:0;padding:8px 0}
+.a362 label{display:block}
+.a362 input[type=checkbox]{width:20px;min-height:20px;height:20px;vertical-align:middle;margin-right:10px}
+.a362 :is(button,input,select,textarea){max-width:100%;min-width:0}
+.a362 button{justify-content:center;margin:4px 6px 4px 0;white-space:normal}
+.a362head,.a362cells{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.a362cells>div{flex:1;background:#edf5ee;padding:12px;border-radius:14px}
+.a362cells strong{display:block;font-size:1.35rem}
+.a362badge{background:#fff0d5;color:#754812;padding:4px 10px;border-radius:14px;display:inline-block;font-size:.86rem}
+.a362log{max-height:45vh;overflow:auto}
