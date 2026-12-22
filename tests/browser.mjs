@@ -55,7 +55,29 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_FINANCE_ONLY){
+  if(process.env.CM_DIGEST_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture();state.root362=true;state.test362=[]
+      await withPage(browser,device,async page=>{
+        await page.goto(app)
+        await page.locator('input[type=email]').fill(owner.email)
+        await page.locator('input[type=password]').fill(fixturePassword)
+        await page.getByRole('button',{name:'Anmelden',exact:true}).click()
+        await page.locator('.admin-tabs button').filter({hasText:'Systemstatus'}).click()
+        const panel=page.locator('.digest366')
+        await panel.locator('[type=time]').fill('09:15')
+        await panel.getByRole('checkbox').check()
+        await panel.getByText('Zeitplan speichern').click()
+        await page.getByRole('dialog').getByRole('button',{name:'Bestätigen',exact:true}).click()
+        await panel.getByText('Aktiv · 09:15 Uhr').waitFor()
+        await panel.getByText('Tagesübersicht testen').click()
+        await page.getByRole('dialog').getByRole('button',{name:'Test anfordern'}).click()
+        await panel.getByText(/Letzter Test/).waitFor()
+        await verifyFits(page)
+        console.log('Digest OK',device.viewport.width)
+      })
+    }
+  }else   if(process.env.CM_FINANCE_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture();state.root362=true;state.test362=[]
       await withPage(browser,device,async page=>{
@@ -923,7 +945,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.5', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.6', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1092,7 +1114,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-5'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-6'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

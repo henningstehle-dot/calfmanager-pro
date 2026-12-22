@@ -24,7 +24,7 @@ export function MonitorPanel({data:m,ids,system=false}:{data:MonitorData|null;id
  <p>{m.pending} ausstehend · {m.failed} fehlgeschlagen</p>
  <small>Letzte Prüfung · {date(m.mail.heartbeat)}<br/>Zuletzt vom Anbieter angenommen · {date(m.lastMail)}</small></article>
  <article><h3>App-Versionen</h3><strong>{d.filter(x=>older(x.version)).length} mit älterer Version</strong>
- <p>{d.filter(x=>x.version==='3.6.5').length} mit 3.6.5 · {d.filter(x=>x.installed).length} zuletzt im App-Modus</p>
+ <p>{d.filter(x=>x.version==='3.6.6').length} mit 3.6.6 · {d.filter(x=>x.installed).length} zuletzt im App-Modus</p>
  <small>Je Nutzer die letzte Meldung der vergangenen 30 Kalendertage (UTC). Details in der Nutzerverwaltung.</small></article></section>
  return <section className="monitor14">
  <article><h3><Clock size={20}/> Aktive Nutzung</h3><div className="stats14">

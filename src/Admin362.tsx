@@ -1,3 +1,4 @@
+import {Digest366,Warnings366} from './Digest366'
 import {StaffFinance365} from './Finance365'
 import {Sign364,Filters364,Tariff364,match364} from './Tariff364'
 import {AdminStatus363} from './Portal363'
@@ -32,6 +33,7 @@ export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
      const [a,t]=await Promise.all([v.rights.includes('service')?overview().catch(()=>null):null,db?.rpc('cm_tariff_364',{p:{op:'read'}})])
      v.portal=a;v.tariff=t?.data
     }
+    if(v?.root&&db){try{const result=await db.rpc('cm_digest_366',{p:{op:'read'}});if(!result.error&&result.data?.jobs)v.digest=result.data}catch{}}
     if(alive&&i===seq){repeat=!!v?.rights;set({uid,...v})}
    }catch(e:any){if(alive&&i===seq)set({uid,failed:e.code==='PGRST202'?'Verwaltung noch nicht eingerichtet.':'Verwaltung konnte nicht geladen werden.'})}
   }
@@ -84,8 +86,8 @@ export function Notices362({b,open}:{b:Admin,open:(id:string)=>void}){
  if(!b.d.rights?.some((v:string)=>v!=='finance'))return null
  const rows=b.tickets.filter(t=>!!t.closed===past)
  return <section className="a362 panel"><div className="a362head"><h2>{past?'Behoben · 90 Tage':'Aktuelle Hinweise'} ({rows.length})</h2><button className="outline" onClick={()=>{set(!past);more(false)}}>{past?'Aktuelle Hinweise':'Historie'}</button></div>
- {b.d.checked&&<small>Systemprüfung · {when(b.d.checked)}</small>}
- {!rows.length&&<p>{past?'Keine abgeschlossenen Hinweise.':'Keine offenen Hinweise.'}</p>}
+ {!past&&b.d.root&&<Warnings366 b={b}/>}{b.d.checked&&<small>Systemprüfung · {when(b.d.checked)}</small>}
+ {!rows.length&&(past||!b.d.digest?.alerts?.length)&&<p>{past?'Keine abgeschlossenen Hinweise.':'Keine offenen Hinweise.'}</p>}
  {rows.slice(0,all?undefined:4).map(t=><Ticket key={t.version} b={b} t={t} open={open}/>)}
  {rows.length>4&&<button className="outline" onClick={()=>more(!all)}>{all?'Weniger anzeigen':'Alle anzeigen'}</button>}
  {b.d.rights.includes('tech')&&!past&&<details><summary>Technischen Hinweis erstellen</summary><Compose b={b}/></details>}</section>
@@ -135,7 +137,7 @@ export function Tools362({b,root,users}:{b:Admin,root:boolean,users:Row[]}){
  if(b.d.failed)return root?<p role="status">{b.d.failed} <button className="outline" onClick={b.reload}>Erneut versuchen</button></p>:null
  if(b.d.verify&&b.db)return <section className="panel a362"><strong>Admin-Verwaltung</strong>{b.d.verify==='code'?<Factor client={b.db} challenge/>:<p>Bitte zuerst im eigenen Konto die Zwei-Faktor-Anmeldung einrichten und erneut anmelden.</p>}</section>
  if(!b.d.rights)return null
- if(root)return b.d.root?<><Tariff364 b={b}/><Roles b={b} users={users}/></>:null
+ if(root)return b.d.root?<><Digest366 b={b}/><Tariff364 b={b}/><Roles b={b} users={users}/></>:null
  return <details className="panel a362"><summary>Administration · {b.d.rights.map((v:string)=>titles[v]).join(' · ')}</summary>
  <Notices362 b={b} open={f=>{b.select364('');pick(f);search('');if(ref.current){ref.current.open=true;ref.current.scrollIntoView()}}}/>
  {b.d.rights.includes('service')&&<details ref={ref}><summary>Betriebsbetreuung</summary>

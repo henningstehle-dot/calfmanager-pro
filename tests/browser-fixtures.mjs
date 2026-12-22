@@ -267,6 +267,13 @@ export async function mockApi(request, response, state) {
         if(p.op==='clear')state.portal=null
         return json(200,{existing:true,days:30,profile:state.portal||null})
       }
+      case 'cm_digest_366': {
+        const p=requestBody.p
+        const config=state.digest366??={enabled:false,time:'08:00',version:'initial',configured:true,checked:new Date().toISOString(),jobs:[],alerts:[]}
+        if(p.op==='save')Object.assign(config,{enabled:p.enabled,time:p.time,version:crypto.randomUUID()})
+        if(p.op==='test')config.jobs.unshift({id:'j',test:true,created:new Date().toISOString(),status:'ready',history:[]})
+        return json(200,config)
+      }
       case 'cm_admin_362':
         if(!state.test362)return json(200,{})
         if(requestBody.p.op==='roles'){state.assigned=requestBody.p;return json(200,true)}

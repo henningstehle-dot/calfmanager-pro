@@ -1,4 +1,6 @@
-# CalfManager Pro 3.6.5
+# CalfManager Pro 3.6.6
+
+[Installation und Tagesübersicht 3.6.6](START-3.6.6.md)
 
 [Installation und Finanzübersicht 3.6.5](START-3.6.5.md)
 
