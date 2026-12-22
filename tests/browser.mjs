@@ -55,7 +55,39 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_TARIFF_ONLY){
+  if(process.env.CM_FINANCE_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture();state.root362=true;state.test362=[]
+      await withPage(browser,device,async page=>{
+        await page.goto(app)
+        await page.locator('input[type=email]').fill(owner.email)
+        await page.locator('input[type=password]').fill(fixturePassword)
+        await page.getByRole('button',{name:'Anmelden',exact:true}).click()
+        await page.locator('.admin-tabs button').filter({hasText:'Finanzen'}).click()
+        const panel=page.getByRole('region',{name:'Finanzübersicht'})
+        await panel.getByText('Noch keine Finanzdaten verfügbar.',{exact:false}).waitFor()
+        assert.equal(await panel.getByText('Nicht verbunden').count(),2)
+        assert.equal(await panel.locator('.cards365 strong').first().innerText(),'–')
+        await verifyFits(page)
+        state.money365=true
+        await panel.getByRole('button',{name:'Jahr',exact:true}).click()
+        await panel.getByText('Fehlbetrag',{exact:true}).waitFor()
+        assert.ok(state.period365.from.endsWith('-01-01'))
+        assert.ok(state.period365.to.endsWith('-12-31'))
+        await panel.getByText('Freie Auswahl').click()
+        await panel.getByLabel('Von',{exact:true}).fill('2026-03-01')
+        await panel.getByLabel('Bis',{exact:true}).fill('2026-02-01')
+        await panel.getByRole('alert').waitFor()
+        await panel.getByLabel('Bis',{exact:true}).fill('2026-03-31')
+        await panel.getByText(/Testbeleg/).waitFor()
+        assert.equal(state.period365.from,'2026-03-01')
+        await panel.getByText('Zusammensetzung des Saldos').click()
+        await panel.getByText('Zahlungsgebühren',{exact:true}).waitFor()
+        await verifyFits(page)
+        console.log('Finanzen OK',device.viewport.width)
+      })
+    }
+  }else if(process.env.CM_TARIFF_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture();state.root362=true;state.test362=[]
       await withPage(browser,device,async page=>{
@@ -891,7 +923,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.4', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.5', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1060,7 +1092,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-4'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-5'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

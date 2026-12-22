@@ -248,6 +248,13 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'cm_finance_365': {
+        const {from,to}=requestBody.p
+        state.period365={from,to}
+        const empty={state:'missing',success:null}
+        const connected={state:'ok',provider:'Test',success:initialDate,from,to}
+        return json(200,state.money365?{sources:{books:{...connected,state:'unresolved'},billing:connected},income:12500,expenses:13000,balance:-500,receipts:12500,operating:12000,fees:1000,returns:0,refunds:0,due:1000,planned:15000,unclear:1,details:[{day:from,ref:'Testbeleg',cents:100}]}:{sources:{books:empty,billing:empty},balance:null,unclear:0})
+      }
       case 'cm_tariff_364': {
         if(requestBody.p.op==='save'){state.price=requestBody.p;return json(200,requestBody.p)}
         return json(200,{finance:!!state.root362,edit:!!state.root362,draft:state.root362?(state.price||{monthly:null,annual:null,version:'v1'}):null,status:{[farm.id]:{state:'active',cycle:'month',problem:state.root362?initialDate:null}}})

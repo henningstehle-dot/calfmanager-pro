@@ -1,3 +1,4 @@
+import {StaffFinance365} from './Finance365'
 import {Sign364,Filters364,Tariff364,match364} from './Tariff364'
 import {AdminStatus363} from './Portal363'
 import React,{useEffect,useRef,useState} from 'react'
@@ -5,7 +6,7 @@ import type {SupabaseClient} from '@supabase/supabase-js'
 import {Factor} from './security3515'
 import './admin362.css'
 type Row=Record<string,any>
-const titles:Record<string,string>={service:'Betriebsbetreuung',tech:'Technik',finance:'Finanzen (Preise lesen)'}
+const titles:Record<string,string>={service:'Betriebsbetreuung',tech:'Technik',finance:'Finanzen (Leserecht)'}
 const when=(v:string)=>v?new Date(v).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–'
 const who=(v:Row)=>[v.first_name,v.last_name].filter(Boolean).join(' ')||v.email||v.uid
 export function useAdmin362(db:SupabaseClient|null,uid:string,online:boolean){
@@ -124,7 +125,7 @@ function Roles({b,users}:{b:Admin,users:Row[]}){
  }}>
  <label>Persönliches Konto<select value={id} required onChange={e=>select(e.target.value)}><option value="">Konto auswählen</option>{options.map(u=><option key={u.id||u.uid} value={u.id||u.uid}>{who(u)} {who(u)!==u.email?u.email:''} {u.blocked?'· Gesperrt':''}</option>)}</select></label>
  {id&&<fieldset key={id}><legend>Neue Rechte</legend>{Object.keys(titles).map(r=><label key={r}><input type="checkbox" checked={list.includes(r)} onChange={e=>set(e.target.checked?[...list,r]:list.filter(x=>x!==r))}/>{titles[r]}</label>)}
- <small>Finanzen erlaubt Leserechte für interne Preisentwürfe. Ohne Auswahl werden alle Zusatzrechte entzogen.</small>
+ <small>Finanzen erlaubt das Lesen der Finanzübersicht und interner Preisentwürfe. Ohne Auswahl werden alle Zusatzrechte entzogen.</small>
  <label>Begründung<input required minLength={3} maxLength={500} name="reason"/></label><button className="primary" disabled={b.busy}>Rechte speichern</button></fieldset>}</form>
  <details><summary>Änderungsprotokoll · letzte 150 Aktionen</summary><Log rows={b.d.audit||[]}/></details></details>
 }
@@ -140,5 +141,5 @@ export function Tools362({b,root,users}:{b:Admin,root:boolean,users:Row[]}){
  {b.d.rights.includes('service')&&<details ref={ref}><summary>Betriebsbetreuung</summary>
  <input placeholder="Betrieb suchen" aria-label="Betrieb suchen" value={q} onChange={e=>{search(e.target.value);pick('')}}/>
  <Filters364 b={b}/>{b.farms.filter(f=>match364(b.d.tariff?.status?.[f.id],b.filter364)&&f.name.toLowerCase().includes(q.toLowerCase())).map(f=><div key={f.id}><button className="tag-link" onClick={()=>pick(id===f.id?'':f.id)}>{f.name}</button><Badge362 b={b} id={f.id}/>{f.id===id&&<Farm362 b={b} id={id}/>}</div>)}</details>}
- {b.d.rights.includes('finance')&&<Tariff364 b={b}/>}</details>
+ {b.d.rights.includes('finance')&&b.db&&<><StaffFinance365 client={b.db}/><Tariff364 b={b}/></>}</details>
 }
