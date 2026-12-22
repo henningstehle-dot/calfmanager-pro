@@ -1,0 +1,76 @@
+.app.admin348{background:radial-gradient(ellipse at 30% 0%,#dcebe1,transparent 58%),linear-gradient(130deg,#f3f7f3,#edf3e6)}
+.admin348 .admin-panel{padding:0;background:transparent;box-shadow:none;border:0}
+.admin348 .admin-panel>.panel-head{margin:0 0 18px}
+.admin348 .panel-head h1{font-size:clamp(23px,2.2vw,32px);letter-spacing:-.04em}
+.admin348 .date367{color:#607569;margin:4px 0}
+.admin348 .sidebar nav small{color:#b0c9b9;letter-spacing:1.6px;font-size:11px;margin:18px 10px 6px}
+.admin348 .wide367{display:grid;gap:4px}
+.admin348 .sidebar .wide367 button{background:transparent;color:#fff;box-shadow:none;border:0;border-radius:14px;justify-content:flex-start;padding:13px;font-size:15px}
+.admin348 .sidebar .wide367 button[aria-pressed=true]{background:linear-gradient(115deg,#749428,#517e25)}
+.admin348 .sidebar .wide367 button:hover{background:#386b4d}
+@media(min-width:761px){
+.app.admin348>.sidebar{width:242px;position:sticky;top:14px;height:calc(100vh - 28px);min-height:0;overflow:auto;margin:14px 0 14px 14px;border-radius:25px;padding:16px 12px}
+.admin348 .sidebar .brand{flex-direction:column;align-items:center;margin:0;padding:0;gap:4px}
+.admin348 .brand img.admin-brand-logo{width:102px;height:102px}
+.admin348 .brand small,.admin348 .compact367{display:none!important}
+.admin348 .content .main{padding:18px 22px;max-width:1640px;margin:auto}
+.admin348 .content .topbar{background:transparent;border:0;box-shadow:none}
+}
+.board367{display:grid;gap:16px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch}
+.board367>*{min-width:0;overflow-wrap:anywhere}
+.admin348 .board367 :is(.inbox367>.panel,.welcome367,.admin35-hero>*,.admin349-activity,.admin35-bottom>article,.recent367,.mail367,.tariff364,.farm-map-section){margin:0;background:white;color:#193e30;border:1px solid #ffffffcf;border-radius:23px;padding:21px;box-shadow:0 6px 21px #153f3209;min-width:0}
+.admin348 .board367 .welcome367{background-size:cover;background-position:center 40%;color:white;padding:26px;border:0}
+.board367 .welcome367 h2{color:white;font-size:28px;margin:0;letter-spacing:-.04em}
+.board367 .welcome367 p{margin:5px 0 22px;color:#effaf1}
+.board367 .welcome367 button{background:white;color:#174b35;display:flex;align-items:center;gap:8px}
+.inbox367>.panel{height:100%;max-height:320px;overflow:auto}
+.board367 .inbox367:empty{display:none}
+.board367:has(.inbox367:empty) .welcome367,.board367>.tariff364,.board367>.admin349-mapgrid{grid-column:1/-1}
+.admin348 .board367 .admin35-hero{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:16px}
+.admin348 .board367 .admin35-hero>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:5px}
+.admin348 .board367 .admin35-hero i{position:static;order:-1;display:grid;place-items:center;opacity:1;color:#246746;background:#e4f2e7;border-radius:13px;width:42px;height:42px;font-size:19px}
+.admin348 .board367 .admin35-hero span{display:none}
+.admin348 .board367 .admin35-hero strong{font-size:46px;color:#174b35;margin:0}
+.admin348 .board367 .admin35-hero small{font-size:15px;color:#153f32}
+.board367 .admin35-bottom{display:contents}
+.board367 .admin349-mapgrid{display:block;margin:0}
+.board367 .recent367{order:1}
+.board367 .mail367{order:2;text-align:left;display:grid;gap:12px;align-content:center;font-size:16px}
+.board367 .mail367 span{font-size:14px;color:#42654f}
+.board367>.tariff364{order:3}
+.board367>.admin349-mapgrid{order:4}
+.board367 .recent367 h4,.board367 h3{margin:0 0 8px;font-size:19px}
+.board367 .admin349-rings svg{max-width:86px}
+.admin348 .board367 .admin35-rank>div i{background:linear-gradient(90deg,#236345,#80ac48)}
+.admin348 .digest366 form label:has(input[type=checkbox]){flex-direction:row;align-items:center;min-height:44px;cursor:pointer}
+.admin348 .digest366 input[type=checkbox]{accent-color:#246746;max-width:22px}
+@media(prefers-reduced-motion:no-preference){
+.board367 .admin35-rank i{animation:bars367 .6s ease-out;transform-origin:left}
+.board367 .admin349-rings circle[pathLength]{animation:rings367 .8s ease-out}
+@keyframes bars367{from{transform:scaleX(0)}}
+@keyframes rings367{from{stroke-dasharray:0 100}}
+}
+@media(max-width:1110px){.board367{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.admin348 .sidebar:not(.open){visibility:hidden}
+.admin348 .admin-panel .compact367{display:flex;overflow:auto;padding:5px;max-width:100%}
+.admin348 .compact367 button{flex:none;padding:10px 14px}
+.admin348 .board367 .admin35-hero{gap:9px}
+.admin348 .board367 .admin35-hero>*{padding:13px}
+.admin348 .board367 .admin35-hero small{font-size:13px;letter-spacing:0}
+.admin348 .board367 .admin35-hero strong{font-size:34px}
+.admin348 .board367 .welcome367{padding:20px}
+.admin348 .digest366 form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.admin348 .digest366 form label{flex-direction:row;justify-content:flex-start;flex-wrap:wrap}
+.admin348 .digest366 form label:has(input[type=checkbox]){flex-wrap:nowrap}
+}
+.board367 .base367{order:3;grid-column:1/-1}
+@media(max-width:540px){.admin348 .adminText367,.admin348 .topbar .breadcrumb{display:none!important}}
+.admin348 .board367 .admin348-sectionhead{flex-wrap:wrap}
+.admin348 .board367 .admin348-sectionhead select{width:auto;max-width:100%}
+.admin348 .board367 .admin35-bottom>article{max-height:410px;overflow:auto}
+.admin348 .board367 .admin35-rank>div{height:9px}
+@media(min-width:1240px){
+.admin348 .board367 .admin35-hero article{position:relative}
+.admin348 .board367 .admin35-hero article:after{content:"";position:absolute;right:5%;top:12%;width:44%;height:55%;background:url('./assets/fleckvieh.webp') 56% 22%/cover;mask-image:radial-gradient(ellipse,#000 38%,transparent 72%)}
+}

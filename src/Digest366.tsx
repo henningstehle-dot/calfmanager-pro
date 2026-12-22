@@ -5,17 +5,17 @@ import './digest366.css'
 type Data=Record<string,any>
 const words:Record<string,string>={ready:'Vorgemerkt',requested:'Aufruf gestartet',sending:'Wird versendet',accepted:'Vom Mailserver angenommen',unknown:'Annahme unklar · Postfach prüfen',retry:'Erneuter Versuch geplant',failed:'Versand fehlgeschlagen',expired:'Abgelaufen',paused:'Pausiert',dispatch:'Funktion nicht erreicht',config:'SMTP-Konfiguration prüfen',smtp:'SMTP-Versand fehlgeschlagen'}
 const date=(v:string)=>new Date(v).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'short'})
-function problem(d:Data){
+export function problem(d:Data){
  if(!d.configured)return 'Projektadresse im Vault prüfen.'
- if(!d.checked||Date.now()-Date.parse(d.checked)>12*60000)return 'Zeitplan noch nicht bestätigt. Letzten Lauf prüfen.'
+ if(!d.checked||!Number.isFinite(Date.parse(d.checked))||Date.now()-Date.parse(d.checked)>12*60000)return 'Zeitplan noch nicht bestätigt. Letzten Lauf prüfen.'
  const last=d.jobs.find((j:Data)=>!j.test)
  if(last&&['unknown','failed','retry','expired'].includes(last.status))return words[last.status]
  return ''
 }
 export function Warnings366({b}:{b:Data}){
  const d=b.d.digest
- if(!d)return null
- const text=d.enabled?problem(d):''
+ if(!d)return <p className="warn366" role="status">Tagesübersicht nicht abrufbar. Verbindung und Einrichtung unter Systemstatus prüfen.</p>
+ const text=problem(d)
  if(!text&&!d.alerts?.length)return null
  return <section className="warn366" role="status"><strong><AlertTriangle size={18}/> Weitere Systemhinweise</strong>
  {text&&<p>Tagesübersicht · {text} Details unter Systemstatus.</p>}

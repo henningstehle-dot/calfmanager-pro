@@ -279,7 +279,7 @@ export async function mockApi(request, response, state) {
         if(requestBody.p.op==='roles'){state.assigned=requestBody.p;return json(200,true)}
         if(requestBody.p.op==='history')return json(200,state.test362)
         if(requestBody.p.op==='note'){state.test362.push({id:1,action:'Notiz',reason:requestBody.p.text});return json(200,true)}
-        return json(200,{root:!!state.root362,rights:['service','tech'],farms:[{id:farm.id,name:farm.name,notes:state.test362.length}],tickets:[{id:'one',farm:farm.id,priority:3,opened:initialDate,message:'Rückruf erbeten',version:'a'}]})
+        return json(200,{checked:new Date().toISOString(),root:!!state.root362,rights:['service','tech'],farms:[{id:farm.id,name:farm.name,notes:state.test362.length}],tickets:[{id:'one',farm:farm.id,priority:3,opened:initialDate,message:'Rückruf erbeten',version:'a'}]})
       case 'cm_synced_3514': return json(200, null);
       case 'my_public_id_244': return json(200,111);
       case 'cm_devices_3515': return json(200, []);
@@ -289,7 +289,10 @@ export async function mockApi(request, response, state) {
       case 'admin_list_users':return json(200,[employee])
       case 'admin_list_farms':return json(200,[farm])
       case 'admin_farm_members_244':return json(200,[])
-      case 'admin_metrics_358':case 'admin_monitor_3514':return json(500,{message:'Test'})
+      case 'admin_metrics_358':
+        if(state.board367)return json(200,{users:12,active_calves:58,active24:6,active7:9,active30:12,devices:{},ranking:['Anna Bauer','Max Huber','Eva Maier'].map((name,i)=>({id:String(i),name,minutes7:183-40*i,last_seen:new Date().toISOString()})),registrations:[{id:owner.id,name:'Anna Bauer',farm:'Sonnenhof',city:'Miesbach',created_at:new Date().toISOString()}]})
+        return json(500,{message:'Test'})
+      case 'admin_monitor_3514':return json(500,{message:'Test'})
       case 'admin_dashboard_exclusions':case 'admin_directory_244':return json(200,{})
       case 'platform_stats':return json(200,{users:2,calves:1,farms:1})
       case 'list_farm_members': return json(200, requestBody.p_farm_id === farm.id ? state.members : state.members.filter(member => member.user_id === owner.id));

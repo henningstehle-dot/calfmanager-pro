@@ -57,13 +57,17 @@ try {
 
   if(process.env.CM_DIGEST_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
-      state=makeFixture();state.root362=true;state.test362=[]
+      state=makeFixture();state.root362=true;state.test362=[];state.board367=true
       await withPage(browser,device,async page=>{
         await page.goto(app)
         await page.locator('input[type=email]').fill(owner.email)
         await page.locator('input[type=password]').fill(fixturePassword)
         await page.getByRole('button',{name:'Anmelden',exact:true}).click()
-        await page.locator('.admin-tabs button').filter({hasText:'Systemstatus'}).click()
+        await page.locator(".welcome367").waitFor()
+        await page.locator('.admin349-rings').getByText('50%').waitFor()
+        await verifyFits(page)
+        if(process.env.CM_SHOTS){await page.waitForTimeout(900);await page.screenshot({path:process.env.CM_SHOTS+device.viewport.width+".png",fullPage:true})}
+        await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Systemstatus'}).click()
         const panel=page.locator('.digest366')
         await panel.locator('[type=time]').fill('09:15')
         await panel.getByRole('checkbox').check()
@@ -85,7 +89,7 @@ try {
         await page.locator('input[type=email]').fill(owner.email)
         await page.locator('input[type=password]').fill(fixturePassword)
         await page.getByRole('button',{name:'Anmelden',exact:true}).click()
-        await page.locator('.admin-tabs button').filter({hasText:'Finanzen'}).click()
+        await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Finanzen'}).click()
         const panel=page.getByRole('region',{name:'Finanzübersicht'})
         await panel.getByText('Noch keine Finanzdaten verfügbar.',{exact:false}).waitFor()
         assert.equal(await panel.getByText('Nicht verbunden').count(),2)
@@ -123,7 +127,7 @@ try {
         await page.locator('table .sign364 .A.ring').waitFor()
         await filter.selectOption('trial')
         await page.locator('table .sign364').waitFor({state:'detached'})
-        await page.locator('.admin-tabs button').filter({hasText:'Systemstatus'}).click()
+        await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Systemstatus'}).click()
         await page.locator('summary').filter({hasText:'Tarif & Preise'}).click()
         await page.getByText('Preise bearbeiten').click()
         await page.getByLabel('Monatspreis in Euro').fill('12,50')
@@ -183,7 +187,7 @@ try {
       await page.locator('input[type=email]').fill(owner.email)
       await page.locator('input[type=password]').fill(fixturePassword)
       await page.getByRole('button',{name:'Anmelden',exact:true}).click()
-      await page.locator('.admin-tabs button').filter({hasText:'Systemstatus'}).click()
+      await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Systemstatus'}).click()
       await page.getByText('Persönliche Admin-Rechte',{exact:true}).click()
       await page.getByLabel('Persönliches Konto').selectOption(employee.id)
       await page.getByRole('checkbox',{name:'Technik',exact:true}).check()
@@ -193,7 +197,7 @@ try {
       await page.getByText('Rechte speichern').waitFor({state:'detached'})
       assert.deepEqual(state.assigned.rights,['tech'])
       assert.equal(state.assigned.uid,employee.id)
-      await page.locator('.admin-tabs button').filter({hasText:'Betriebsverwaltung'}).click()
+      await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Betriebsverwaltung'}).click()
       await page.locator('table .tag-link').filter({hasText:farm.name}).first().click()
       await page.getByText('Notiz oder Supporthinweis hinzufügen').waitFor()
       await page.getByText('Vertragsübersicht',{exact:true}).waitFor()
@@ -945,7 +949,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.6', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.7', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1114,7 +1118,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-6'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-7'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

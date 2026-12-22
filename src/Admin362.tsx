@@ -1,4 +1,4 @@
-import {Digest366,Warnings366} from './Digest366'
+import {problem,Digest366,Warnings366} from './Digest366'
 import {StaffFinance365} from './Finance365'
 import {Sign364,Filters364,Tariff364,match364} from './Tariff364'
 import {AdminStatus363} from './Portal363'
@@ -85,9 +85,10 @@ export function Notices362({b,open}:{b:Admin,open:(id:string)=>void}){
  const [past,set]=useState(false),[all,more]=useState(false)
  if(!b.d.rights?.some((v:string)=>v!=='finance'))return null
  const rows=b.tickets.filter(t=>!!t.closed===past)
+ const stale367=b.d.root&&(!b.d.checked||!Number.isFinite(Date.parse(b.d.checked))||Date.now()-Date.parse(b.d.checked)>45*60000)
  return <section className="a362 panel"><div className="a362head"><h2>{past?'Behoben · 90 Tage':'Aktuelle Hinweise'} ({rows.length})</h2><button className="outline" onClick={()=>{set(!past);more(false)}}>{past?'Aktuelle Hinweise':'Historie'}</button></div>
- {!past&&b.d.root&&<Warnings366 b={b}/>}{b.d.checked&&<small>Systemprüfung · {when(b.d.checked)}</small>}
- {!rows.length&&(past||!b.d.digest?.alerts?.length)&&<p>{past?'Keine abgeschlossenen Hinweise.':'Keine offenen Hinweise.'}</p>}
+ {!past&&stale367&&!rows.some(r=>r.message?.includes('Systemprüfung seit'))&&<p className="warn366">Systemprüfung nicht aktuell. Letzten Lauf unter Systemstatus prüfen.</p>}{!past&&b.d.root&&<Warnings366 b={b}/>}{b.d.checked&&<small>Systemprüfung · {when(b.d.checked)}</small>}
+ {!rows.length&&(past||!b.d.root||(!stale367&&b.d.digest&&!problem(b.d.digest)&&!b.d.digest.alerts?.length))&&<p>{past?'Keine abgeschlossenen Hinweise.':'Keine offenen Hinweise.'}</p>}
  {rows.slice(0,all?undefined:4).map(t=><Ticket key={t.version} b={b} t={t} open={open}/>)}
  {rows.length>4&&<button className="outline" onClick={()=>more(!all)}>{all?'Weniger anzeigen':'Alle anzeigen'}</button>}
  {b.d.rights.includes('tech')&&!past&&<details><summary>Technischen Hinweis erstellen</summary><Compose b={b}/></details>}</section>
