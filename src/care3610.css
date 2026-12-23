@@ -1,0 +1,16 @@
+.board367 .care3610{order:2;grid-column:1/-1;background:white;border-radius:22px;padding:clamp(14px,2vw,24px);box-shadow:0 6px 21px #153f3209}
+.care3610 h3,.careLine{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.careLine{justify-content:space-between;margin-top:12px}
+.careFilters,.care3610 form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0;align-items:stretch}
+.care3610 .careFilters button{border:1px solid #dfeadf;background:#eff6ef;color:#194832;border-radius:15px;display:block;text-align:left;padding:12px;min-width:0;font-size:14px;white-space:normal}
+.care3610 .careFilters button[aria-pressed=true]{background:#184931;color:white}
+.careFilters strong{display:block;font-size:26px;margin-bottom:4px}
+.careRows{max-height:340px;overflow:auto}
+.care3610 article{border-top:1px solid #e1ece4;padding:10px 0}
+.care3610 p,.care3610 small{margin:4px 0;display:block;color:#475f50}
+.care3610 .tag-link{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.care3610 summary{cursor:pointer;padding:12px 0;font-weight:700}
+.care3610 form{align-items:end}
+.care3610 label{min-width:0}
+@media(max-width:1050px){.careFilters,.care3610 form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.care3610 form{grid-template-columns:minmax(0,1fr)}}

@@ -274,6 +274,13 @@ export async function mockApi(request, response, state) {
         if(p.op==='test')config.jobs.unshift({id:'j',test:true,created:new Date().toISOString(),status:'ready',history:[]})
         return json(200,config)
       }
+      case 'cm_visit_3610':return json(200,null)
+      case 'cm_care_3610':{
+        if(!state.root362)return json(403,{})
+        const p=requestBody.p
+        if(p.op==='save')state.config3610={...p,version:'changed'}
+        return json(200,{config:state.config3610||{inactive:30,setup_days:3,warning:7,version:'initial'},farms:[{id:farm.id,name:farm.name,missing:['PLZ'],idle:false,seen:null,expiry:initialDate}]})
+      }
       case 'cm_exception_369':{
         const p=requestBody.p
         if(!state.root362)return json(403,{})

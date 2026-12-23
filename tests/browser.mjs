@@ -20,6 +20,7 @@ const base = '/calfmanager-pro/';
 const switchingDay = dateOffset(initialDate, 1);
 const futureDay = dateOffset(initialDate, 28);
 const mimeTypes = {
+  '.svg':'image/svg+xml',
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json',
 };
@@ -55,7 +56,32 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_DETAILS_ONLY){
+  if(process.env.CM_CARE_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture();state.root362=true;state.test362=[]
+      await withPage(browser,device,async page=>{
+        await page.goto(app)
+        assert.ok(await page.evaluate(async()=>{const img=new Image();img.src=document.querySelector('link[rel=icon]').href;await img.decode();return img.src.endsWith('/calfmanager-pro/cmp-3610.svg')}))
+        await page.locator('input[type=email]').fill(owner.email)
+        await page.locator('input[type=password]').fill(fixturePassword)
+        await page.getByRole('button',{name:'Anmelden',exact:true}).click()
+        const panel=page.locator('.care3610')
+        await panel.getByText('Noch kein Messwert').waitFor()
+        await panel.locator('.careFilters button').nth(1).click()
+        await panel.getByText('Keine Betriebe für diese Auswahl.').waitFor()
+        await panel.getByText('Einrichtung offen',{exact:false}).first().click()
+        await panel.locator('summary').click()
+        await panel.locator('input[name=inactive]').fill('21')
+        await panel.getByText('Fristen speichern').click()
+        await panel.getByText('Fristen gespeichert.').waitFor()
+        assert.equal(state.config3610.inactive,'21')
+        await verifyFits(page)
+        await panel.locator('.careRows button').first().click()
+        await page.locator('.farm369').waitFor()
+        console.log('Care OK',device.viewport.width)
+      })
+    }
+  }else   if(process.env.CM_DETAILS_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture();state.root362=true;state.test362=[]
       await withPage(browser,device,async page=>{
@@ -993,7 +1019,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.9', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.10', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1162,7 +1188,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-9'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-10'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
