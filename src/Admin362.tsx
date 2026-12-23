@@ -82,19 +82,25 @@ function Ticket({b,t,open}:{b:Admin,t:Row,open?:(id:string)=>void}){
  </article>
 }
 export function Notices362({b,open}:{b:Admin,open:(id:string)=>void}){
- const [past,set]=useState(false),[all,more]=useState(false)
+ const [past,set]=useState(false),[all,more]=useState(false),[filter,choose]=useState('all')
  if(!b.d.rights?.some((v:string)=>v!=='finance'))return null
- const rows=b.tickets.filter(t=>!!t.closed===past)
+ const list=b.tickets.filter(t=>!!t.closed===past)
+ const rows=list.filter(t=>past||filter==='all'||(filter==='critical'?t.priority===3:filter==='open'?!t.assigned:!!t.assigned))
+ if(!past)rows.sort((a,b)=>b.priority-a.priority||Date.parse(b.opened)-Date.parse(a.opened))
  const stale367=b.d.root&&(!b.d.checked||!Number.isFinite(Date.parse(b.d.checked))||Date.now()-Date.parse(b.d.checked)>45*60000)
- return <section className="a362 panel"><div className="a362head"><h2>{past?'Behoben · 90 Tage':'Aktuelle Hinweise'} ({rows.length})</h2><button className="outline" onClick={()=>{set(!past);more(false)}}>{past?'Aktuelle Hinweise':'Historie'}</button></div>
+ return <section className="a362 panel"><div className="a362head"><h2>{past?'Behoben · 90 Tage':'Aktuelle Hinweise'} ({rows.length})</h2><button className="outline" onClick={()=>{set(!past);more(false);choose("all")}}>{past?'Aktuelle Hinweise':'Historie'}</button></div>
+ {!past&&(list.length>1||filter!=='all')&&<select aria-label="Hinweise filtern" value={filter} onChange={e=>{choose(e.target.value);more(false)}}><option value="all">Alle Hinweise ({list.length})</option><option value="critical">Kritisch</option><option value="open">Offen</option><option value="working">In Bearbeitung</option></select>}
+ {!rows.length&&filter!=='all'&&<p role="status">Keine Treffer für diesen Filter.</p>}
  {!past&&stale367&&!rows.some(r=>r.message?.includes('Systemprüfung seit'))&&<p className="warn366">Systemprüfung nicht aktuell. Letzten Lauf unter Systemstatus prüfen.</p>}{!past&&b.d.root&&<Warnings366 b={b}/>}{b.d.checked&&<small>Systemprüfung · {when(b.d.checked)}</small>}
- {!rows.length&&(past||!b.d.root||(!stale367&&b.d.digest&&!problem(b.d.digest)&&!b.d.digest.alerts?.length))&&<p>{past?'Keine abgeschlossenen Hinweise.':'Keine offenen Hinweise.'}</p>}
+ {!list.length&&(past||!b.d.root||(!stale367&&b.d.digest&&!problem(b.d.digest)&&!b.d.digest.alerts?.length))&&<p>{past?'Keine abgeschlossenen Hinweise.':'Keine offenen Hinweise.'}</p>}
  {rows.slice(0,all?undefined:4).map(t=><Ticket key={t.version} b={b} t={t} open={open}/>)}
  {rows.length>4&&<button className="outline" onClick={()=>more(!all)}>{all?'Weniger anzeigen':'Alle anzeigen'}</button>}
  {b.d.rights.includes('tech')&&!past&&<details><summary>Technischen Hinweis erstellen</summary><Compose b={b}/></details>}</section>
 }
 export function Farm362({b,id}:{b:Admin,id:string}){
  const [log,set]=useState<Row[]|null>(null),[failed,fail]=useState(false)
+ const [query,search]=useState(''),[notes,onlyNotes]=useState(false)
+ const matches=log?.filter(r=>(!notes||r.action==='Notiz')&&[r.action,r.reason,r.who,r.actor,when(r.at)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  const farm=b.farms.find(f=>f.id===id)
  useEffect(()=>{let alive=true
  if(farm)b.call({op:'history',farm:id}).then(rows=>{if(alive){set(rows);fail(false)}}).catch(()=>{if(alive){set(null);fail(true)}})
@@ -102,11 +108,12 @@ export function Farm362({b,id}:{b:Admin,id:string}){
  },[id,b.n,!!farm])
  if(!farm)return null
  const rows=b.tickets.filter(r=>r.farm===id&&!r.closed)
- return <section className="a362"><small>Erstellt am {when(farm.created)}</small>
+ return <section className="a362 farm369"><small>Erstellt am {when(farm.created)}</small>
  <AdminStatus363 s={b.d.portal?.[id]} status={b.d.tariff?.status?.[id]}/><div className="a362cells"><div><strong>{rows.length}</strong>Offene Hinweise</div><div><strong>{farm.notes}</strong>Interne Notizen</div></div>
+ {b.d.root&&<Exceptions369 b={b} id={id}/> }
  {rows.map(t=><Ticket key={t.version} t={t} b={b}/>)}
  <details><summary>Notiz oder Supporthinweis hinzufügen</summary><Compose b={b} f={id}/></details>
- <details><summary>Betriebshistorie · letzte 200 Einträge</summary>{failed?'Historie nicht verfügbar':!log?'Wird geladen …':log.length?<Log rows={log}/>:'Noch keine Einträge.'}</details>
+ <details><summary>Betriebshistorie · letzte 200 Einträge</summary>{failed?'Historie nicht verfügbar':!log?'Wird geladen …':log.length?<><input aria-label="Historie durchsuchen" placeholder="Aktion, Text oder Person suchen" value={query} onChange={e=>search(e.target.value)}/><label><input type="checkbox" checked={notes} onChange={e=>onlyNotes(e.target.checked)}/>Nur interne Notizen</label>{matches?.length?<Log rows={matches}/>:<p>Keine passenden Einträge.</p>}</>:'Noch keine Einträge.'}</details>
  </section>
 }
 export function Badge362({b,id}:{b:Admin,id:string}){
@@ -145,4 +152,47 @@ export function Tools362({b,root,users}:{b:Admin,root:boolean,users:Row[]}){
  <input placeholder="Betrieb suchen" aria-label="Betrieb suchen" value={q} onChange={e=>{search(e.target.value);pick('')}}/>
  <Filters364 b={b}/>{b.farms.filter(f=>match364(b.d.tariff?.status?.[f.id],b.filter364)&&f.name.toLowerCase().includes(q.toLowerCase())).map(f=><div key={f.id}><button className="tag-link" onClick={()=>pick(id===f.id?'':f.id)}>{f.name}</button><Badge362 b={b} id={f.id}/>{f.id===id&&<Farm362 b={b} id={id}/>}</div>)}</details>}
  {b.d.rights.includes('finance')&&b.db&&<><StaffFinance365 client={b.db}/><Tariff364 b={b}/></>}</details>
+}
+
+function Exceptions369({b,id}:{b:Admin,id:string}){
+ const [state,set]=useState<Row|null>(null),[busy,lock]=useState(false),[message,tell]=useState(''),[tick,refresh]=useState(0)
+ const [cancel,stop]=useState(false)
+ useEffect(()=>{
+  let alive=true
+  async function load(){
+   try{
+    const r=await b.db!.rpc('cm_exception_369',{p:{op:'read',farm:id}})
+    if(alive)set(r.error||!r.data?{error:true}:r.data)
+   }catch{if(alive)set({error:true})}
+  }
+  void load()
+  return()=>{alive=false}
+ },[id,b.db,tick])
+ const entry=state?.entry,active=entry&&Date.parse(entry.until_at)>Date.now()
+ const s=b.d.tariff?.status?.[id]
+ return <details className="ex369"><summary>Sonderfreigabe · {state?.error?'Nicht verfügbar':!state?'Wird geladen':active?'bis '+when(entry.until_at):entry?'Beendet':'Keine'}</summary>
+ <p>Nur für die Plattformadministration. Vertrags- und Zahlungsstatus bleiben unverändert. Abo-Sperren sind derzeit deaktiviert.</p>
+ {state?.error?<button className="outline" onClick={()=>refresh(tick+1)}>Erneut laden</button>:state&&<>
+ {entry&&<article><strong>{entry.kind==='trial'?'Testverlängerung':'Befristeter Zugang'} · {active?'bis':'beendet am'} {when(entry.until_at)}</strong><p>{entry.reason}</p></article>}
+ <form key={String(cancel)+String(entry?.version)} onSubmit={async e=>{
+  e.preventDefault()
+  if(busy||!b.db)return
+  const fields=new FormData(e.currentTarget)
+  const until=new Date(String(fields.get('end')))
+  if(!cancel&&!(until.getTime()>Date.now()))return tell('Bitte einen zukünftigen Zeitpunkt wählen.')
+  if(!window.confirm((cancel?'Freigabe beenden':active?'Bisherige Freigabe ersetzen':'Freigabe hinterlegen')+'?'))return
+  lock(true);tell('')
+  try{
+   const {data,error}=await b.db.rpc('cm_exception_369',{p:{op:cancel?'cancel':'save',farm:id,kind:fields.get('kind'),reason:fields.get('why'),until:cancel?null:until.toISOString(),version:entry?.version??null}})
+   if(error||!data?.entry){tell(error?.message||'Speichern nicht bestätigt. Bitte erneut öffnen.');return}
+   set(data);stop(false);tell('Änderung protokolliert.');b.reload()
+  }catch{tell('Übertragung unklar. Betriebsdetails erneut öffnen.')}finally{lock(false)}
+ }}>
+ {!cancel&&<><label>Art der Freigabe<select name="kind"><option value="access">Befristeter Zugang</option>{s?.trialEnd&&!s.start&&<option value="trial">Testphase verlängern</option>}</select></label>
+ <label>Gültig bis · Ortszeit<input type="datetime-local" name="end" required/></label></>}
+ <label>Begründung<textarea required minLength={3} maxLength={500} name="why"/></label>
+ <button disabled={busy} className="primary">{cancel?'Beendigung bestätigen':active?'Freigabe ersetzen':'Freigabe speichern'}</button>
+ {(active||cancel)&&<button disabled={busy} type="button" className="outline" onClick={()=>{stop(!cancel);tell('')}}>{cancel?'Abbrechen':'Vorzeitig beenden'}</button>}
+ </form></>}
+ {message&&<p role="status">{message}</p>}</details>
 }

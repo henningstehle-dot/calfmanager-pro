@@ -55,7 +55,33 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_DIGEST_ONLY){
+  if(process.env.CM_DETAILS_ONLY){
+    for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture();state.root362=true;state.test362=[]
+      await withPage(browser,device,async page=>{
+        await page.goto(app)
+        await page.locator('input[type=email]').fill(owner.email)
+        await page.locator('input[type=password]').fill(fixturePassword)
+        await page.getByRole('button',{name:'Anmelden',exact:true}).click()
+        const tab=word=>page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:word}).click()
+        await tab('Nutzer')
+        await page.locator('.users369 tbody tr').first().waitFor()
+        await verifyFits(page)
+        await page.getByLabel('Kontostatus',{exact:true}).selectOption('blocked')
+        assert.equal(await page.locator('.users369 tbody tr').count(),0)
+        await tab('Betrieb')
+        await page.locator('table .tag-link').filter({hasText:farm.name}).first().click()
+        await page.locator('.ex369 summary').click()
+        await page.locator('.ex369 input').fill('2032-05-04T11:00')
+        await page.locator('.ex369 textarea').fill('Testzugang')
+        page.once('dialog',d=>d.accept())
+        await page.getByText('Freigabe speichern').click()
+        await page.getByText('Änderung protokolliert.').waitFor()
+        await verifyFits(page)
+        console.log('Details OK',device.viewport.width)
+      })
+    }
+  }else   if(process.env.CM_DIGEST_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture();state.root362=true;state.test362=[];state.board367=true
       await withPage(browser,device,async page=>{
@@ -967,7 +993,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.8', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.9', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1136,7 +1162,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-8'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-9'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
