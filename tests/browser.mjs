@@ -66,8 +66,18 @@ try {
         await page.locator(".welcome367").waitFor()
         await page.locator('.admin349-rings').getByText('50%').waitFor()
         await verifyFits(page)
+        if(device.viewport.width<761){
+          for(const width of [320,360,390,430]){
+            await page.setViewportSize({width,height:844})
+            const buttons=await page.locator('.compact367 button').evaluateAll(bs=>bs.map(b=>[b.offsetTop,b.scrollWidth<=b.clientWidth]))
+            assert.equal(buttons.length,5)
+            assert.equal(new Set(buttons.map(b=>b[0])).size,2)
+            assert.ok(buttons.every(b=>b[1]))
+          }
+          await page.setViewportSize(device.viewport)
+        }
         if(process.env.CM_SHOTS){await page.waitForTimeout(900);await page.screenshot({path:process.env.CM_SHOTS+device.viewport.width+".png",fullPage:true})}
-        await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Systemstatus'}).click()
+        await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'System'}).click()
         const panel=page.locator('.digest366')
         await panel.locator('[type=time]').fill('09:15')
         await panel.getByRole('checkbox').check()
@@ -95,12 +105,20 @@ try {
         assert.equal(await panel.getByText('Nicht verbunden').count(),2)
         assert.equal(await panel.locator('.cards365 strong').first().innerText(),'–')
         await verifyFits(page)
+        const aligned=async()=>{
+          const boxes=await panel.locator('.period365 :is(input,button)').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.y,r.height]}))
+          console.log('Finance layout',device.viewport.width,boxes)
+          if(device.viewport.width>950)assert.ok(boxes.every(([y,h])=>Math.abs(y-boxes[0][0])<1&&h===boxes[0][1]))
+        }
+        await aligned()
         state.money365=true
         await panel.getByRole('button',{name:'Jahr',exact:true}).click()
         await panel.getByText('Fehlbetrag',{exact:true}).waitFor()
+        await aligned()
         assert.ok(state.period365.from.endsWith('-01-01'))
         assert.ok(state.period365.to.endsWith('-12-31'))
         await panel.getByText('Freie Auswahl').click()
+        await aligned()
         await panel.getByLabel('Von',{exact:true}).fill('2026-03-01')
         await panel.getByLabel('Bis',{exact:true}).fill('2026-02-01')
         await panel.getByRole('alert').waitFor()
@@ -127,7 +145,7 @@ try {
         await page.locator('table .sign364 .A.ring').waitFor()
         await filter.selectOption('trial')
         await page.locator('table .sign364').waitFor({state:'detached'})
-        await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Systemstatus'}).click()
+        await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'System'}).click()
         await page.locator('summary').filter({hasText:'Tarif & Preise'}).click()
         await page.getByText('Preise bearbeiten').click()
         await page.getByLabel('Monatspreis in Euro').fill('12,50')
@@ -187,7 +205,7 @@ try {
       await page.locator('input[type=email]').fill(owner.email)
       await page.locator('input[type=password]').fill(fixturePassword)
       await page.getByRole('button',{name:'Anmelden',exact:true}).click()
-      await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Systemstatus'}).click()
+      await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'System'}).click()
       await page.getByText('Persönliche Admin-Rechte',{exact:true}).click()
       await page.getByLabel('Persönliches Konto').selectOption(employee.id)
       await page.getByRole('checkbox',{name:'Technik',exact:true}).check()
@@ -197,7 +215,7 @@ try {
       await page.getByText('Rechte speichern').waitFor({state:'detached'})
       assert.deepEqual(state.assigned.rights,['tech'])
       assert.equal(state.assigned.uid,employee.id)
-      await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Betriebsverwaltung'}).click()
+      await page.locator('.wide367 button:visible, .admin-tabs button:visible').filter({hasText:'Betrieb'}).click()
       await page.locator('table .tag-link').filter({hasText:farm.name}).first().click()
       await page.getByText('Notiz oder Supporthinweis hinzufügen').waitFor()
       await page.getByText('Vertragsübersicht',{exact:true}).waitFor()
@@ -949,7 +967,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.7', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.8', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1118,7 +1136,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-7'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-8'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

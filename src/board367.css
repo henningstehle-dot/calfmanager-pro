@@ -74,3 +74,21 @@
 .admin348 .board367 .admin35-hero article{position:relative}
 .admin348 .board367 .admin35-hero article:after{content:"";position:absolute;right:5%;top:12%;width:44%;height:55%;background:url('./assets/fleckvieh.webp') 56% 22%/cover;mask-image:radial-gradient(ellipse,#000 38%,transparent 72%)}
 }
+
+/* 3.6.8 */
+@media(max-width:760px){
+body .app.admin348 .admin-panel .admin-tabs.compact367{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px;padding:5px;overflow:visible}
+body .app.admin348 .admin-panel .admin-tabs.compact367>button{grid-column:span 2;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;white-space:nowrap!important;word-break:normal;overflow-wrap:normal;padding:9px 2px;min-height:44px;font-size:clamp(12px,3.55vw,16px)!important;text-align:center}
+body .app.admin348 .admin-panel .admin-tabs.compact367>button:nth-child(n+4){grid-column:span 3}
+body .app.admin348 .admin-panel .admin-tabs.compact367:has(>button:last-child:nth-child(4))>button{grid-column:span 3}
+}
+@media(max-width:319px){
+body .app.admin348 .admin-panel .admin-tabs.compact367>button:nth-child(n){grid-column:span 6}
+}
+.admin348 .title368{margin:18px 0 12px;font-size:clamp(20px,3vw,26px)}
+.admin348 .admin-panel .admin348-search{border-radius:14px;min-height:46px;background:#fff;margin:0 0 12px;padding:12px 16px}
+.admin348 .filter364 select{border-radius:14px;min-height:46px}
+.admin348 .sign364{row-gap:5px;line-height:1.4}
+.admin348 .sign364 b{flex:none}
+.admin348 .a362log>article{background:#f6faf6;border-left:3px solid #639269;border-radius:10px;padding:12px 14px;margin:9px 0;overflow-wrap:anywhere}
+.admin348 .a362log>article small{display:block;margin:4px 0;color:#435e50}
