@@ -249,6 +249,8 @@ export async function mockApi(request, response, state) {
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
       case 'cm_finance_365': {
+        state.reads15=(state.reads15||0)+1
+        if(state.denied15)return json(403,{code:'42501',message:'denied'})
         const {from,to}=requestBody.p
         state.period365={from,to}
         const empty={state:'missing',success:null,sync:{state:'retry',attempts:1,error:'unavailable',available:initialDate}}
@@ -275,7 +277,7 @@ export async function mockApi(request, response, state) {
         return json(200,config)
       }
       case 'cm_visit_3610':return json(200,null)
-      case 'cm_contract_3613': return json(200,!state.sub13?{state:'none'}:{state:'active',cycle:'year',payment:'processing',start:'2026-09-01T10:00:00Z',estimate:'2027-09-01T10:00:00Z',checked:'2026-12-26T10:00:00Z'})
+      case 'cm_contract_3613': if(state.denied15)return json(403,{code:'42501',message:'denied'});return json(200,!state.sub13?{state:'none'}:{state:'active',cycle:'year',payment:'processing',start:'2026-09-01T10:00:00Z',estimate:'2027-09-01T10:00:00Z',checked:'2026-12-26T10:00:00Z'})
       case 'cm_trial_3612': return json(200,state.sub13?{state:'contract'}:{state:'trial',days:30,until:'2027-01-25T13:00:00Z'})
       case 'cm_care_3610':{
         if(!state.root362)return json(403,{})

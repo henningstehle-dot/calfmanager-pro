@@ -8,3 +8,4 @@ dist/
 # Lokale Sicherungen
 *.cmp17
 *.cmkey
+*.dump

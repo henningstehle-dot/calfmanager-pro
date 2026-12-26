@@ -185,6 +185,12 @@ try {
         await panel.getByText('Zusammensetzung des Saldos').click()
         await panel.getByText('Zahlungsgebühren',{exact:true}).waitFor()
         await verifyFits(page)
+        const reads=state.reads15
+        state.denied15=true
+        await page.evaluate(()=>{for(let i=0;i<5;i++)document.dispatchEvent(new Event('visibilitychange'))})
+        await panel.getByText(/Finanzrecht und zweiten Faktor/).waitFor()
+        assert.equal(await panel.locator('.cards365').count(),0)
+        assert.equal(state.reads15,reads+1)
         console.log('Finanzen OK',device.viewport.width)
       })
     }
@@ -256,6 +262,10 @@ try {
         await page.getByRole('dialog').getByRole('button',{name:'Entfernen',exact:true}).click()
         await panel.getByText('Angaben hinterlegen').waitFor()
         assert.equal(state.portal,null)
+        state.denied15=true
+        await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+        await panel.getByText('Nur Betriebsinhaber haben Zugriff.').waitFor()
+        assert.equal(await panel.getByText('Angaben hinterlegen').count(),0)
         console.log('Portal OK',device.viewport.width)
       })
     }
@@ -1035,7 +1045,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.14', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.15', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1204,7 +1214,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-14'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-15'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

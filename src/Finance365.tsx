@@ -34,24 +34,42 @@ export function Finance365({client}:{client:SupabaseClient}){
  const [retry,bump]=useState(0)
  const key=from+'_'+to+'_'+retry
  useEffect(()=>{
+  set({key})
   if(!valid)return
-  let alive=true,n=0
+  let alive=true,n=0,controller:AbortController|undefined
   async function load(){
+   if(document.hidden||!navigator.onLine||controller)return
+   controller=new AbortController()
    const i=++n
    try{
-    const {data,error}=await client.rpc('cm_finance_365',{p:{from,to}})
+    const {data,error}=await client.rpc('cm_finance_365',{p:{from,to}}).abortSignal(controller.signal)
     if(!alive||i!==n)return
     if(error||!data?.sources?.books||!data.sources.billing){
      set({key,error:error?.code==='42501'?'Finanzrecht und zweiten Faktor prüfen.':error?.code==='PGRST202'?'Die Finanzverwaltung ist noch nicht eingerichtet.':'Finanzdaten konnten nicht geladen werden.'});return
     }
     set({key,figures:data})
    }catch{if(alive&&i===n)set({key,error:'Keine Verbindung zur Finanzverwaltung.'})}
+   finally{if(i===n)controller=undefined}
   }
-  load()
-  const poll=()=>{if(!document.hidden)load()}
-  const timer=setInterval(poll,120000)
-  document.addEventListener('visibilitychange',poll)
-  return()=>{alive=false;clearInterval(timer);document.removeEventListener('visibilitychange',poll)}
+  let delay:number
+  function reset(){
+   ++n
+   controller?.abort()
+   controller=undefined
+   window.clearTimeout(delay)
+   set({key,error:!navigator.onLine?'Offline · Finanzdaten sind ausgeblendet.':undefined})
+   if(navigator.onLine&&!document.hidden)delay=window.setTimeout(load,180)
+  }
+  reset()
+  const timer=setInterval(load,120000)
+  document.addEventListener('visibilitychange',reset)
+  window.addEventListener('online',reset)
+  window.addEventListener('offline',reset)
+  return()=>{
+   alive=false;controller?.abort();window.clearTimeout(delay);clearInterval(timer)
+   document.removeEventListener('visibilitychange',reset)
+   window.removeEventListener('online',reset);window.removeEventListener('offline',reset)
+  }
  },[client,key,valid])
  const v=status.key===key?status.figures:undefined
  const error=status.key===key?status.error:null

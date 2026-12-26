@@ -4,7 +4,7 @@ type Contract={state:'none'|'active'|'ending'|'ended'|'cancelled',cycle:'month'|
 const labels={none:'Kein Abo abgeschlossen',active:'Aktives Abo',ending:'Vertrag läuft aus',ended:'Vertrag beendet',cancelled:'Gekündigt'}
 const payments:Record<string,string>={paid:'Bezahlt',processing:'Lastschrift läuft',failed:'Lastschrift fehlgeschlagen',returned:'Rücklastschrift',overdue:'Überfällig'}
 const date=(v?:string)=>v?new Date(v).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'Noch offen'
-export function Contract3613({client,id,online}:{client:SupabaseClient,id:string,online:boolean}){
+export function Contract3613({client,id,online,onDenied}:{onDenied:()=>void,client:SupabaseClient,id:string,online:boolean}){
  const [data,set]=useState<Contract|null>(),[retry,refresh]=useState(0)
  useEffect(()=>{
   let alive=true,seq=0
@@ -14,15 +14,16 @@ export function Contract3613({client,id,online}:{client:SupabaseClient,id:string
    const n=++seq
    try{
     const {data,error}=await client.rpc('cm_contract_3613',{f:id})
+    if(alive&&n===seq&&error?.code==='42501'){onDenied();return}
     if(alive&&n===seq)set(error||!data?.state?null:data)
    }catch{if(alive&&n===seq)set(null)}
   }
   const visible=()=>{if(!document.hidden)void load()}
   void load()
   document.addEventListener('visibilitychange',visible)
-  const timer=setInterval(visible,300000)
+  const timer=setInterval(visible,120000)
   return ()=>{alive=false;clearInterval(timer);document.removeEventListener('visibilitychange',visible)}
- },[client,id,online,retry])
+ },[client,id,online,retry,onDenied])
  if(!online)return null
  if(data===undefined)return <p>Vertrag wird geladen …</p>
  if(!data)return <p role="status">Vertragsstatus nicht verfügbar. <button className="outline" onClick={()=>refresh(x=>x+1)}>Erneut prüfen</button></p>

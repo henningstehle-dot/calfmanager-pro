@@ -26,19 +26,25 @@ export function Portal363({client,farm,online}:{client:SupabaseClient,farm:Farm,
  const [edit,show]=useState(false),[confirmed,confirm]=useState(false),[busy,lock]=useState(false)
  const [message,tell]=useState(''),[conflict,warn]=useState(false)
  const guard=useRef(false),alive=useRef(true)
+ const generation=useRef(0)
+ const deny=React.useCallback(()=>{
+  generation.current++
+  setView(null);setDraft(blank);show(false);confirm(false);warn(false);tell('Nur Betriebsinhaber haben Zugriff.')
+ },[])
  const form=useRef<HTMLFormElement>(null)
  async function run(op:'save'|'clear'|'read'){
   if(guard.current||!online||!alive.current)return
+  const stamp=generation.current
   guard.current=true;lock(true);tell('')
   try{
    const p={op,farm:farm.id,version:view?.profile?.version,...(op==='save'?{...draft,confirmed:confirmed?'yes':'no'}:{})}
    const {data,error}=await client.rpc('cm_portal_363',{p})
-   if(!alive.current)return
+   if(!alive.current||stamp!==generation.current)return
    if(error||!data){
     const code=error?.message
     if(code==='CM363_CONFLICT'){warn(true);tell('Die Angaben wurden zwischenzeitlich geändert. Lade den neuen Stand, bevor du weiterarbeitest.')}
     else if(code==='CM363_INVALID')tell('Bitte prüfe die Rechnungsangaben und die fünfstellige Postleitzahl.')
-    else if(error?.code==='42501'){setView(null);setDraft(blank);tell('Nur Betriebsinhaber haben Zugriff.')}
+    else if(error?.code==='42501')deny()
     else tell(error?.code==='PGRST202'?'Das Kundenportal ist noch nicht eingerichtet.':'Abruf oder Speicherung fehlgeschlagen. Bitte Verbindung prüfen.')
     return
    }
@@ -67,7 +73,7 @@ export function Portal363({client,farm,online}:{client:SupabaseClient,farm:Farm,
  {view&&<>
  <div className="facts363"><div><small>Tarif</small>CalfManager Pro · alle Funktionen</div>
  <div><small>Zahlungswunsch</small>{cycle[a?.preference||'none']}</div><Trial3612 compact key={farm.id} id={farm.id} client={client} online={online}/></div>
- <Contract3613 key={farm.id} client={client} online={online} id={farm.id}/>
+ <Contract3613 onDenied={deny} key={farm.id} client={client} online={online} id={farm.id}/>
  <h3>Rechnungsangaben · Deutschland</h3>
  {!edit?<>{a?<><address>{a.recipient}<br/>{a.street}<br/>{a.postal} {a.city}<br/>{a.email}</address><p className="subtle">Stand {when(a.updated!)}</p></>:<p>Noch keine Rechnungsadresse hinterlegt.</p>}
  <div className="actions363"><button className="primary" disabled={!online||busy} onClick={()=>{show(true);tell('')}}>{a?'Angaben bearbeiten':'Angaben hinterlegen'}</button>
