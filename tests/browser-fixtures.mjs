@@ -251,7 +251,7 @@ export async function mockApi(request, response, state) {
       case 'cm_finance_365': {
         const {from,to}=requestBody.p
         state.period365={from,to}
-        const empty={state:'missing',success:null}
+        const empty={state:'missing',success:null,sync:{state:'retry',attempts:1,error:'unavailable',available:initialDate}}
         const connected={state:'ok',provider:'Test',success:initialDate,from,to}
         return json(200,state.money365?{sources:{books:{...connected,state:'unresolved'},billing:connected},income:12500,expenses:13000,balance:-500,receipts:12500,operating:12000,fees:1000,returns:0,refunds:0,due:1000,planned:15000,unclear:1,details:[{day:from,ref:'Testbeleg',cents:100}]}:{sources:{books:empty,billing:empty},balance:null,unclear:0})
       }

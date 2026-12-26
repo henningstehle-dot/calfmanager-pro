@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react'
 import {ArrowDownLeft,ArrowUpRight,CalendarDays,Scale,Clock,Database} from 'lucide-react'
 import type {SupabaseClient} from '@supabase/supabase-js'
 import './finance365.css'
-type Source={provider:string|null,success:string|null,from:string|null,to:string|null,state:string}
+type Source={revision?:number,sync?:{state:'working'|'blocked'|'retry'|'pending',attempts:number,available:string,error?:string},provider:string|null,success:string|null,from:string|null,to:string|null,state:string}
 type Cents=number|null
 type Figures={sources:{books:Source,billing:Source},income:Cents,expenses:Cents,balance:Cents,due:Cents,planned:Cents,
  receipts:Cents,refunds:Cents,returns:Cents,fees:Cents,operating:Cents,unclear:number,details:{ref:string,day:string,cents:number}[]}
@@ -14,6 +14,12 @@ function SourceRow({title,s}:{title:string,s:Source}){
  return <div className="source365"><div><strong>{title}</strong><small>{s.provider||'Anbieter offen'}</small></div>
  <div><b data-state={s.state}>{states[s.state]||'Status unklar'}</b>
  <small>{s.success?'Letzter Erfolg · '+new Date(s.success).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'})+' Uhr':'Noch kein erfolgreicher Abgleich'}</small>
+ {!!s.revision&&<small>Übernommener Stand · {s.revision}</small>}
+ {s.sync&&<div role="status"><strong>{{working:'Abruf läuft',blocked:'Abgleich blockiert',retry:'Wiederholung vorgesehen',pending:'Abruf ausstehend'}[s.sync.state]}</strong>
+ <small>Versuche · {s.sync.attempts} von 6</small>
+ {s.sync.error&&<small>{s.sync.error==='unavailable'?'Quelle nicht erreichbar':s.sync.error==='timeout'?'Zeitüberschreitung':'Lieferung unvollständig oder ungültig'}</small>}
+ {s.sync.state==='retry'&&<small>Erneut möglich ab {new Date(s.sync.available).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'})}</small>}
+ <small>Der letzte bestätigte Stand bleibt erhalten.</small></div>}
  {s.from&&s.to&&<small>Abdeckung · {date(s.from)} bis {date(s.to)}</small>}</div></div>
 }
 export function Finance365({client}:{client:SupabaseClient}){
@@ -73,6 +79,7 @@ export function Finance365({client}:{client:SupabaseClient}){
  <dl>{v.details.map(x=><div key={x.ref}><dt>{date(x.day)} · {x.ref}</dt><dd>{money(x.cents)}</dd></div>)}</dl></details>}
  <section className="sources365"><h3><Database size={19}/> Datenquellen</h3>
  <SourceRow s={v.sources.books} title="Buchhaltung und Bankabgleich"/><SourceRow s={v.sources.billing} title="Abrechnung und Abos"/>
+ <details><summary>Wie werden Zahlungen gezählt?</summary><p>Nur zugeordnete Bankbuchungen fließen in den Saldo ein. Erstattungen und Rücklastschriften mindern die Einnahmen. Gebühren zählen zu den Ausgaben.</p><p>Rechnungen und Abo-Prognosen werden getrennt angezeigt. Unklare Zuordnungen bleiben bis zur Klärung außerhalb des Saldos.</p><p>Die automatische Verbindung zu externen Anbietern ist noch nicht aktiviert.</p></details>
  <small>Datumsgrenzen und Uhrzeiten in Berliner Zeit</small></section></>}
  </section>
 }

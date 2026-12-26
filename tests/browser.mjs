@@ -158,6 +158,8 @@ try {
         const panel=page.getByRole('region',{name:'Finanzübersicht'})
         await panel.getByText('Noch keine Finanzdaten verfügbar.',{exact:false}).waitFor()
         assert.equal(await panel.getByText('Nicht verbunden').count(),2)
+        assert.equal(await panel.getByText('Wiederholung vorgesehen').count(),2)
+        await panel.getByText('Wie werden Zahlungen gezählt?').click()
         assert.equal(await panel.locator('.cards365 strong').first().innerText(),'–')
         await verifyFits(page)
         const aligned=async()=>{
@@ -1033,7 +1035,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.13', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.14', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1202,7 +1204,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-13'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-14'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
