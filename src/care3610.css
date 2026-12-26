@@ -14,3 +14,6 @@
 .care3610 label{min-width:0}
 @media(max-width:1050px){.careFilters,.care3610 form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.care3610 form{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1051px){.care3610 .careFilters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.care3610 details{border-top:1px solid #dfe9df;margin-top:8px}
+.care3610 details[open]{padding-bottom:10px}

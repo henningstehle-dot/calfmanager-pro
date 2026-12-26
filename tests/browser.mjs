@@ -67,10 +67,13 @@ try {
         await page.getByRole('button',{name:'Anmelden',exact:true}).click()
         const panel=page.locator('.care3610')
         await panel.getByText('Noch kein Messwert').waitFor()
+        await panel.getByText(/Vertragsende ·/).waitFor()
+        await panel.getByText('Testphasenerinnerungen · Vorschau').click()
+        await panel.getByText('Aktuell keine Erinnerung fällig.').waitFor()
         await panel.locator('.careFilters button').nth(1).click()
         await panel.getByText('Keine Betriebe für diese Auswahl.').waitFor()
         await panel.getByText('Einrichtung offen',{exact:false}).first().click()
-        await panel.locator('summary').click()
+        await panel.getByText('Fristen und Erfassung').click()
         await panel.locator('input[name=inactive]').fill('21')
         await panel.getByText('Fristen speichern').click()
         await panel.getByText('Fristen gespeichert.').waitFor()
@@ -1019,7 +1022,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.10', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.11', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1188,7 +1191,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-10'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-11'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

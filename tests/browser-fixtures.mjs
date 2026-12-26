@@ -279,7 +279,7 @@ export async function mockApi(request, response, state) {
         if(!state.root362)return json(403,{})
         const p=requestBody.p
         if(p.op==='save')state.config3610={...p,version:'changed'}
-        return json(200,{config:state.config3610||{inactive:30,setup_days:3,warning:7,version:'initial'},farms:[{id:farm.id,name:farm.name,missing:['PLZ'],idle:false,seen:null,expiry:initialDate}]})
+        return json(200,{revision:3611,checked:initialDate,config:state.config3610||{inactive:30,setup_days:3,warning:7,version:'initial'},farms:[{id:farm.id,name:farm.name,missing:['PLZ'],idle:false,seen:null,expiry:initialDate,granted:initialDate,contract_end:initialDate,kind:"access"}]})
       }
       case 'cm_exception_369':{
         const p=requestBody.p

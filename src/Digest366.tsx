@@ -47,7 +47,7 @@ export function Digest366({b}:{b:Data}){
  <p>webmaster@calfmanager-pro.de</p>
  <div className="meta366"><div><small>Zeitplan · Berlin</small><strong>{data.enabled?'Aktiv':'Pausiert'} · {data.time} Uhr</strong></div><div><small>Zuletzt geprüft · alle 5 Minuten</small><strong>{data.checked?date(data.checked):'Ausstehend'}</strong></div></div>
  {problem(data)&&<p className="warn366">{problem(data)}</p>}
- <p>Offene Hinweise und laufende Fälle, auch wenn keine neuen Meldungen vorliegen. Sofortwarnungen bleiben unabhängig davon aktiv.</p>
+ <p>Die Tagesmail fasst offene Hinweise, Betriebsbetreuung und anstehende Fristen zusammen. Die Testmail prüft nur den Versand. Sofortwarnungen bleiben unabhängig davon aktiv.</p>
  <form onSubmit={e=>{e.preventDefault();void act('save')}}>
  <label>Versandzeit<input type="time" max="23:55" required step={60} value={d.time} onChange={e=>{set({...d,time:e.target.value});tell('')}}/></label>
  <label><input type="checkbox" checked={d.enabled} onChange={e=>{set({...d,enabled:e.target.checked});tell('')}}/> Tägliche Mail aktivieren</label>
