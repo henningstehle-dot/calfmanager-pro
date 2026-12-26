@@ -225,18 +225,27 @@ try {
         await page.getByRole('button',{name:'Vertrag & Rechnungen'}).click()
         const panel=page.getByRole('region',{name:'Kundenportal'})
         await panel.getByText('Noch 30 Tage').waitFor()
+        await panel.getByText('Kein Abo abgeschlossen').waitFor()
+        assert.equal(await panel.getByText('Kündigung prüfen').count(),0)
+        state.sub13=true
+        await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+        const contract=panel.getByRole('region',{name:'Mein Vertrag'})
+        await contract.getByText('Lastschrift läuft').waitFor()
+        await contract.getByText('Kündigung prüfen').click()
+        await contract.getByText(/Voraussichtliches Ende/).waitFor()
+        await verifyFits(page)
         await panel.getByText('Angaben hinterlegen').click()
         await panel.getByText('Betriebsadresse übernehmen').click()
         assert.equal(await panel.getByLabel('Postleitzahl').inputValue(),farm.postal_code)
         await panel.getByLabel('E-Mail für Rechnungen').fill('bill@example.test')
-        await panel.getByText('Jährlich',{exact:true}).click()
+        await panel.getByRole('button',{name:'Jährlich',exact:true}).click()
         await panel.getByRole('checkbox').check()
         await verifyFits(page)
         await panel.getByText('Angaben speichern').click()
         await panel.getByText(/Angaben gespeichert/).waitFor()
         assert.equal(state.portal.preference,'year')
         await panel.getByText('Angaben bearbeiten').click()
-        await panel.getByText('Monatlich',{exact:true}).click()
+        await panel.getByRole('button',{name:'Monatlich',exact:true}).click()
         await panel.getByRole('checkbox').check()
         await panel.getByText('Angaben speichern').click()
         await panel.getByText('Angaben entfernen').waitFor()
@@ -1024,7 +1033,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.6.12', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.6.13', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1193,7 +1202,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-12'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-6-13'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

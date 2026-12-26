@@ -1,3 +1,4 @@
+import {Contract3613} from './Contract3613'
 import {Trial3612} from './Trial3612'
 import {Facts364} from './Tariff364'
 import React,{useEffect,useRef,useState} from 'react'
@@ -64,9 +65,9 @@ export function Portal363({client,farm,online}:{client:SupabaseClient,farm:Farm,
  {message&&<p role="status" className="msg363">{message}</p>}
  {!view&&online&&(busy?<p>Angaben werden geladen …</p>:<button className="outline" onClick={()=>run('read')}>Erneut versuchen</button>)}
  {view&&<>
- <div className="facts363"><div><small>Tarif</small>CalfManager Pro · alle Funktionen</div><div><small>Vertrag</small>Kein Abo abgeschlossen</div>
+ <div className="facts363"><div><small>Tarif</small>CalfManager Pro · alle Funktionen</div>
  <div><small>Zahlungswunsch</small>{cycle[a?.preference||'none']}</div><Trial3612 compact key={farm.id} id={farm.id} client={client} online={online}/></div>
- <p className="subtle">Es entsteht kein automatisches Abo. Dein Zugang bleibt unverändert. Preise stehen noch nicht fest.</p>
+ <Contract3613 key={farm.id} client={client} online={online} id={farm.id}/>
  <h3>Rechnungsangaben · Deutschland</h3>
  {!edit?<>{a?<><address>{a.recipient}<br/>{a.street}<br/>{a.postal} {a.city}<br/>{a.email}</address><p className="subtle">Stand {when(a.updated!)}</p></>:<p>Noch keine Rechnungsadresse hinterlegt.</p>}
  <div className="actions363"><button className="primary" disabled={!online||busy} onClick={()=>{show(true);tell('')}}>{a?'Angaben bearbeiten':'Angaben hinterlegen'}</button>
@@ -83,6 +84,6 @@ export function Portal363({client,farm,online}:{client:SupabaseClient,farm:Farm,
  {conflict?<button type="button" className="outline" onClick={()=>discard(true)}>Aktuellen Stand laden</button>:<button className="primary" disabled={!online||busy||!confirmed}><CheckCircle2 size={17}/> {busy?'Wird gespeichert …':'Angaben speichern'}</button>}
  <button type="button" className="outline" disabled={busy} onClick={()=>discard()}>Abbrechen</button></div>
  </form>}
- <h3>Rechnungen und E-Rechnungen</h3><p className="subtle">Noch keine Rechnungen vorhanden.</p></>}
+ <h3>Rechnungen und E-Rechnungen</h3><p className="subtle">Der Rechnungsabruf ist noch nicht angebunden.</p></>}
  </section>
 }

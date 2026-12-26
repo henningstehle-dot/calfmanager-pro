@@ -275,7 +275,8 @@ export async function mockApi(request, response, state) {
         return json(200,config)
       }
       case 'cm_visit_3610':return json(200,null)
-      case 'cm_trial_3612': return json(200,{state:'trial',days:30,until:'2027-01-25T13:00:00Z'})
+      case 'cm_contract_3613': return json(200,!state.sub13?{state:'none'}:{state:'active',cycle:'year',payment:'processing',start:'2026-09-01T10:00:00Z',estimate:'2027-09-01T10:00:00Z',checked:'2026-12-26T10:00:00Z'})
+      case 'cm_trial_3612': return json(200,state.sub13?{state:'contract'}:{state:'trial',days:30,until:'2027-01-25T13:00:00Z'})
       case 'cm_care_3610':{
         if(!state.root362)return json(403,{})
         const p=requestBody.p
