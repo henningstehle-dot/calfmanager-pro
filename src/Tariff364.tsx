@@ -23,7 +23,7 @@ export function Sign364({s}:{s?:Data}){
 export function Facts364({s}:{s?:Data}){
  if(!s)return <p>Vertragsstatus nicht verfügbar.</p>
  return <><Sign364 s={s}/><div className="facts363">
- {Object.entries({'Tarif':'CalfManager Pro','Zahlungsweise':s.cycle==='month'?'Monatlich':s.cycle==='year'?'Jährlich':'–','Testbeginn':date(s.trialStart),'Testende':date(s.trialEnd),'Vertragsbeginn':date(s.start),'Nächste Abrechnung':date(s.renewal),'Kündigung':date(s.cancelled),'Vertragsende':date(s.end),...(s.payment?{'Zahlung':payments[s.payment],'Störung seit':date(s.problem)}:{}),'Zugang':'Keine Abo-Einschränkung'}).map(([k,v])=><div key={k}><small>{k}</small>{v}</div>)}
+ {Object.entries({'Tarif':'CalfManager Pro','Zahlungsweise':s.cycle==='month'?'Monatlich':s.cycle==='year'?'Jährlich':'–','Testbeginn':date(s.trialStart),'Testende':date(s.trialEnd),'Vertragsbeginn':date(s.start),'Nächste Abrechnung':date(s.renewal),'Kündigung':date(s.cancelled),'Vertragsende':date(s.end),...(s.payment?{'Zahlung':payments[s.payment],'Störung seit':date(s.problem)}:{}),'Zugang':'Keine Abo-Einschränkung',...(s.access3612?.days!=null?{'Resttage':String(s.access3612.days)}:{}),...(s.access3612?.extra?{'Sonderzugang bis':date(s.access3612.extra)}:{}),...(s.access3612?{'Vorschau · Abo-Regel':s.access3612.previewReadOnly?'Nur Lesen und Exportieren':'Keine Einschränkung'}:{})}).map(([k,v])=><div key={k}><small>{k}</small>{v}</div>)}
  </div>{s.checked&&<small>Letzter Vertragsstand · {date(s.checked)}</small>}</>
 }
 export function match364(s:Data|undefined,k:string){

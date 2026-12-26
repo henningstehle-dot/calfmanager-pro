@@ -1,3 +1,4 @@
+import {Trial3612} from './Trial3612'
 import {Facts364} from './Tariff364'
 import React,{useEffect,useRef,useState} from 'react'
 import {FileText,CheckCircle2} from 'lucide-react'
@@ -15,7 +16,7 @@ const fields=['recipient','street','postal','city','email'] as const
 const labels={recipient:'Rechnungsempfänger / Firma',street:'Straße und Hausnummer',postal:'Postleitzahl',city:'Ort',email:'E-Mail für Rechnungen'}
 export function AdminStatus363({s,status}:{s?:Status,status?:Record<string,any>}){
  return s?<section className="portal363"><h3>Vertragsübersicht</h3><div className="facts363">
- <div><small>Betrieb</small>{s.existing?'Bestandsbetrieb':'Neu seit Einführung'}</div>
+ <div><small>Betrieb</small>{(s.existing||status?.state==='existing')?'Bestandsbetrieb':'Neu seit Einführung'}</div>
  <div><small>Rechnungsangaben</small>{s.complete?'Hinterlegt':'Noch offen'}</div>
  </div><Facts364 s={status}/>{s.updated&&<p className="subtle">Angaben vom {when(s.updated)}</p>}</section>:null
 }
@@ -64,8 +65,8 @@ export function Portal363({client,farm,online}:{client:SupabaseClient,farm:Farm,
  {!view&&online&&(busy?<p>Angaben werden geladen …</p>:<button className="outline" onClick={()=>run('read')}>Erneut versuchen</button>)}
  {view&&<>
  <div className="facts363"><div><small>Tarif</small>CalfManager Pro · alle Funktionen</div><div><small>Vertrag</small>Kein Abo abgeschlossen</div>
- <div><small>Zahlungswunsch</small>{cycle[a?.preference||'none']}</div><div><small>Testphase</small>Nicht gestartet</div></div>
- <p className="subtle">{view.existing?'Bestandsbetrieb. ':''}Die geplante Testphase von {view.days} Tagen läuft noch nicht. Dein Zugang bleibt unverändert. Preise stehen noch nicht fest.</p>
+ <div><small>Zahlungswunsch</small>{cycle[a?.preference||'none']}</div><Trial3612 compact key={farm.id} id={farm.id} client={client} online={online}/></div>
+ <p className="subtle">Es entsteht kein automatisches Abo. Dein Zugang bleibt unverändert. Preise stehen noch nicht fest.</p>
  <h3>Rechnungsangaben · Deutschland</h3>
  {!edit?<>{a?<><address>{a.recipient}<br/>{a.street}<br/>{a.postal} {a.city}<br/>{a.email}</address><p className="subtle">Stand {when(a.updated!)}</p></>:<p>Noch keine Rechnungsadresse hinterlegt.</p>}
  <div className="actions363"><button className="primary" disabled={!online||busy} onClick={()=>{show(true);tell('')}}>{a?'Angaben bearbeiten':'Angaben hinterlegen'}</button>

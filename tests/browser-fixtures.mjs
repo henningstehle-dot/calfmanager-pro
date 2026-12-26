@@ -275,6 +275,7 @@ export async function mockApi(request, response, state) {
         return json(200,config)
       }
       case 'cm_visit_3610':return json(200,null)
+      case 'cm_trial_3612': return json(200,{state:'trial',days:30,until:'2027-01-25T13:00:00Z'})
       case 'cm_care_3610':{
         if(!state.root362)return json(403,{})
         const p=requestBody.p
