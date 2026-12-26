@@ -1,4 +1,6 @@
-# CalfManager Pro 3.6.15
+# CalfManager Pro 3.7.0
+
+[Installation und Abnahme](START-3.7.0.md)
 
 [Installation von 3.6.15](START-3.6.15.md)
 
