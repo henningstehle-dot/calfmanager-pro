@@ -423,7 +423,7 @@ try {
       await dialog.getByText('Nach Updates suchen',{exact:true}).click();
       await dialog.getByText('Jetzt aktualisieren').click();
       await dialog.getByText(/Bitte offene Eingaben/).waitFor();
-      await dialog.getByText('Später').click();
+      await dialog.getByRole('button',{name:'Später',exact:true}).click();
       assert.equal(await ear.inputValue(),'97531');
       await page.locator('.calf-entry-dialog').getByText('Abbrechen').click();
       await page.locator('.confirm18 .yes18').click();
