@@ -56,7 +56,34 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_CARE_ONLY){
+  if(process.env.CM_FEED_ONLY){
+    for(const device of [{...mobile,viewport:{width:320,height:740}},mobile,{viewport:{width:820,height:1180}},desktop]){
+      state=makeFixture()
+      state.tables.calf_events=[]
+      const pens=[1,2].map(n=>({...boxes[0],name:n+' Iglu',id:crypto.randomUUID(),kind:'single'}))
+      state.tables.farm_boxes=[...pens,...boxes]
+      state.tables.calves=[...pens.map(p=>p.id),boxes[0].id,boxes[0].id,boxes[0].id,boxes[1].id].map((box_id,i)=>({...calf,id:[calf.id,secondCalf.id,unboxedCalf.id][i]||crypto.randomUUID(),box_id,ear_tag:'De09623083'+String(7+i).padStart(2,'0'),mother_reference:String(901+i)}))
+      await withPage(browser,device,async page=>{
+        await login(page,app,owner)
+        await navigate(page,'Fütterung')
+        const group=page.getByRole('button',{name:/Box Nord/})
+        await group.click()
+        const rows=page.locator('.box381 .row381')
+        await rows.first().waitFor()
+        assert.equal(await rows.count(),3)
+        assert.match(await group.innerText(),/10,5 l/)
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/feed'+device.viewport.width+'.png'})
+        console.log(device.viewport.width,await page.locator('.row381').first().boundingBox())
+        assert.equal(await page.locator('.feed381 .mint381').count(),2)
+        assert.ok(await page.locator('.feed381 .row381,.feed381 .toggle381').evaluateAll(nodes=>nodes.every(x=>x.scrollWidth<=x.clientWidth+1)))
+        await group.click()
+        assert.equal(await rows.count(),0)
+        await page.locator('.animal381').first().click()
+        await page.locator('.calf-profile-tabs:visible').first().waitFor({timeout:4000})
+      })
+    }
+  }else if(process.env.CM_CARE_ONLY){
     for(const device of [mobile,{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture();state.root362=true;state.test362=[]
       await withPage(browser,device,async page=>{
@@ -1045,7 +1072,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.7.0', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.1', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1214,7 +1241,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-7-0'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-1'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
