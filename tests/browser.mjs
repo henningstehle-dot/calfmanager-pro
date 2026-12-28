@@ -66,7 +66,42 @@ try {
       await withPage(browser,device,async page=>{
         await login(page,app,owner)
         await navigate(page,'Stallübersicht')
-        await page.getByRole('button',{name:'Boxen verwalten',exact:true}).click();await page.getByText('← Zurück zum Stall').click()
+        await page.getByRole('button',{name:'Boxen verwalten',exact:true}).click()
+        if(process.env.CM_MANAGE){
+          const m=page.locator('.manager384'), rows=m.locator('.item384'), width=device.viewport.width
+          await m.getByText('Box Nord').waitFor()
+          await m.locator('.toggle384').first().click()
+          await verifyFits(page)
+          await page.screenshot({path:'/tmp/list384-'+width+'.png'})
+          await m.getByLabel('Bearbeiten 2 Iglu').click()
+          const edit=rows.nth(1).locator('form')
+          assert.ok(await edit.getByText('Löschen',{exact:true}).isDisabled())
+          await page.screenshot({path:'/tmp/edit384-'+width+'.png'})
+          await edit.locator('input').fill('Iglu 2')
+          await edit.getByText('Speichern').click()
+          await m.getByLabel('Bearbeiten Iglu 2').waitFor()
+          await page.getByText('+ Neu anlegen').click()
+          await m.locator('form input').fill('4 Iglu')
+          await m.getByText('Anlegen',{exact:true}).click()
+          await m.getByLabel('Bearbeiten 4 Iglu').click()
+          await m.getByText('Löschen',{exact:true}).click()
+          await page.getByRole('button',{name:'Bestätigen',exact:true}).click()
+          await m.getByLabel('Bearbeiten 4 Iglu').waitFor({state:'detached'})
+          const from=await rows.first().locator('.name384').boundingBox(),to=await rows.nth(1).boundingBox()
+          const x=from.x+15,y=from.y+18,end=to.y+18
+          if(width<400){
+            const client=await page.context().newCDPSession(page)
+            const touch=(type,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
+            await touch('touchStart',y);await page.waitForTimeout(450);await touch('touchMove',end);await touch('touchEnd',end)
+          }else{
+            await page.mouse.move(x,y);await page.mouse.down();await page.waitForTimeout(420);await page.mouse.move(x,end);await page.mouse.up()
+          }
+          await rows.nth(1).getByText('1 Iglu',{exact:true}).waitFor({timeout:4000})
+          await verifyFits(page)
+          console.log('Verwaltung OK',width)
+          return
+        }
+        await page.getByText('← Zurück zum Stall').click()
         const panel=page.locator('.move382')
         const boxesCheck=panel.getByLabel('Alle auswählen Box Nord')
         await boxesCheck.check()
@@ -1118,7 +1153,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.3', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.4', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1287,7 +1322,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-3'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-4'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

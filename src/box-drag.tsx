@@ -36,5 +36,5 @@ export function BoxDragHandle({id,name,disabled,onDrop}:{id:string;name:string;d
   try{handle.setPointerCapture(pointer)}catch{/* Window listeners also support uncaptured pointers. */}
   timer=window.setTimeout(activate,350);
  }
- return <button type="button" className="outline box-drag343" disabled={disabled} aria-label={'Box verschieben: '+name} onPointerDown={start} onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()}>{active?'↕ Jetzt verschieben':'☰ Halten & ziehen'}</button>;
+ return <button type="button" className="name384 box-drag343" disabled={disabled} aria-label={'Box verschieben: '+name} onPointerDown={start} onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()}><span aria-hidden="true">{active?"↕":"⠿"}</span><strong>{name}</strong></button>;
 }

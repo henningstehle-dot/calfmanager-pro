@@ -1,0 +1,33 @@
+.farmer-app .manage383{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.farmer-app .manage383 button{font-size:.87rem;padding:6px 10px;min-height:44px}
+.farmer-app .manage383 button:only-child{margin-left:auto}
+.farmer-app .manager384{padding:10px}
+.manager384 .hint384{font-size:.85rem;color:#486658;margin:6px 0 12px}
+.manager384 .list384{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.manager384 .item384{background:#f4faf5;border-radius:12px;border:1px solid #c9ded1;overflow-wrap:anywhere;min-width:0}
+.manager384 .mint384,.manager384 .child384:nth-child(odd){background:#e2f4e8}
+.manager384 .group384{background:#a6d6c3}
+.manager384 .line384{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.52fr) auto;align-items:center;gap:4px;padding:3px 5px}
+.manager384 .line384 button,.manager384 .child384 button{border:0;background:transparent;color:#143e2c;min-width:0;min-height:46px;padding:1px;box-shadow:none;font-size:.94rem;white-space:normal;overflow-wrap:anywhere}
+.manager384 button.name384{display:flex;gap:3px;align-items:center;text-align:left;touch-action:none;user-select:none;cursor:grab}
+.manager384 .name384 span{font-size:1.15rem;color:#447a61}
+.manager384 .name384 strong{min-width:0}
+.manager384 .item384 button.animal384{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;border-left:1px solid #a9c5b6;padding-left:6px;border-radius:0}
+.manager384 .animal384 strong{color:#11593b;text-decoration:underline}
+.manager384 .animal384 small{color:#425a50;font-size:.84rem;font-weight:400}
+.manager384 .line384 .edit384,.manager384 .line384 .toggle384{background:#ffffffbf;border:1px solid #bbd5c7;border-radius:10px;min-height:42px;font-size:.84rem;padding:4px 7px}
+.manager384 .toggle384{justify-self:start}
+.manager384 .empty384{color:#445e51;padding-left:6px}
+.manager384 .child384{background:#f4faf5;display:grid;grid-template-columns:30% 1fr;align-items:center;padding:3px 12px;border-top:1px solid #bddaca}
+.manager384 .editing384{outline:2px solid #28734e}
+.manager384 .item384.box-source344{opacity:.68;outline:2px solid #377652}
+.manager384 .item384.box-drop344{outline:3px dashed #155436;background:#d9edab}
+.farmer-app .manager384 form.editor384{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;padding:10px;border-radius:11px;background:#fff;border:1px solid #c9ded1}
+.manager384 .editor384 :is(input,select,label,button){min-width:0;max-width:100%;margin:0;font-size:.9rem}
+.manager384 .editor384 :is(input,select,button){padding:6px;min-height:44px}
+.manager384 .editor384 label{display:grid;gap:4px}
+.manager384 .editor384 small,.manager384 .sort384{grid-column:1/-1}
+.manager384 .sort384{display:flex;gap:6px}
+.manager384 .sort384 button{min-width:44px}
+.manager384 .sort384 button.delete384{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff2ef;color:#9e342b;border:1px solid #e6bfb7}
+@media(max-width:365px){.farmer-app .manage383 button,.manager384 .line384 button,.manager384 .line384 button.edit384{font-size:.78rem;padding-inline:3px}.farmer-app .manager384{padding:6px}.manager384 .line384{gap:2px}}

@@ -387,6 +387,8 @@ export async function mockApi(request, response, state) {
         }
         return json(200, legacyTemplate.days);
       }
+      case 'reorder_farm_boxes_343': state.tables.farm_boxes.forEach(b=>b.sort_order=requestBody.p_ids.indexOf(b.id));return json(200,null)
+      case 'archive_farm_box_343': state.tables.farm_boxes=state.tables.farm_boxes.filter(b=>b.id!==requestBody.p_box_id);return json(200,null)
       case 'move_farm_boxes_320': {
         const changes=requestBody.p_moves.flatMap(m=>m.calf_ids.map(id=>({id,m})))
         for(const {id,m} of changes){
