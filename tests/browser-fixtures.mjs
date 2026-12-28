@@ -389,7 +389,7 @@ export async function mockApi(request, response, state) {
       }
       case 'reorder_farm_boxes_343': state.tables.farm_boxes.forEach(b=>b.sort_order=requestBody.p_ids.indexOf(b.id));return json(200,null)
       case 'archive_farm_box_343': state.tables.farm_boxes=state.tables.farm_boxes.filter(b=>b.id!==requestBody.p_box_id);return json(200,null)
-      case 'weaning_346': state.weaned=requestBody.p_ids;return json(200,state.weaned.length)
+      case 'weaning_346': state.weaned=requestBody.p_ids;for(const c of state.tables.calves)if(state.weaned.includes(c.id))c.weaning=requestBody.p_cancel?null:{start_date:state.today,days:10,liters:7};return json(200,state.weaned.length)
       case 'depart_calves_320': {const departed=state.tables.calves.filter(c=>requestBody.p_calf_ids.includes(c.id)&&c.farm_id===requestBody.p_farm_id);state.reason=requestBody.p_reason;for(const c of departed)c.status='left';return json(200,departed.length)}
       case 'move_farm_boxes_320': {
         const changes=requestBody.p_moves.flatMap(m=>m.calf_ids.map(id=>({id,m})))

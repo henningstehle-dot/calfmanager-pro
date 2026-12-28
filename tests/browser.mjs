@@ -112,6 +112,7 @@ try {
         assert.ok(await boxesCheck.evaluate(el=>el.indeterminate))
         await checks.nth(0).check();await checks.nth(2).check()
         await panel.getByText('4 gewählt').waitFor()
+        assert.equal(await panel.getByText('Abtränken',{exact:true}).count(),0)
         await verifyFits(page)
         await page.screenshot({path:'/tmp/neu385'+device.viewport.width+'.png'})
         await panel.locator('.bar382 button').last().click()
@@ -128,14 +129,25 @@ try {
           assert.ok(await review.getByText('Abgang bestätigen (4)').isDisabled())
           await review.getByText('Abbrechen').click()
           assert.equal(state.tables.calves.filter(c=>c.status==='left').length,0)
-          await panel.locator('.bar382').getByText('Abtränken').click()
+          await dashboard(page)
+          await navigate(page,'Fütterung')
+          await page.getByRole('button',{name:'Abtränken',exact:true}).click()
+          await page.getByLabel('Alle auswählen Box Nord').check()
+          await page.locator('.bar382 button').last().click()
           const wean=page.getByRole('dialog',{name:'Abtränken',exact:true})
           await wean.getByText('Abtränken vorbereiten').waitFor()
-          assert.equal(await wean.locator('input:checked').count(),4)
-          await wean.getByText('Abtränken starten').click({timeout:4000})
+          await wean.getByText('Abtränken starten').click()
           await page.getByRole('button',{name:'Bestätigen',exact:true}).click()
-          await panel.getByText('Abtränken aktualisiert.').waitFor()
-          assert.equal(state.weaned.length,4)
+          await page.locator('.milk-planner .down386').first().waitFor()
+          await dashboard(page)
+          await navigate(page,'Stallübersicht')
+
+
+
+
+
+
+
           await panel.getByLabel('Alle auswählen Box Nord').check()
           await panel.locator('.bar382 button').last().click()
           await dialog.getByText('Abgang',{exact:true}).click()
@@ -173,13 +185,40 @@ try {
       state.tables.calves=[...pens.map(p=>p.id),boxes[0].id,boxes[0].id,boxes[0].id,boxes[1].id].map((box_id,i)=>({...calf,id:[calf.id,secondCalf.id,unboxedCalf.id][i]||crypto.randomUUID(),box_id,ear_tag:'De09623083'+String(7+i).padStart(2,'0'),mother_reference:String(901+i)}))
       await withPage(browser,device,async page=>{
         await login(page,app,owner)
+        const w=device.viewport.width
+        await page.locator('.dashboard-metrics').first().waitFor()
+        assert.equal(await page.locator('.dashboard-more').count(),0)
+        await page.screenshot({path:'/tmp/dashboard'+w+'.png'})
+        console.log('Dashboard',w,await page.locator('.dashboard-reminders').evaluate(el=>el.getBoundingClientRect().bottom),await page.locator('.mobile-nav').evaluate(el=>el.getBoundingClientRect().top))
+        await navigate(page,'Kälber')
+        await page.locator('.herd386').waitFor()
+        assert.equal(await page.locator('.herd386').getByText('Bearbeiten').count(),0)
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/herd'+w+'.png'})
+        await dashboard(page)
         await navigate(page,'Fütterung')
+        await page.getByRole('button',{name:'Abtränken',exact:true}).click()
+        const selection=page.locator('.wean386')
+        await selection.getByLabel('Alle auswählen Box Nord').check()
+        await selection.getByRole('checkbox',{name:/Kalb auswählen/}).first().check()
+        await selection.getByText('4 gewählt').waitFor()
+        await page.screenshot({path:'/tmp/select'+w+'.png'})
+        await selection.getByText('Weiter →').click()
+        const preview=page.getByRole('dialog',{name:'Abtränken'})
+        await preview.getByText('Abtränken vorbereiten').waitFor()
+        assert.equal(await preview.locator('input:checked').count(),4)
+        await preview.getByText('Abtränken starten').click()
+        await page.getByRole('button',{name:'Bestätigen',exact:true}).click()
+        await page.locator('.milk-planner .down386').first().waitFor({timeout:5000})
+        assert.equal(await page.locator('.milk-planner .down386').count(),2)
+        assert.equal(state.weaned.length,4)
         const group=page.getByRole('button',{name:/Box Nord/})
         await group.click()
         const rows=page.locator('.box381 .row381')
         await rows.first().waitFor()
         assert.equal(await rows.count(),3)
-        assert.match(await group.innerText(),/10,5 l/)
+        assert.equal(await page.locator('.milk-planner .down386').count(),5)
+        assert.match(await group.innerText(),/9 l/)
         await verifyFits(page)
         await page.screenshot({path:'/tmp/feed'+device.viewport.width+'.png'})
         console.log(device.viewport.width,await page.locator('.row381').first().boundingBox())
@@ -189,6 +228,7 @@ try {
         assert.equal(await rows.count(),0)
         await page.locator('.animal381').first().click()
         await page.locator('.calf-profile-tabs:visible').first().waitFor({timeout:4000})
+        assert.equal(await page.locator('.calf-profile-tabs').getByText('Fütterung',{exact:true}).count(),0)
       })
     }
   }else if(process.env.CM_CARE_ONLY){
@@ -506,7 +546,7 @@ try {
       const samples=[];
       for(let n=0;n<rounds;n++){
         const ms=await page.evaluate(async()=>{
-          const button=Array.from(document.querySelectorAll('.navigation-tile')).find(el=>el.textContent.trim().startsWith('Kälber'));
+          const button=Array.from(document.querySelectorAll('nav button')).find(el=>el.offsetWidth&&el.textContent.trim().startsWith('Kälber'));
           const start=performance.now();
           button.click();
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -519,7 +559,7 @@ try {
         await page.getByPlaceholder('Kälber suchen').fill('LOAD-1499');
         await page.getByRole('button',{name:'LOAD-1499',exact:true}).waitFor();
         assert.equal(await rows.count(),1);
-        if(device===desktop)assert.match(await page.locator('.calf-desktop-table tbody').innerText(),/9 l/);
+        if(device===desktop)assert.match(await page.locator('.calf-desktop-table').innerText(),/9 l/);
         await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
         await dashboard(page);
       }
@@ -681,7 +721,7 @@ try {
         const sort=page.getByLabel('Sortierung',{exact:true});
         await search.fill('LIST-');
         await sort.selectOption('ear');
-        await page.getByRole('button',{name:/^Gesund \(/}).click();
+        assert.equal(await page.locator('.calf-status-tabs').count(),0)
         await verifyFits(page);
         if(device===mobile){
           await page.setViewportSize({width:900,height:460});
@@ -714,7 +754,7 @@ try {
         await page.getByRole('button',{name:'Aktive Kälber',exact:true}).first().click();
         assert.equal(await search.inputValue(),'LIST-');
         assert.equal(await sort.inputValue(),'ear');
-        assert.equal(await page.getByRole('button',{name:/^Gesund \(/}).getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('.calf-status-tabs').count(),0)
         await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
         assert.equal(await search.inputValue(),'');
         assert.equal(await sort.inputValue(),'newest');
@@ -800,7 +840,7 @@ try {
         assert(!state.requests.some(r=>r.route.endsWith('/calf_box_moves')));
         assert.equal(await page.locator('.desktop-brand-version').count(),0);
         const tabs=page.locator('.calf-profile-tabs button');
-        assert.equal(await tabs.count(),5);
+        assert.equal(await tabs.count(),4);
         for(const diff of await tabs.evaluateAll(items=>items.map(el=>{
           const r=document.createRange();r.selectNodeContents(el);
           const t=r.getBoundingClientRect(),b=el.getBoundingClientRect();
@@ -948,8 +988,10 @@ async function dashboard(page) {
 }
 
 async function navigate(page, name) {
-  await page.getByRole('button', { name: new RegExp(`^${name}(?:$|\\s)`) })
-    .and(page.locator('.navigation-tile')).click();
+  const title=({Stallübersicht:'Stall',Einstellungen:'Betrieb'})[name]||name
+  const nav=page.locator('nav button:visible').filter({hasText:new RegExp('^('+name+'|'+title+')(?:$|\\s)')})
+  await nav.first().click()
+
   await page.getByRole('heading', { name, exact: true }).first().waitFor();
 }
 
@@ -1182,7 +1224,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.5', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.6', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1212,9 +1254,9 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
     await dashboard(page);
     await navigate(page, 'Kälber');
-    await page.getByRole('button', { name: /Auffällig \(1\)/ }).click();
+        assert.equal(await page.locator('.calf-status-tabs').count(),0)
     await page.locator('.calf-desktop-table:visible, .calf-mobile-list:visible').getByRole('button', { name: calf.ear_tag, exact: true }).waitFor();
-    await page.getByRole('button', { name: /Krank \(1\)/ }).click();
+        assert.equal(await page.locator('.calf-status-tabs').count(),0)
     await page.locator('.calf-desktop-table:visible, .calf-mobile-list:visible').getByRole('button', { name: secondCalf.ear_tag, exact: true }).click();
     const profile = page.getByRole('dialog', { name: `Kalb ${secondCalf.ear_tag}` });
     await profile.getByRole('button', { name: '🔴 Rot', exact: true, pressed: true }).waitFor();
@@ -1325,14 +1367,15 @@ async function feedingAndMat(page) {
   await planner.getByLabel(`Tränkestatus ${calf.ear_tag}`).selectOption('yellow');
   await healthTask;
   assert.ok(state.tables.calf_events.some(event => event.details.startsWith('[AUTO-GESUNDHEIT]')));
-  const feedingEvent = page.getByRole('button', { name: 'Fütterungseintrag', exact: true });
-  await feedingEvent.click();
-  const eventForm = page.locator('form.modal').filter({ has: page.getByRole('heading', { name: 'Neuen Eintrag erfassen' }) });
-  await eventForm.getByLabel(/^Kalb/).selectOption(calf.id);
-  await eventForm.getByLabel('Milchmenge (Liter, optional)').fill('3.5');
-  await eventForm.getByRole('button', { name: 'Speichern', exact: true }).click();
-  await page.getByText(/^Eintrag gespeichert\./).waitFor();
-  assert.ok(state.tables.calf_events.some(event => event.kind === 'feeding' && event.milk_liters === 3.5));
+  assert.equal(await page.getByText('Fütterungseintrag',{exact:true}).count(),0)
+  await page.getByRole('button',{name:'Abtränken',exact:true}).waitFor()
+
+
+
+
+
+
+
   await page.getByRole('button', { name: /MAT-Rechner/ }).first().click();
   const mat = page.getByRole('dialog', { name: 'MAT-Rechner' });
   await mat.getByLabel('Benötigte fertige MAT-Tränke (l)', { exact: true }).fill('90');
@@ -1351,7 +1394,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-5'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-6'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

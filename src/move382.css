@@ -46,3 +46,41 @@
 .move382 .bar382 button:not(:first-child){font-size:.87rem;padding-inline:7px}
 @media(max-width:420px){.move382 .bar382{display:grid;grid-template-columns:38px 1fr 1fr}.move382 .bar382 strong{grid-column:2/4;text-align:center}.move382 .bar382 button:first-child{width:38px;min-height:34px;padding:0}.move382 .bar382 button:nth-of-type(2){grid-column:1/3}}
 .dest382 .targets383 button.exit385{text-align:center}
+.move382 .bar382{display:flex}
+.move382.wean386 .feed381 .row381.calf382{grid-template-columns:34px 20% minmax(0,1fr) auto}
+.move382.wean386 .head382{grid-template-columns:36px minmax(0,1fr)}
+.feed381 b.down386{color:#bc1822;font-size:1.45rem;font-weight:900;line-height:1;vertical-align:middle}
+.farmer-app .herd386.feed381{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:100%;margin:8px 0}
+.herd386.feed381 .row381{grid-template-columns:20% minmax(0,1fr) 28% 18%;gap:6px;overflow-wrap:anywhere}
+.herd386.feed381.calf-mobile-list .row381{grid-template-columns:21% minmax(0,1fr) 24%;padding:4px 6px}
+.herd386 .state386{display:grid;text-align:center;justify-items:center;gap:3px}
+.herd386 .state386 .calf-card-status{font-size:.8rem;white-space:normal;padding:0;display:block}
+.herd386 .traffic-dot{display:block;width:16px;height:16px;border-radius:50%;background:#32a14c}
+.herd386 .traffic-dot.red{background:#d32f32}
+.herd386 .traffic-dot.yellow{background:#f7b812}
+.farmer-app .calf-profile-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){
+.farmer-app .calf-profile-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.farmer-app .farmer-content .dashboard340-grid{gap:6px}
+.farmer-app .dashboard340-grid .panel{padding:10px;margin-block:0}
+.farmer-app .dashboard340-grid .dashboard-metric{padding:6px 2px;min-height:0;grid-template-rows:22px auto auto auto;gap:2px}
+.farmer-app .dashboard340-grid .dashboard-primary-grid{margin:0;gap:7px}
+.farmer-app .dashboard340-grid .dashboard-primary-grid .navigation-tile{min-height:64px;padding:8px;gap:5px}
+.farmer-app .dashboard340-grid h2{margin-block:3px 6px}
+}
+@media(max-width:600px){
+.farmer-app .main section.panel[aria-label="Testphase"]{padding:7px 10px;margin-bottom:7px!important;font-size:.86rem;line-height:1.28}
+.farmer-app .main section.panel[aria-label="Testphase"]>div:first-of-type{display:flex;flex-wrap:wrap;gap:2px 10px}
+.farmer-app .main section.panel[aria-label="Testphase"] .subtle{font-size:.8rem;margin:2px 0 0}
+.farmer-app .dashboard340-grid .dashboard-work .panel{padding-block:5px}
+.farmer-app .dashboard340-grid .dashboard-work p,.farmer-app .dashboard340-grid .dashboard-reminders p{margin:2px 0}
+.farmer-app .dashboard340-grid .dashboard-reminders h2{padding:4px 7px;font-size:1rem}
+.farmer-app .dashboard340-grid .dashboard-quick-grid button{padding:5px 2px;gap:3px;white-space:normal;overflow-wrap:anywhere;min-width:0;min-height:54px;height:auto;hyphens:auto}
+.farmer-app .dashboard340-grid .dashboard-quick-grid button svg{height:18px;width:18px;flex-shrink:0}
+.farmer-app .dashboard340-grid .dashboard-quick-grid{grid-auto-rows:auto;gap:5px}
+.farmer-app .dashboard340-grid .dashboard-quick h2{font-size:1rem}
+.farmer-app .dashboard340-grid .dashboard-quick,.farmer-app .dashboard340-grid .dashboard-reminders{padding:7px}
+.farmer-app .dashboard340-grid .dashboard-metric{min-height:0;padding-block:4px}
+.farmer-app .milk-planner .panel-head{margin-bottom:6px;min-height:0}
+}
+@media(max-width:359px){.farmer-app .dashboard340-grid .dashboard-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
