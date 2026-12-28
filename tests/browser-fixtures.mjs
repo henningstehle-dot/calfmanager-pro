@@ -387,6 +387,18 @@ export async function mockApi(request, response, state) {
         }
         return json(200, legacyTemplate.days);
       }
+      case 'move_farm_boxes_320': {
+        const changes=requestBody.p_moves.flatMap(m=>m.calf_ids.map(id=>({id,m})))
+        for(const {id,m} of changes){
+          const c=state.tables.calves.find(x=>x.id===id)
+          if(!c||c.farm_id!==requestBody.p_farm_id||c.box_id!==m.source_box_id)return json(409,{message:'conflict'})
+        }
+        for(const {id,m} of changes){
+          state.tables.calf_box_moves.push({id:randomUUID(),farm_id:farm.id,calf_id:id,from_box_id:m.source_box_id,to_box_id:m.target_box_id,moved_at:initialDate})
+          state.tables.calves.find(x=>x.id===id).box_id=m.target_box_id
+        }
+        return json(200,changes.length)
+      }
       case 'move_farm_calves_320': {
         for (const row of state.tables.calves.filter(value => requestBody.p_calf_ids.includes(value.id))) {
           state.tables.calf_box_moves.push({ id: randomUUID(), farm_id: farm.id, calf_id: row.id,

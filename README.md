@@ -1,4 +1,6 @@
-# CalfManager Pro 3.8.1
+# CalfManager Pro 3.8.2
+
+[Installation](START-3.8.2.md)
 
 [Installation und Prüfung](START-3.8.1.md)
 
