@@ -113,13 +113,42 @@ try {
         await checks.nth(0).check();await checks.nth(2).check()
         await panel.getByText('4 gewählt').waitFor()
         await verifyFits(page)
-        await page.screenshot({path:'/tmp/neu383'+device.viewport.width+'.png'})
+        await page.screenshot({path:'/tmp/neu385'+device.viewport.width+'.png'})
         await panel.locator('.bar382 button').last().click()
         const dialog=page.getByRole('dialog',{name:'Zielbox wählen'})
         const target=dialog.getByRole('button',{name:'Box Süd',exact:true});await target.waitFor()
-        await page.screenshot({path:'/tmp/ziel383'+device.viewport.width+'.png'})
+        await page.screenshot({path:'/tmp/ziel385'+device.viewport.width+'.png'})
         assert.ok(await dialog.getByRole('button',{name:'2 Iglu',exact:true}).isDisabled())
-        assert.equal(await dialog.locator('.targets383 button').count(),6)
+        assert.equal(await dialog.locator('.targets383 button').count(),7)
+        assert.equal(await dialog.locator('.targets383 button').last().innerText(),'Abgang')
+        if(process.env.CM_EXIT){
+          await dialog.getByText('Abgang',{exact:true}).click()
+          const review=page.getByRole('dialog',{name:'Abgang dokumentieren'})
+          assert.equal(await review.locator('li').count(),4)
+          assert.ok(await review.getByText('Abgang bestätigen (4)').isDisabled())
+          await review.getByText('Abbrechen').click()
+          assert.equal(state.tables.calves.filter(c=>c.status==='left').length,0)
+          await panel.locator('.bar382').getByText('Abtränken').click()
+          const wean=page.getByRole('dialog',{name:'Abtränken',exact:true})
+          await wean.getByText('Abtränken vorbereiten').waitFor()
+          assert.equal(await wean.locator('input:checked').count(),4)
+          await wean.getByText('Abtränken starten').click({timeout:4000})
+          await page.getByRole('button',{name:'Bestätigen',exact:true}).click()
+          await panel.getByText('Abtränken aktualisiert.').waitFor()
+          assert.equal(state.weaned.length,4)
+          await panel.getByLabel('Alle auswählen Box Nord').check()
+          await panel.locator('.bar382 button').last().click()
+          await dialog.getByText('Abgang',{exact:true}).click()
+          await review.locator('select').selectOption({label:'Verkauf'})
+          await page.screenshot({path:'/tmp/review385-'+device.viewport.width+'.png'})
+          await review.getByText('Abgang bestätigen (3)').click()
+          await panel.getByText('3 Abgänge gespeichert.').waitFor()
+          assert.equal(state.tables.calves.filter(c=>c.status==='left').length,3)
+          assert.equal(state.tables.calves.length,7)
+          assert.equal(state.reason,'Verkauf')
+          console.log('Abgang OK',device.viewport.width)
+          return
+        }
         assert.equal(state.tables.calf_box_moves.length,0)
         await dialog.getByText('Abbrechen').click()
         assert.equal(state.tables.calf_box_moves.length,0)
@@ -1153,7 +1182,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.4', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.5', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1322,7 +1351,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-4'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-5'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
