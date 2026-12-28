@@ -66,7 +66,7 @@ try {
       await withPage(browser,device,async page=>{
         await login(page,app,owner)
         await navigate(page,'Stallübersicht')
-        await page.getByRole('button',{name:'Boxen und Gruppen',exact:true}).click()
+        await page.getByRole('button',{name:'Boxen verwalten',exact:true}).click();await page.getByText('← Zurück zum Stall').click()
         const panel=page.locator('.move382')
         const boxesCheck=panel.getByLabel('Alle auswählen Box Nord')
         await boxesCheck.check()
@@ -78,18 +78,19 @@ try {
         await checks.nth(0).check();await checks.nth(2).check()
         await panel.getByText('4 gewählt').waitFor()
         await verifyFits(page)
-        await page.screenshot({path:'/tmp/move'+device.viewport.width+'.png'})
+        await page.screenshot({path:'/tmp/neu383'+device.viewport.width+'.png'})
         await panel.locator('.bar382 button').last().click()
         const dialog=page.getByRole('dialog',{name:'Zielbox wählen'})
-        await dialog.getByRole("button",{name:"4 Kälber umstallen"}).waitFor()
-        assert.ok(await dialog.locator('option[value="'+pens[1].id+'"]').evaluate(el=>el.disabled))
-        await dialog.getByLabel('Zielbox',{exact:true}).selectOption(boxes[1].id)
-        await dialog.getByText(/Belegung 1 → 5/).waitFor()
+        const target=dialog.getByRole('button',{name:'Box Süd',exact:true});await target.waitFor()
+        await page.screenshot({path:'/tmp/ziel383'+device.viewport.width+'.png'})
+        assert.ok(await dialog.getByRole('button',{name:'2 Iglu',exact:true}).isDisabled())
+        assert.equal(await dialog.locator('.targets383 button').count(),6)
+        assert.equal(state.tables.calf_box_moves.length,0)
         await dialog.getByText('Abbrechen').click()
         assert.equal(state.tables.calf_box_moves.length,0)
         await panel.locator('.arrow382').first().click()
-        await dialog.getByLabel('Zielbox',{exact:true}).selectOption(boxes[1].id)
-        await dialog.getByText('4 Kälber umstallen').click()
+        await target.click()
+
         await panel.getByText(/Boxenzuordnung gespeichert/).waitFor()
         assert.equal(state.tables.calf_box_moves.length,4)
         assert.equal(state.tables.calves[1].box_id,pens[1].id)
@@ -978,11 +979,11 @@ async function verifyMobile(page, context, app) {
 
   await dashboard(page);
   await navigate(page, 'Stallübersicht');
-  await page.getByRole('button', {name:'Boxen und Gruppen', exact:true}).click();
+
   await page.getByRole('button',{name:'Umstallen '+unboxedCalf.ear_tag,exact:true}).click()
   const moveDialog=page.getByRole('dialog',{name:'Zielbox wählen'})
-  await moveDialog.getByLabel('Zielbox',{exact:true}).selectOption(boxes[1].id)
-  await moveDialog.getByText('1 Kalb umstallen').click()
+  await moveDialog.getByRole('button',{name:'Box Süd',exact:true}).click()
+
   await page.getByText(/Boxenzuordnung gespeichert\./).waitFor();
   await dashboard(page);
   await assertDueCount(page, 3);
@@ -1117,7 +1118,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.2', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.3', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1286,7 +1287,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-2'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-3'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
