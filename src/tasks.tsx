@@ -435,7 +435,8 @@ function completedLabel(row: FarmTask) {
   return [timestamp, row.completed_by_name].filter(Boolean).join(' · ');
 }
 
-function TaskRows({ rows, tasks, boxes, onOpenCalf, visibleCategories, expanded, recurringOnly }: {
+function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expanded, recurringOnly }: {
+  day?: boolean;
   visibleCategories?: TaskCategory[];
   expanded?: boolean;
   recurringOnly?: boolean;
@@ -492,6 +493,38 @@ function TaskRows({ rows, tasks, boxes, onOpenCalf, visibleCategories, expanded,
     }
   }
 
+  if(day) {
+    const places=new Map(boxes.map(box=>[box.id,box.name]));
+    return <div className="day388">
+      {feedback && <p role={feedback.failed?'alert':'status'}>{feedback.text}</p>}
+      {(['overdue','today','completed'] as const).map(key=>{
+        const items=rows.filter(r=>r.category===key && (key!=='completed'||(r.completed_on??(r.completed_at?dateInFarmTime(new Date(r.completed_at)):tasks.today))===tasks.today))
+          .sort((a,b)=>Number(b.priority==='urgent')-Number(a.priority==='urgent')||a.due_date.localeCompare(b.due_date));
+        const done=key==='completed';
+        const more=done?0:Math.max(0,(tasks.farmCounts?.[key]??0)-items.filter(r=>r.source==='farm').length);
+        if(!items.length&&!more&&key!=='today')return null;
+        return <details key={key} className={key} open={!done}>
+          <summary>{{overdue:'Überfällig',today:'Heute offen',completed:'Heute erledigt'}[key]} · {items.length+more}</summary>
+          {!items.length&&!more&&<p>Keine weiteren Aufgaben für heute.</p>}
+          {items.map(row=>{
+            const place=row.source==='farm'?'Gesamter Betrieb':places.get(row.box_id??'')||'Ohne Box';
+            const series=row.recurring||Number(row.treatment_days)>1||Number(row.times_per_day)>1;
+            return <article key={taskKey(row)}>
+              {done?<Check aria-label="Erledigt"/>:row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
+              <button className="tick388" disabled={busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+' erledigen '+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>}
+              <div><strong>{row.priority==='urgent'?'Dringend · ':''}{taskDisplayName(row)}</strong>
+              <small>{series?'↻ Serie':'Einmalig'} · {place} {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}</small>
+              {taskSummary(row)&&<small>{taskSummary(row)}</small>}
+              {row.is_treatment&&row.name!==taskDisplayName(row)&&<small>{row.name}</small>}
+              {row.notes&&<small>{row.notes}</small>}
+              {done&&<small>{completedLabel(row)}</small>}</div>
+            </article>
+          })}
+          {!!more&&<button className="outline" disabled={busy||tasks.loading||!tasks.online} onClick={async()=>{setBusy(true);try{await tasks.loadMore(key)}catch(e){setFeedback({failed:true,text:errorMessage(e)})}finally{setBusy(false)}}}>Weitere laden ({more})</button>}
+        </details>
+      })}
+    </div>
+  }
   return <>
     {feedback && <p className={`task-feedback${feedback.failed ? ' error' : ''}`} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
     {categories.filter(c=>!visibleCategories||visibleCategories.includes(c.key)).map(category => {
@@ -556,7 +589,8 @@ function FarmWorkHistory({tasks}:{tasks:FarmTasks}) {
  return <details className="task-category"><summary>Betriebshistorie</summary><button className="outline" disabled={!tasks.online||busy} onClick={()=>void load()}>Letzte 200 Durchführungen laden</button>{notice&&<p role="alert">{notice}</p>}{rows.map(r=><p key={`${r.order_id}:${r.due_date}:${r.occurrence}`}><strong>{r.name}</strong> · {localDate(r.due_date)} · Durchführung {r.occurrence} · {completionFormat.format(new Date(r.completed_at))} · {r.completed_by_name||'Ehemaliger oder unbekannter Nutzer'}</p>)}{more&&<button className="outline" disabled={!tasks.online||busy} onClick={()=>void load(true)}>Weitere Einträge laden</button>}</details>;
 }
 
-export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows }: {
+export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows, day, manage }: {
+  day?: boolean; manage?:()=>void;
   tasks: FarmTasks;
   boxes: TaskBox[];
   onOpenCalf: (id: string) => void;
@@ -569,13 +603,16 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows }: {
   const total = done+todayRows.filter(row=>row.category==='today'&&(row.source!=='farm'||tasks.farmCounts===undefined)).length+(tasks.farmCounts?.today??0);
   const countCategory = (category: TaskCategory) => rows.filter(r=>r.category===category&&(r.source!=='farm'||tasks.farmCounts?.[category]===undefined)).length+(tasks.farmCounts?.[category]??0);
   const counts = {today:countCategory("today"),open:countCategory("today")+countCategory("overdue")+countCategory("planned"),overdue:countCategory("overdue"),completed:countCategory("completed"),planned:countCategory("planned"),recurring:rows.filter(r=>r.recurring===true&&r.category!=="completed").length};
-  const percent = total ? Math.round(done / total * 100) : 0;
+  const finished=day?counts.completed:done;
+  const outstanding=counts.today+(day?counts.overdue:0);
+  const scopeTotal=day?finished+outstanding:total;
+  const percent = scopeTotal ? Math.round(finished / scopeTotal * 100) : 0;
   return <section className="panel task-panel" aria-label="Aufgabenübersicht">
     {(tasks.available || !!fallbackRows?.length) && <div className="task-progress-card">
-      <div className="task-progress-ring" style={{background: `conic-gradient(#31852f ${percent}%, #e0e5df 0)`}}><div><strong>{done} / {total}</strong><small>erledigt</small></div></div>
-      <div><h3>Heutige Aufgaben</h3><p>{done} erledigt · {total - done} offen</p><small>{localDate(tasks.today)}</small></div>
+      <div className="task-progress-ring" style={{background: `conic-gradient(#31852f ${percent}%, #e0e5df 0)`}}><div><strong>{finished} / {scopeTotal}</strong><small>erledigt</small></div></div>
+      <div><h3>{day?'Unser Tag':'Heutige Aufgaben'}</h3><p>{finished} erledigt · {outstanding} offen</p><small>{localDate(tasks.today)}</small></div>
     </div>}
-    <div className="work-tabs task-count-tabs342" onKeyDown={groupKeys24} role="group" aria-label="Aufgabenansicht">{([ ["today","Heute"],["open","Offen"],["overdue","Überfällig"],["completed","Erledigt"],["planned","Geplant"],["recurring","Wiederkehrend"] ] as const).map(([v,l])=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}><span>{l}</span><strong>{tasks.available||fallbackRows?.length?counts[v]:"–"}{v==="recurring"&&tasks.farmCounts?"*":""}</strong></button>)}</div>{view==="recurring"&&tasks.farmCounts&&<small>* Anzahl der geladenen wiederkehrenden Aufgaben.</small>}{view==="completed"&&<FarmWorkHistory key={tasks.scope} tasks={tasks}/>} 
+    {day?<button className="outline" onClick={manage}>Alle Aufgaben & Planung</button>:<><div className="work-tabs task-count-tabs342" onKeyDown={groupKeys24} role="group" aria-label="Aufgabenansicht">{([ ["today","Heute"],["open","Offen"],["overdue","Überfällig"],["completed","Erledigt"],["planned","Geplant"],["recurring","Wiederkehrend"] ] as const).map(([v,l])=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}><span>{l}</span><strong>{tasks.available||fallbackRows?.length?counts[v]:"–"}{v==="recurring"&&tasks.farmCounts?"*":""}</strong></button>)}</div>{view==="recurring"&&tasks.farmCounts&&<small>* Anzahl der geladenen wiederkehrenden Aufgaben.</small>}{view==="completed"&&<FarmWorkHistory key={tasks.scope} tasks={tasks}/>}</>}
     {!tasks.online && <p className="task-help" role="status">
       {tasks.available ? `Offline · Aufgabenstand vom ${localDate(tasks.today)}. Zum Ändern bitte verbinden.`
         : 'Offline · Kein gespeicherter Aufgabenstand verfügbar.'}
@@ -583,7 +620,7 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows }: {
     {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {explain19(tasks.error)}</p>}
     {tasks.loading && !tasks.available && !fallbackRows?.length
       ? <p className="task-help spin18" role="status">Aufgaben werden geladen …</p>
-      : !tasks.available && !fallbackRows?.length ? <p role="status">Aufgaben derzeit nicht verfügbar.</p> : <TaskRows expanded recurringOnly={view==="recurring"} visibleCategories={view==="open"||view==="recurring"?["today","overdue","planned"]:[view]} rows={tasks.available ? tasks.rows : fallbackRows ?? []} tasks={tasks} boxes={boxes} onOpenCalf={onOpenCalf}/>}
+      : !tasks.available && !fallbackRows?.length ? <p role="status">Aufgaben derzeit nicht verfügbar.</p> : <TaskRows day={day} expanded recurringOnly={view==="recurring"} visibleCategories={view==="open"||view==="recurring"?["today","overdue","planned"]:[view]} rows={tasks.available ? tasks.rows : fallbackRows ?? []} tasks={tasks} boxes={boxes} onOpenCalf={onOpenCalf}/>}
   </section>;
 }
 

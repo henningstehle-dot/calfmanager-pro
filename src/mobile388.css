@@ -1,0 +1,28 @@
+body .farmer-app .gear388{display:grid;place-items:center;padding:0;width:44px;min-width:44px;height:44px}
+body .farmer-app .gear388[aria-current]{background:#ffffff30}
+@media(max-width:1400px),(pointer:coarse){
+ body .app.farmer-app{display:block;grid-template-columns:1fr}
+ body .app.farmer-app .farmer-sidebar{display:none!important}
+ body .app.farmer-app .farmer-content{width:100%;margin:0;min-width:0}
+ body .app.farmer-app .main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ body .app.farmer-app .mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));bottom:0;left:0;right:0;background:white;z-index:7;border-top:1px solid #dfe7df;padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:0}
+ body .app.farmer-app .mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0;min-height:54px;font-size:clamp(10px,2.95vw,14px);background:white;color:#234136;border:0;border-bottom:3px solid transparent}
+ body .app.farmer-app .mobile-nav button.active{background:#edf5e9;color:#07572e;border-bottom-color:#176d3b}
+ .farmer-app .farmer-toolbar{display:grid;grid-template-columns:1fr minmax(0,42%);align-items:center}
+ .farmer-app .topbar .back-home{display:none}
+}
+@media(max-width:560px){
+ body .farmer-app .topbar .topbar-title>span,body .farmer-app .account-button-label{display:none}
+ body .farmer-app .topbar-account{gap:4px!important}
+ body .farmer-app .topbar{padding-inline:8px;gap:4px}
+}
+.day388 details{margin-top:12px}
+.day388 summary{font-weight:750;padding:12px 6px;cursor:pointer}
+.day388 .overdue summary,.day388 .overdue strong{color:#99372c}
+.day388 article{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 4px;border-radius:12px;overflow-wrap:anywhere}
+.day388 article:nth-child(even){background:#eff6ef}
+.day388 article>div{min-width:0}
+.day388 small{display:block;color:#41594e;line-height:1.45}
+.day388 .tick388{display:grid;place-items:center;background:transparent;border:0;padding:0;min-width:46px;min-height:46px}
+.tick388 span{border:2px solid #297249;border-radius:50%;width:24px;height:24px}
+.day388 .completed svg{margin:0 10px;color:#297249}

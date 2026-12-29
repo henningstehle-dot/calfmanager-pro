@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 const suites=[
+ ['Tagesliste und Navigation auf Smartphone und Tablet','DAY'],
  ['Abmeldung und Wechsel von der Betriebsleitung zum Mitarbeiter','SESSION'],
  ['Bestandsprüfung, Betriebsfilter und Geburtsdatum','DATA'],
  ['Versionswechsel, Eingabeschutz und Offline-Start','UPDATE'],

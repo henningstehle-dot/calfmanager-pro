@@ -56,7 +56,30 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_MOVE_ONLY){
+  if(process.env.CM_DAY_ONLY){
+    for(const width of [320,390,820,1024,1366]){
+      state=makeFixture()
+      await withPage(browser,{...mobile,viewport:{width,height:844}},async page=>{
+        await login(page,app,owner)
+        assert.equal(await page.locator('.mobile-nav button:visible').count(),5)
+        await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
+        await page.locator('.day388').waitFor()
+        await verifyFits(page)
+        await page.locator('.day388 .tick388').first().waitFor()
+        await page.screenshot({path:'/tmp/day'+width+'.png'})
+        if(width===390){
+          await page.locator('.day388 .tick388').first().click()
+          await page.locator('.day388 .completed summary').waitFor()
+          assert.equal(await page.locator('.day388 .tick388').count(),0)
+        }
+        await navigate(page,'Aufgaben')
+        await page.locator('.task-count-tabs342').waitFor()
+        await navigate(page,'Einstellungen')
+        await page.locator('.settings-hub').waitFor()
+        console.log('OK',width)
+      })
+    }
+  }else if(process.env.CM_MOVE_ONLY){
     for(const device of [mobile,{...mobile,viewport:{width:320,height:740}},{viewport:{width:820,height:1180}},desktop]){
       state=makeFixture()
       state.tables.calf_events=[]
@@ -989,7 +1012,7 @@ async function dashboard(page) {
 
 async function navigate(page, name) {
   const title=({Stallübersicht:'Stall',Einstellungen:'Betrieb'})[name]||name
-  const nav=page.locator('nav button:visible').filter({hasText:new RegExp('^('+name+'|'+title+')(?:$|\\s)')})
+  const nav=name==='Einstellungen'?page.locator('.gear388'):page.locator('nav button:visible').filter({hasText:new RegExp('^('+name+'|'+title+')(?:$|\\s)')})
   await nav.first().click()
 
   await page.getByRole('heading', { name, exact: true }).first().waitFor();
@@ -1224,7 +1247,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.7', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.8', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1394,7 +1417,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-7'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-8'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
