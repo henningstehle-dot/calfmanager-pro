@@ -39,3 +39,20 @@ body .farmer-app .feed381 .down386 svg{display:block;transform:none!important}
 @container(max-width:310px){
  body .farmer-app .feed381 .row381{font-size:.86rem}
 }
+body .farmer-app .dashboard-primary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body .farmer-app .dashboard-primary-grid .shortcut389{padding:8px;gap:6px;min-height:60px;background:#e2f2e7;border:1px solid #b8d7c3}
+body .farmer-app .dashboard-primary-grid .shortcut389:last-child{background:#edf4df;border-color:#cfdfb7}
+body .farmer-app .shortcut389 .navigation-tile-name,body .farmer-app .shortcut389 .navigation-tile-icon{color:#14442e;overflow-wrap:normal;line-height:1.2}
+body .farmer-app .shortcut389 .navigation-tile-icon{background:transparent;width:28px;height:30px}
+body .farmer-app .shortcut389 .navigation-tile-name{font-size:clamp(13px,3.55vw,16px);text-align:left}
+@media(max-width:365px){body .farmer-app .dashboard-primary-grid .shortcut389{padding:5px;gap:3px}body .farmer-app .shortcut389 .navigation-tile-icon{width:22px}}
+.choice389{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:6px 0}
+body .farmer-app .choice389 button{min-height:44px;background:white;border:1px solid #bad2c3;border-radius:12px;color:#164632;font-size:.93rem;font-weight:650;padding:5px;white-space:normal}
+body .farmer-app .choice389 button[aria-pressed=true]{background:#175638;color:white}
+.plan389{background:#edf6ed;padding:10px;border-radius:10px;font-size:.92rem;color:#164632;margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:365px){
+ body .farmer-app .dashboard-primary-grid .navigation-tile:not(.shortcut389){padding:5px;gap:4px;flex-wrap:wrap;justify-content:center}
+ body .farmer-app .dashboard-primary-grid .navigation-tile-icon{width:23px}
+ body .farmer-app .dashboard-primary-grid .navigation-tile-name{font-size:13px;overflow-wrap:normal}
+ body .farmer-app .dashboard-primary-grid .task-count-badge{min-width:22px;height:22px;padding-inline:5px;font-size:13px}
+}

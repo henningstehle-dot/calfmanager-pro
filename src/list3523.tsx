@@ -46,14 +46,12 @@ export function useList23(scope:string,inList:boolean,detail:string|undefined,ar
  return {remember,key,reset:()=>{position.current=0;anchor.current=null}}
 }
 
-export function Filters23({search,health,sort,reset}:{search:string;health:string;sort:string;reset:()=>void}){
+export function Filters23({search,health,reset}:{search:string;health:string;reset:()=>void}){
  const healthText:Record<string,string>={green:'Gesund',yellow:'Auffällig',red:'Krank'}
- const sortText:Record<string,string>={oldest:'Älteste zuerst'}
- if(!search.trim()&&!healthText[health]&&!sortText[sort])return null
- return <div className="filters23" role="group" aria-label="Aktive Filter und Sortierung">
+ if(!search.trim()&&!healthText[health])return null
+ return <div className="filters23" role="group" aria-label="Aktive Filter">
   {search.trim()&&<span>Suche „{search.trim()}“</span>}
   {healthText[health]&&<span>{healthText[health]}</span>}
-  {sortText[sort]&&<span>Sortiert nach {sortText[sort]}</span>}
   <button type="button" onClick={reset}><X size={16}/>Filter zurücksetzen</button>
  </div>
 }

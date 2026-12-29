@@ -65,13 +65,14 @@ function TaskTiming({ edit, setEdit, dates }: {
     ? addTaskDays(dates.start, Number(edit.days) - 1)
     : '';
   return <>
-    <label>Aufgabenart
-      <select value={edit.recurring ? 'repeat' : 'once'} onChange={event => setEdit({ ...edit, recurring: event.target.value === 'repeat' })}>
-        <option value="once">Einmalige Aufgabe</option>
-        <option value="repeat">Serienaufgabe (täglich)</option>
-      </select>
-    </label>
+    <div className="choice389" role="group" aria-label="Aufgabenart">
+      <button type="button" aria-pressed={!edit.recurring} onClick={()=>setEdit({...edit,recurring:false})}>Einmalig</button>
+      <button type="button" aria-pressed={edit.recurring} onClick={()=>setEdit({...edit,recurring:true})}>↻ Tägliche Serie</button>
+    </div>
     {edit.recurring && <>
+      <div className="choice389 periods389" role="group" aria-label="Schnellauswahl Dauer">
+        {['3','7','14'].map(days=><button type="button" key={days} aria-pressed={edit.duration==='days'&&edit.days===days} onClick={()=>setEdit({...edit,duration:'days',days})}>{days} Tage</button>)}
+      </div>
       <label>Durchführungen pro Tag
         <input type="number" value={edit.times} min={1} max={maximumDailyTasks} required
           onChange={event => setEdit({ ...edit, times: event.target.value })}/>
@@ -261,12 +262,21 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
         <input value={edit.name} maxLength={120} required onChange={event => setEdit({ ...edit, name: event.target.value })}/>
       </label>
       <div className="task-form-grid">
-        <label>Beginn
+        <div className="choice389" role="group" aria-label="Schnellauswahl Beginn">
+          <button type="button" aria-pressed={start===tasks.today} onClick={()=>setStart(tasks.today)}>Heute</button>
+          <button type="button" aria-pressed={start===addTaskDays(tasks.today,1)} onClick={()=>setStart(addTaskDays(tasks.today,1))}>Morgen</button>
+        </div>
+        <label style={{gridColumn:'1/-1'}}>Beginn
           <input type="date" value={start} min={addTaskDays(tasks.today, -maximumTaskDays)}
             max={addTaskDays(tasks.today, maximumTaskDays)} required onChange={event => setStart(event.target.value)}/>
         </label>
         <TaskTiming edit={edit} setEdit={setEdit} dates={{ start, end, setEnd }}/>
       </div>
+      {start&&<p className="plan389" aria-live="polite">
+        {farmWide?'Gesamter Betrieb':calf?calf.ear_tag:pluralCalves(eligibleSelection.size)} · {edit.recurring?
+          (edit.times||'–')+'× täglich ab '+localDate(start)+(edit.duration==='unlimited'?' bis zur Beendigung':edit.duration==='date'?(end?' bis '+localDate(end):''):(Number(edit.days)>0?' für '+edit.days+' Tage':'')):
+          'Einmalig am '+localDate(start)}
+      </p>}
       <label>Bemerkung (optional)
         <textarea value={edit.notes} rows={2} maxLength={2000} onChange={event => setEdit({ ...edit, notes: event.target.value })}/>
       </label>

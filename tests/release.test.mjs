@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('Version 3.8.8 is consistent in the app and npm metadata', () => {
-  assert.match(read('../src/main.tsx'), /VERSION 3\.8\.8/);
-  assert.equal(JSON.parse(read('../package.json')).version, '3.8.8');
+test('Version 3.8.9 is consistent in the app and npm metadata', () => {
+  assert.match(read('../src/main.tsx'), /VERSION 3\.8\.9/);
+  assert.equal(JSON.parse(read('../package.json')).version, '3.8.9');
   const lock = JSON.parse(read('../package-lock.json'));
-  assert.equal(lock.version, '3.8.8');
-  assert.equal(lock.packages[''].version, '3.8.8');
+  assert.equal(lock.version, '3.8.9');
+  assert.equal(lock.packages[''].version, '3.8.9');
 });
 
 test('offline records are scoped to both user and farm', () => {
@@ -31,7 +31,7 @@ test('service worker only intercepts same-origin GET requests', () => {
 });
 
 test('service worker cache is versioned for this release', () => {
-  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-8-8-r2/);
+  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-8-9/);
 });
 
 test('manifest exists and provides install metadata', () => {
@@ -84,6 +84,6 @@ test('release notes, status reports and offline cache match the installed versio
     ['src/release3512.tsx', version + ' · Aktuell installiert'],
     ['src/admin348.tsx', 'Installierte Version ' + version],
     ['src/monitor3514.tsx', "x.version==='" + version + "'"],
-    ['public/sw.js', "const CACHE='calfmanager-shell-v" + version.replaceAll('.', '-') + '-r2' + "'"]
+    ['public/sw.js', "const CACHE='calfmanager-shell-v" + version.replaceAll('.', '-') + "'"]
   ]) assert.ok(read('../' + file).includes(marker), file);
 });

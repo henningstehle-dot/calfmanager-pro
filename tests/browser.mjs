@@ -62,6 +62,8 @@ try {
       await withPage(browser,{...mobile,viewport:{width,height:844}},async page=>{
         await login(page,app,owner)
         assert.equal(await page.locator('.mobile-nav button:visible').count(),5)
+        assert.deepEqual(await page.locator('.dashboard-primary-grid .navigation-tile-name').allTextContents(),['Fütterung','Aufgaben','Kalb anlegen','Behandlung planen'])
+        await page.screenshot({path:'/tmp/home389-'+width+'.png'})
         await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
         await page.locator('.day388').waitFor()
         await verifyFits(page)
@@ -76,6 +78,15 @@ try {
         await page.locator('.task-count-tabs342').waitFor()
         await navigate(page,'Einstellungen')
         await page.locator('.settings-hub').waitFor()
+        await navigate(page,'Aufgaben')
+        await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).first().click()
+        const form=page.locator('.task-dialog')
+        await form.getByText('Morgen',{exact:true}).click()
+        await form.getByText(/Tägliche Serie/).click()
+        await form.getByText('7 Tage',{exact:true}).click()
+        assert.match(await form.locator('.plan389').innerText(),/täglich.*7 Tage/)
+        await form.getByText('Einmalig',{exact:true}).click()
+        assert.equal(await form.locator('.periods389').count(),0)
         console.log('OK',width)
       })
     }
@@ -742,6 +753,9 @@ try {
         await navigate(page,'Kälber');
         const search=page.getByPlaceholder('Kälber suchen');
         const sort=page.getByLabel('Sortierung',{exact:true});
+        await sort.getByRole('button',{name:'Älteste'}).click();
+        assert.equal(await page.locator('.filters23').count(),0);
+        await sort.getByRole('button',{name:'Jüngste'}).click();
         await search.fill('LIST-');
         assert.equal(await sort.getByRole('button').count(),2);
         await sort.getByRole('button',{name:'Älteste'}).click();
@@ -781,7 +795,7 @@ try {
         assert.equal(await page.locator('.calf-status-tabs').count(),0)
         await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
         assert.equal(await search.inputValue(),'');
-        assert.equal(await sort.locator('[aria-pressed=true]').innerText(),'Jüngste');
+        assert.equal(await sort.locator('[aria-pressed=true]').innerText(),'Älteste');
         await page.getByRole('button',{name:'Archiv und Abgänge'}).click();
         assert.equal(await search.inputValue(),'Archiv');
         console.log('Listenrückkehr und Filter OK',device.viewport.width);
@@ -1248,7 +1262,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.8', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.9', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1418,7 +1432,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-8-r2'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-9'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
