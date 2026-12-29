@@ -114,3 +114,18 @@ body .farmer-app .herd386 button.box-drag343{padding:0 4px 0 0;min-width:0;min-h
 body .farmer-app .herd386.feed381.calf-mobile-list .row381{grid-template-columns:36% minmax(0,1fr) 21%}
 body .farmer-app .herd386 button.box-drag343 strong{font-size:.875rem;word-break:normal;overflow-wrap:break-word}
 @media(max-width:375px){body .farmer-app .herd386 button.box-drag343 span{display:none}}
+body .app.farmer-app .dashboard-primary-grid button.navigation-tile{justify-content:center;text-align:center}
+body .app.farmer-app .dashboard-primary-grid button.navigation-tile .navigation-tile-name{flex:0 1 auto;text-align:center}
+.single381 .place381:has(svg.lucide-warehouse){display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.single381 .place381 .lucide-warehouse{flex:none;color:#215b41}
+body .farmer-content .task-progress-card{display:block}
+.routine3811{border:1px solid #bdd6c6;border-radius:12px;min-width:0;padding:12px;display:grid;gap:10px}
+.routine3811 label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px}
+.routine3811 input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:#196330}
+body .app.farmer-app .dashboard-primary-grid button.navigation-tile:nth-child(odd){
+ display:grid;grid-template-columns: minmax(22px,1fr) minmax(0,max-content) minmax(22px,1fr);column-gap:3px;align-items:center
+}
+body .app.farmer-app .dashboard-primary-grid button.navigation-tile:nth-child(odd) .navigation-tile-icon{justify-self:start;width:22px}
+@media(max-width:365px){
+ body .app.farmer-app .dashboard-primary-grid button.navigation-tile:nth-child(odd){display:flex;flex-direction:column;align-items:center;gap:2px}
+}

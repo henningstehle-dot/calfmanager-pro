@@ -36,6 +36,7 @@ export type TaskTemplateValues = {
   recurring: boolean;
   times_per_day: number;
   duration_days: number | null;
+  auto_offset_3811?: number | null;
 };
 
 export type TaskTemplate = TaskTemplateValues & {

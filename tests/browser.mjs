@@ -1306,7 +1306,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.10', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.11', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1476,7 +1476,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-10'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-11'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
@@ -1538,11 +1538,14 @@ async function templates(page) {
   await panel.getByRole('button', { name: 'Vorlage anlegen', exact: true }).click();
   const form = panel.locator('.task-template-form');
   await form.getByLabel('Aufgabenbezeichnung').fill('Neue Prüfvorlage');
+  await form.getByLabel('Für jedes neue Kalb automatisch anlegen').check();
+  await form.getByLabel('Tage nach dem Anlegen').fill('2');
   await form.getByRole('button', { name: 'Vorlage speichern', exact: true }).click();
   await form.waitFor({ state: 'hidden' });
   let row = panel.locator('.task-template-row').filter({ hasText: 'Neue Prüfvorlage' });
   await row.getByRole('button', { name: /Bearbeiten/ }).click();
   await form.getByLabel('Aufgabenbezeichnung').fill('Überarbeitete Prüfvorlage');
+  assert.equal(await form.getByLabel('Tage nach dem Anlegen').inputValue(),'2');
   await form.getByRole('button', { name: 'Vorlage speichern', exact: true }).click();
   await form.waitFor({ state: 'hidden' });
   row = panel.locator('.task-template-row').filter({ hasText: 'Überarbeitete Prüfvorlage' });

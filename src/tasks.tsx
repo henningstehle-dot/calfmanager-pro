@@ -328,11 +328,13 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const [feedback, setFeedback] = useState<{ text: string; failed: boolean }>();
+  const [offset,setOffset]=useState<string|null>(null);
   const sorted = [...tasks.templates].sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, 'de'));
 
   function select(template?: TaskTemplate) {
     void leave18(()=>{
     setEditing(template?.id ?? '');
+    setOffset(template?.auto_offset_3811 == null ? null : String(template.auto_offset_3811));
     setEdit(template ? taskFromTemplate(template) : blankTask());
     setFeedback(undefined);
     },'.task-template-form')
@@ -350,6 +352,7 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
     setFeedback(undefined);
     try {
       await tasks.saveTemplate({
+        auto_offset_3811: offset===null ? null : Number(offset),
         name: edit.name.trim(), description: edit.notes.trim() || null, recurring: edit.recurring,
         times_per_day: edit.recurring ? Number(edit.times) : 1,
         duration_days: edit.recurring && edit.duration === 'days' ? Number(edit.days) : null,
@@ -392,6 +395,11 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
       <label>Aufgabenbezeichnung<input value={edit.name} required maxLength={120}
         onChange={event => setEdit({ ...edit, name: event.target.value })}/></label>
       <div className="task-form-grid"><TaskTiming edit={edit} setEdit={setEdit}/></div>
+      <fieldset className="routine3811"><legend>Betriebsroutine</legend>
+        <label><input type="checkbox" checked={offset!==null} onChange={e=>setOffset(e.target.checked?'0':null)}/> Für jedes neue Kalb automatisch anlegen</label>
+        {offset!==null && <><label>Tage nach dem Anlegen<input type="number" min="0" max="365" step="1" required value={offset} onChange={e=>setOffset(e.target.value)}/></label>
+        <small>0 = am selben Tag. Gilt nur für neue aktive Kälber dieses Betriebs. Bestehende Aufgaben bleiben unverändert.</small></>}
+      </fieldset>
       <label>Beschreibung (optional)<textarea rows={2} value={edit.notes} maxLength={2000}
         onChange={event => setEdit({ ...edit, notes: event.target.value })}/></label>
       <div className="task-form-actions">
@@ -406,6 +414,7 @@ export function TaskTemplateSettings({ tasks }: { tasks: FarmTasks }) {
     {sorted.map(template => <div className="task-template-row" key={template.id}>
       <div className="task-info"><strong>{template.name}</strong>
         <small>{template.recurring ? `${template.times_per_day} × täglich · ${template.duration_days ? `${template.duration_days} Tage` : 'Bis zur Beendigung'}` : 'Einmalig'}
+          {template.auto_offset_3811!=null && (template.auto_offset_3811===0?' · Bei Neuanlage':' · Start nach '+template.auto_offset_3811+(template.auto_offset_3811===1?' Tag':' Tagen'))}
           {!template.active && ' · Deaktiviert'}</small>
         {template.description && <small>{template.description}</small>}</div>
       <div className="task-template-actions">
@@ -622,19 +631,12 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows, day, mana
 }) {
   const [view,setView]=useState<"today"|"open"|"overdue"|"completed"|"planned"|"recurring">("today");
   const rows = tasks.available ? tasks.rows : fallbackRows ?? [];
-  const todayRows = rows.filter(row => row.due_date === tasks.today);
-  const done = todayRows.filter(row => row.category === 'completed' && (row.source!=='farm'||tasks.farmDoneToday===undefined)).length+(tasks.farmDoneToday??0);
-  const total = done+todayRows.filter(row=>row.category==='today'&&(row.source!=='farm'||tasks.farmCounts===undefined)).length+(tasks.farmCounts?.today??0);
   const countCategory = (category: TaskCategory) => rows.filter(r=>r.category===category&&(r.source!=='farm'||tasks.farmCounts?.[category]===undefined)).length+(tasks.farmCounts?.[category]??0);
   const counts = {today:countCategory("today"),open:countCategory("today")+countCategory("overdue")+countCategory("planned"),overdue:countCategory("overdue"),completed:countCategory("completed"),planned:countCategory("planned"),recurring:rows.filter(r=>r.recurring===true&&r.category!=="completed").length};
-  const finished=day?counts.completed:done;
   const outstanding=counts.today+(day?counts.overdue:0);
-  const scopeTotal=day?finished+outstanding:total;
-  const percent = scopeTotal ? Math.round(finished / scopeTotal * 100) : 0;
   return <section className="panel task-panel" aria-label="Aufgabenübersicht">
     {(tasks.available || !!fallbackRows?.length) && <div className="task-progress-card">
-      <div className="task-progress-ring" style={{background: `conic-gradient(#31852f ${percent}%, #e0e5df 0)`}}><div><strong>{finished} / {scopeTotal}</strong><small>erledigt</small></div></div>
-      <div><h3>{day?'Unser Tag':'Heutige Aufgaben'}</h3><p>{finished} erledigt · {outstanding} offen</p><small>{localDate(tasks.today)}</small></div>
+      <div><h3>{day?'Unser Tag':'Heutige Aufgaben'}</h3><p>{outstanding} offen</p><small>{localDate(tasks.today)}</small></div>
     </div>}
     {day?<button className="outline" onClick={manage}>Alle Aufgaben & Planung</button>:<><div className="work-tabs task-count-tabs342" onKeyDown={groupKeys24} role="group" aria-label="Aufgabenansicht">{([ ["today","Heute"],["open","Offen"],["overdue","Überfällig"],["completed","Erledigt"],["planned","Geplant"],["recurring","Wiederkehrend"] ] as const).map(([v,l])=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}><span>{l}</span><strong>{tasks.available||fallbackRows?.length?counts[v]:"–"}{v==="recurring"&&tasks.farmCounts?"*":""}</strong></button>)}</div>{view==="recurring"&&tasks.farmCounts&&<small>* Anzahl der geladenen wiederkehrenden Aufgaben.</small>}{view==="completed"&&<FarmWorkHistory key={tasks.scope} tasks={tasks}/>}</>}
     {!tasks.online && <p className="task-help" role="status">

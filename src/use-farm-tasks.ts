@@ -61,7 +61,7 @@ export function useFarmTasks(
     }));
     try {
       const { data, error } = await db.from('farm_task_templates_322')
-        .select('id,farm_id,name,description,recurring,times_per_day,duration_days,active')
+        .select('id,farm_id,name,description,recurring,times_per_day,duration_days,active,auto_offset_3811')
         .eq('farm_id', farmId)
         .order('name');
       if (error) throw error;
