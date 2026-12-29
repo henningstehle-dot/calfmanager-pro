@@ -56,3 +56,24 @@ body .farmer-app .choice389 button[aria-pressed=true]{background:#175638;color:w
  body .farmer-app .dashboard-primary-grid .navigation-tile-name{font-size:13px;overflow-wrap:normal}
  body .farmer-app .dashboard-primary-grid .task-count-badge{min-width:22px;height:22px;padding-inline:5px;font-size:13px}
 }
+
+/* 3.8.9: At large text sizes, give actions the full row. */
+body .farmer-app .dashboard340-grid .navigation-section {
+  container: actions389 / inline-size;
+  min-width: 0;
+}
+body .farmer-app .dashboard-primary-grid .navigation-tile .navigation-tile-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+@container actions389 (width < 17.5rem) {
+  body .farmer-app .dashboard340-grid .dashboard-primary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body .farmer-app .dashboard340-grid .dashboard-primary-grid .navigation-tile {
+    justify-content: flex-start;
+    padding: 8px;
+    gap: 8px;
+  }
+}
