@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -24,11 +24,17 @@ function precacheAppAssets(): Plugin {
 }
 
 const repository = process.env.GITHUB_REPOSITORY?.split('/')[1];
-export default defineConfig({
-  plugins: [react(), precacheAppAssets()],
-  build: { rollupOptions: { output: { manualChunks(id) {
+export default defineConfig(({mode})=>{
+ const mobile = mode === 'android'
+ return {
+  plugins: [react(), mobile ? {
+    name:'android-local-assets',
+    transformIndexHtml(html:string){return html.replace(/<link rel="manifest"[^>]*>/,'')},
+    writeBundle(){rmSync(join('dist-android','sw.js'),{force:true});rmSync(join('dist-android','manifest.webmanifest'),{force:true})}
+  } : precacheAppAssets()],
+  build: { ...(mobile ? {outDir:"dist-android"} : {}), rollupOptions: { output: { manualChunks(id) {
     if (id.includes('/node_modules/@supabase/')) return 'supabase';
     if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime';
   } } } },
-  base: repository ? `/${repository}/` : '/',
-});
+  base: mobile ? "/" : repository ? `/${repository}/` : '/',
+}});

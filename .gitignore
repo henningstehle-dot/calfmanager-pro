@@ -9,3 +9,9 @@ dist/
 *.cmp17
 *.cmkey
 *.dump
+
+dist-android/
+*.jks
+*.keystore
+*.apk
+*.aab
