@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId "de.hnstallsoft.calfmanagerpro"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 30808
+        versionCode 30809
         versionName "3.8.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

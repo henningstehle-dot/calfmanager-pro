@@ -26,3 +26,16 @@ body .farmer-app .gear388[aria-current]{background:#ffffff30}
 .day388 .tick388{display:grid;place-items:center;background:transparent;border:0;padding:0;min-width:46px;min-height:46px}
 .tick388 span{border:2px solid #297249;border-radius:50%;width:24px;height:24px}
 .day388 .completed svg{margin:0 10px;color:#297249}
+.farmer-app .age388{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:1 1 200px;min-width:0;max-width:100%}
+.farmer-app .age388 button{min-height:44px;border-radius:12px;border:1px solid #c5d8ca;color:#194930;background:white;font-weight:700;padding:6px;overflow-wrap:anywhere}
+.farmer-app .age388 button[aria-pressed=true]{color:white;background:#165438;border-color:#165438}
+body .farmer-app .feed381:is(.herd386,.milk-planner .feed381,.move382 .feed381){display:grid;gap:6px;margin-block:8px;container-type:inline-size}
+body .farmer-app .feed381 .row381{padding-block:4px;min-height:54px;line-height:1.2;font-size:1rem}
+body .farmer-app .feed381 .down386{display:inline-flex;vertical-align:middle;line-height:1;margin-inline:2px;flex:none}
+body .farmer-app .feed381 .down386 svg{display:block;transform:none!important}
+@container(min-width:261px) and (max-width:410px){
+ body .farmer-app .feed381 .row381{font-size:.92rem}
+}
+@container(max-width:310px){
+ body .farmer-app .feed381 .row381{font-size:.86rem}
+}

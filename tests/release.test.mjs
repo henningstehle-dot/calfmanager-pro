@@ -31,7 +31,7 @@ test('service worker only intercepts same-origin GET requests', () => {
 });
 
 test('service worker cache is versioned for this release', () => {
-  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-8-8/);
+  assert.match(read('../public/sw.js'), /calfmanager-shell-v3-8-8-r2/);
 });
 
 test('manifest exists and provides install metadata', () => {
@@ -84,6 +84,6 @@ test('release notes, status reports and offline cache match the installed versio
     ['src/release3512.tsx', version + ' · Aktuell installiert'],
     ['src/admin348.tsx', 'Installierte Version ' + version],
     ['src/monitor3514.tsx', "x.version==='" + version + "'"],
-    ['public/sw.js', "const CACHE='calfmanager-shell-v" + version.replaceAll('.', '-') + "'"]
+    ['public/sw.js', "const CACHE='calfmanager-shell-v" + version.replaceAll('.', '-') + '-r2' + "'"]
   ]) assert.ok(read('../' + file).includes(marker), file);
 });

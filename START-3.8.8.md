@@ -1,5 +1,6 @@
-# CalfManager Pro 3.8.8 · Tagesliste und Navigation
+# CalfManager Pro 3.8.8 Ausgabe 2 · Tagesliste und Navigation
 
+Altersfilter, optionaler Name, kompakte Listen, neuer Abtränkepfeil und Boxenverwaltung links. Bei aktiver Abtränkung bleibt Platz für den aktuellen Tag. Die gemeinsame Tagesliste enthält keine persönliche Zuweisung. Android-VersionCode 30809 wurde für diese Ausgabe reserviert. Bei der nächsten Version mindestens 30810 verwenden.
 1. ZIP entpacken und den Inhalt von calfmanager-pro-main in den bisherigen lokalen GitHub-Ordner übernehmen. .git, lokale Einstellungen und eigene Schlüssel behalten. Keine Schlüssel hochladen.
 2. In GitHub Desktop Änderungen prüfen, Commit to main und Push origin. GitHub Pages stellt die Web-App für Nikolas bereit. Keine Supabase-Migration.
 3. Actions → Android-Testversion → Run workflow → main. Nach erfolgreichem Lauf unter Artifacts das Paket CalfManager-Android-Test herunterladen, entpacken und app-debug.apk öffnen.

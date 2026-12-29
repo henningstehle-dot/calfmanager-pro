@@ -17,7 +17,7 @@ const previousOutput = join(workspace, '3.8.7');
 const output = join(workspace, '3.8.8');
 const base = '/calfmanager-pro/';
 const oldCache = 'calfmanager-shell-v3-8-7';
-const currentCache = 'calfmanager-shell-v3-8-8';
+const currentCache = 'calfmanager-shell-v3-8-8-r2';
 const mobile = { viewport: { width: 1024, height: 768 }, isMobile: true, hasTouch: true };
 const contentTypes = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png',

@@ -743,7 +743,8 @@ try {
         const search=page.getByPlaceholder('Kälber suchen');
         const sort=page.getByLabel('Sortierung',{exact:true});
         await search.fill('LIST-');
-        await sort.selectOption('ear');
+        assert.equal(await sort.getByRole('button').count(),2);
+        await sort.getByRole('button',{name:'Älteste'}).click();
         assert.equal(await page.locator('.calf-status-tabs').count(),0)
         await verifyFits(page);
         if(device===mobile){
@@ -776,11 +777,11 @@ try {
         await search.fill('Archiv');
         await page.getByRole('button',{name:'Aktive Kälber',exact:true}).first().click();
         assert.equal(await search.inputValue(),'LIST-');
-        assert.equal(await sort.inputValue(),'ear');
+        assert.equal(await sort.locator('[aria-pressed=true]').innerText(),'Älteste');
         assert.equal(await page.locator('.calf-status-tabs').count(),0)
         await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
         assert.equal(await search.inputValue(),'');
-        assert.equal(await sort.inputValue(),'newest');
+        assert.equal(await sort.locator('[aria-pressed=true]').innerText(),'Jüngste');
         await page.getByRole('button',{name:'Archiv und Abgänge'}).click();
         assert.equal(await search.inputValue(),'Archiv');
         console.log('Listenrückkehr und Filter OK',device.viewport.width);
@@ -1417,7 +1418,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-8'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-8-r2'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

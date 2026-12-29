@@ -1,6 +1,6 @@
 .farmer-app .manage383{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
 .farmer-app .manage383 button{font-size:.87rem;padding:6px 10px;min-height:44px}
-.farmer-app .manage383 button:only-child{margin-left:auto}
+.farmer-app .manage383 button:only-child{margin-left:0;margin-right:auto}
 .farmer-app .manager384{padding:10px}
 .manager384 .hint384{font-size:.85rem;color:#486658;margin:6px 0 12px}
 .manager384 .list384{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}

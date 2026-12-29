@@ -48,7 +48,7 @@ export function useList23(scope:string,inList:boolean,detail:string|undefined,ar
 
 export function Filters23({search,health,sort,reset}:{search:string;health:string;sort:string;reset:()=>void}){
  const healthText:Record<string,string>={green:'Gesund',yellow:'Auffällig',red:'Krank'}
- const sortText:Record<string,string>={oldest:'Älteste zuerst',ear:'Ohrmarke',name:'Name'}
+ const sortText:Record<string,string>={oldest:'Älteste zuerst'}
  if(!search.trim()&&!healthText[health]&&!sortText[sort])return null
  return <div className="filters23" role="group" aria-label="Aktive Filter und Sortierung">
   {search.trim()&&<span>Suche „{search.trim()}“</span>}
