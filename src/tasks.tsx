@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import {
   addTaskDays, dateInFarmTime, isActiveTaskCalf, maximumDailyTasks, maximumTaskDays,
-  taskCalfGroups, taskDisplayName, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
+  dailyGroups, taskCalfGroups, taskDisplayName, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
   type FarmTask, type TaskBox, type TaskCalf, type TaskCategory, type TaskTemplate,
 } from './task-model';
 import type { FarmTasks } from './use-farm-tasks';
@@ -505,18 +505,22 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
 
   if(day) {
     const places=new Map(boxes.map(box=>[box.id,box.name]));
+    const groups=dailyGroups(rows.filter(r=>r.category!=='planned'&&(r.category!=='completed'||(r.completed_on??(r.completed_at?dateInFarmTime(new Date(r.completed_at)):tasks.today))===tasks.today)))
+      .sort((a,b)=>Number(b.first.priority==='urgent')-Number(a.first.priority==='urgent')||a.first.due_date.localeCompare(b.first.due_date))
     return <div className="day388">
       {feedback && <p role={feedback.failed?'alert':'status'}>{feedback.text}</p>}
       {(['overdue','today','completed'] as const).map(key=>{
-        const items=rows.filter(r=>r.category===key && (key!=='completed'||(r.completed_on??(r.completed_at?dateInFarmTime(new Date(r.completed_at)):tasks.today))===tasks.today))
-          .sort((a,b)=>Number(b.priority==='urgent')-Number(a.priority==='urgent')||a.due_date.localeCompare(b.due_date));
+        const items=groups.filter(g=>g.first.category===key)
         const done=key==='completed';
-        const more=done?0:Math.max(0,(tasks.farmCounts?.[key]??0)-items.filter(r=>r.source==='farm').length);
+        const more=done?0:Math.max(0,(tasks.farmCounts?.[key]??0)-items.filter(r=>r.first.source==='farm').length);
         if(!items.length&&!more&&key!=='today')return null;
         return <details key={key} className={key} open={!done}>
           <summary>{{overdue:'Überfällig',today:'Heute offen',completed:'Heute erledigt'}[key]} · {items.length+more}</summary>
           {!items.length&&!more&&<p>Keine weiteren Aufgaben für heute.</p>}
-          {items.map(row=>{
+          {items.map(({members,first,finished,id})=>{
+            const renderRow=(row:FarmTask)=>{
+            const done=row.category==='completed'
+
             const place=row.source==='farm'?'Gesamter Betrieb':places.get(row.box_id??'')||'Ohne Box';
             const series=row.recurring||Number(row.treatment_days)>1||Number(row.times_per_day)>1;
             return <article key={taskKey(row)}>
@@ -529,6 +533,16 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
               {row.notes&&<small>{row.notes}</small>}
               {done&&<small>{completedLabel(row)}</small>}</div>
             </article>
+            }
+            if(members.length===1)return renderRow(first)
+            return <details key={id} className="group3810">
+              <summary><strong>{members.some(r=>r.priority==='urgent')?'Dringend · ':''}{taskDisplayName(first)}</strong>
+                <small>{[first.recurring?'↻ Serie':'Einmalig',taskSummary(first)].filter(Boolean).join(' · ')}</small>
+                <span>{finished} von {members.length} erledigt</span>
+                <progress aria-label="Gruppenfortschritt" value={finished} max={members.length}/>
+              </summary>
+              {members.map(renderRow)}
+            </details>
           })}
           {!!more&&<button className="outline" disabled={busy||tasks.loading||!tasks.online} onClick={async()=>{setBusy(true);try{await tasks.loadMore(key)}catch(e){setFeedback({failed:true,text:errorMessage(e)})}finally{setBusy(false)}}}>Weitere laden ({more})</button>}
         </details>

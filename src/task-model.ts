@@ -197,3 +197,20 @@ export function taskDisplayName(row: Pick<FarmTask, 'name' | 'is_treatment'>) {
   const duration = /\b\d+\s+Tag(?:e|en)?\b/i.exec(row.name);
   return duration ? row.name.slice(0, duration.index + duration[0].length).trim() : row.name;
 }
+
+// Each occurrence of a group has its own progress, even after a box change.
+export function dailyGroups(rows:FarmTask[]) {
+  const groups=new Map<string,FarmTask[]>()
+  for(const row of rows){
+    const key=row.source==='assignment'&&row.group_id
+      ? JSON.stringify([row.group_id,row.due_date,row.occurrence,row.name,row.is_treatment])
+      : taskKey(row)
+    const members=groups.get(key)??[]
+    members.push(row)
+    groups.set(key,members)
+  }
+  return Array.from(groups,([id,members])=>{
+    const pending=members.filter(r=>r.category!=='completed')
+    return {id,members,finished:members.length-pending.length,first:pending[0]??members[0]}
+  })
+}

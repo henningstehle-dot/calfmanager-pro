@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  addTaskDays, cachedLegacyTasks, countDueTasks, dateInFarmTime,
+  dailyGroups, addTaskDays, cachedLegacyTasks, countDueTasks, dateInFarmTime,
   taskCalfGroups, taskDisplayName, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
 } from '../src/task-model.ts';
 
@@ -94,3 +94,12 @@ test('treatment display keeps duration but does not modify original task', () =>
  assert.equal(taskDisplayName({...row,is_treatment:false}),row.name);
  assert.equal(taskDisplayName({name:'Holacour',is_treatment:true}),'Holacour');
 });
+
+test('day groups preserve progress across pens and separate rounds and different groups',()=>{
+ const groups=dailyGroups([row({category:'completed'}),row({assignment_id:'b',calf_id:'b',box_id:'east'}),row({occurrence:2}),row({group_id:'other'})])
+ assert.equal(groups.length,3)
+ assert.equal(groups[0].members.length,2)
+ assert.equal(groups[0].finished,1)
+ assert.equal(groups[0].first.calf_id,'b')
+ assert.equal(dailyGroups([row({group_id:null}),row({group_id:null,assignment_id:'b'})]).length,2)
+})

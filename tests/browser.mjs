@@ -56,7 +56,51 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_DAY_ONLY){
+  if(process.env.CM_GROUP3810_ONLY){
+    state=makeFixture()
+    await withPage(browser,mobile,async page=>{
+      await login(page,app,owner)
+      await navigate(page,'Aufgaben')
+      await groupAssignment(page,'Gruppentest',initialDate)
+      await dashboard(page)
+      await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
+      const group=page.locator('.group3810')
+      await group.getByText('0 von 3 erledigt').click()
+      await group.locator('.tick388').first().click()
+      await group.getByText('1 von 3 erledigt').waitFor()
+      assert.equal(await group.locator('.tick388').count(),2)
+      await page.screenshot({path:'/tmp/group3810.png'})
+      await group.locator('.tick388').first().click()
+      await group.getByText('2 von 3 erledigt').waitFor()
+      await group.locator('.tick388').first().click()
+      await page.locator('.day388 .completed summary').first().click()
+      await group.getByText('3 von 3 erledigt').waitFor()
+      console.log('Gruppenfortschritt OK')
+    })
+    state=makeFixture()
+    state.tables.farm_boxes=boxes.map((b,i)=>({...b,name:'Gruppenbox '+(i+1),sort_order:i}))
+    state.tables.calves=state.tables.calves.map(c=>c.id===secondCalf.id?{...c,box_id:boxes[1].id}:c)
+    await withPage(browser,mobile,async page=>{
+      await login(page,app,owner)
+      await navigate(page,'Kälber')
+      await page.screenshot({path:'/tmp/order3810.png'})
+      const handles=page.locator('.herd386 .box-drag343')
+      const a=await handles.first().boundingBox(),b=await handles.nth(1).boundingBox()
+      await page.mouse.move(a.x+10,a.y+15)
+      await page.mouse.down()
+      await page.locator('.box-source344').waitFor()
+      await page.mouse.move(b.x+10,b.y+15)
+      await page.mouse.up()
+      await page.getByText('Nach Boxen geordnet').waitFor()
+      assert.equal(state.tables.calf_box_moves.length,0)
+      assert.equal(state.tables.farm_boxes[1].sort_order,0)
+      await page.getByText('Jüngste',{exact:true}).click()
+      await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click()
+      await page.locator('.calf-entry-dialog input[name=ear_tag]').waitFor()
+      assert.equal(await page.locator('.calf-entry-dialog input[type=file]').count(),0)
+      console.log('Boxenreihenfolge und Kalb anlegen OK')
+    })
+  }else if(process.env.CM_DAY_ONLY){
     for(const width of [320,390,820,1024,1366]){
       state=makeFixture()
       await withPage(browser,{...mobile,viewport:{width,height:844}},async page=>{
@@ -1030,7 +1074,7 @@ async function navigate(page, name) {
   const nav=name==='Einstellungen'?page.locator('.gear388'):page.locator('nav button:visible').filter({hasText:new RegExp('^('+name+'|'+title+')(?:$|\\s)')})
   await nav.first().click()
 
-  await page.getByRole('heading', { name, exact: true }).first().waitFor();
+  await page.getByRole('heading', { name:name==='Kälber'?/^Kälber\s*\d+/ : name, exact: true }).first().waitFor();
 }
 
 async function assertDueCount(page, count) {
@@ -1262,7 +1306,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.9', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.10', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1432,7 +1476,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-9'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-10'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

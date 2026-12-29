@@ -77,3 +77,40 @@ body .farmer-app .dashboard-primary-grid .navigation-tile .navigation-tile-name 
     gap: 8px;
   }
 }
+
+/* 3.8.10 */
+body .app.farmer-app .topbar-title .header-logo{display:block!important;flex:none;width:44px;height:44px;object-fit:contain}
+body .app.farmer-app .topbar-title>span{display:block!important;line-height:1.13}
+body .app.farmer-app .topbar-heading{display:flex;min-width:0}
+body .app.farmer-app .topbar-title{margin:0;gap:7px;min-width:0}
+@media(max-width:560px){
+ body .app.farmer-app .topbar-title{font-size:clamp(12px,3.8vw,16px);gap:4px}
+ body .app.farmer-app .topbar-title .header-logo{width:36px;height:36px}
+ body .app.farmer-app .topbar-account{flex-shrink:0}
+}
+@media(max-width:360px){
+ body .app.farmer-app .topbar{flex-wrap:wrap;justify-content:center}
+ body .app.farmer-app .topbar-heading{flex:1 0 135px}
+ body .app.farmer-app .topbar-account{margin-inline:auto!important}
+}
+body .app.farmer-app .dashboard340-grid .dashboard-metric{padding-block:9px;min-height:100px;gap:3px}
+body .app.farmer-app .dashboard-primary-grid .shortcut389{background:linear-gradient(125deg,#32865a,#0d593d);border:0}
+body .app.farmer-app .dashboard-primary-grid .shortcut389:last-child{background:linear-gradient(125deg,#608c27,#38641f)}
+body .app.farmer-app .shortcut389 :is(.navigation-tile-name,.navigation-tile-icon){color:#fff}
+.total3810{display:inline-block;margin-left:6px;vertical-align:middle;font-size:.8em}
+body .farmer-app .herd386.feed381 .row381{grid-template-columns:27% minmax(0,1fr) 25% 15%}
+body .farmer-app .herd386.feed381.calf-mobile-list .row381{grid-template-columns:32% minmax(0,1fr) 21%}
+body .farmer-app .herd386 button.box-drag343{padding:0 4px 0 0;min-width:0;min-height:44px;text-align:left;background:none;border:0;border-right:1px solid #adbfaf;border-radius:0;color:#123e2c;font:inherit;white-space:normal;line-height:1.2;overflow-wrap:anywhere;display:flex;align-items:center;gap:3px}
+.herd386 button.box-drag343 strong{min-width:0}
+.herd386 button.box-drag343 span{color:#49745c}
+.herd386 .box-drop344{outline:3px solid #408e48;outline-offset:-3px}
+.herd386 .box-source344{opacity:.62}
+.herd386 .place381{word-break:normal}
+.day388 details.group3810{border:1px solid #b6d6c6;border-radius:12px;overflow:hidden;margin-block:6px}
+.day388 .group3810 summary{background:#dff1e6;padding:12px;overflow-wrap:anywhere}
+.day388 .group3810 summary span{display:block;font-size:.9rem;margin-top:5px}
+.day388 .group3810 progress{display:block;width:100%;height:9px;accent-color:#196330;margin-top:5px}
+.day388 .group3810 article{border-radius:0}
+body .farmer-app .herd386.feed381.calf-mobile-list .row381{grid-template-columns:36% minmax(0,1fr) 21%}
+body .farmer-app .herd386 button.box-drag343 strong{font-size:.875rem;word-break:normal;overflow-wrap:break-word}
+@media(max-width:375px){body .farmer-app .herd386 button.box-drag343 span{display:none}}
