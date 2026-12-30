@@ -286,7 +286,7 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
   </dialog>;
 }
 
-export function GroupTaskButton({ tasks, calves, boxes, farmWide = false }: { farmWide?:boolean; tasks: FarmTasks; calves: TaskCalf[]; boxes: TaskBox[] }) {
+export function GroupTaskButton({ tasks, calves, boxes, onSaved, farmWide = false }: { onSaved?:()=>void; farmWide?:boolean; tasks: FarmTasks; calves: TaskCalf[]; boxes: TaskBox[] }) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const key='hint3812:'+tasks.scope+':'+String(farmWide);
@@ -301,7 +301,7 @@ export function GroupTaskButton({ tasks, calves, boxes, farmWide = false }: { fa
     {hint&&<p>{farmWide?'Eine Aufgabe für den ganzen Betrieb, zum Beispiel den Tränkeautomaten reinigen. Jeder im Team kann sie einmal für alle abhaken.':'Wähle ganze Boxen oder einzelne Kälber aus. Das Team kann die Aufgabe einzeln oder für die ganze Gruppe abhaken.'}</p>}
     <button className="hint3812" type="button" aria-expanded={hint} onClick={()=>setHint(!hint)}>Hinweis {hint?'schließen':'öffnen'}</button>
     {open && <TaskAssignmentForm initialFarmWide={farmWide} tasks={tasks} calves={calves} boxes={boxes} onClose={() => setOpen(false)}
-      onCreated={count => { setOpen(false); setNotice(`Aufgabe angelegt (${count} Zuordnungen).`); }}/>}
+      onCreated={count => { setOpen(false); onSaved?.(); setNotice(`Aufgabe angelegt (${count} Zuordnungen).`); }}/>}
     {notice && <span className="task-action-status" role="status">{notice}</span>}
   </section>;
 }

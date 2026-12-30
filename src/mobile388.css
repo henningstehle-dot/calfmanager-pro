@@ -237,3 +237,14 @@ body .farmer-content .dashboard-reminders:has(.links3815 button[aria-expanded=tr
 dialog.future3819{padding:18px;overflow-wrap:anywhere;max-height:85dvh;overflow-y:auto}
 dialog.future3819 button{width:100%;margin-top:8px;min-height:46px}
 dialog.future3819 h2{font-size:1.15rem}
+.taskTools3820,.menu3820 header{display:flex;align-items:center;gap:8px}
+body .taskTools3820 button,.menu3820 header button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px}
+body .taskTools3820 .primary,.menu3820 header button{padding:0;width:46px}
+dialog.menu3820{box-sizing:border-box;width:min(94vw,480px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:20px;padding:14px;background:#f2f6f1;color:#12372a}
+.menu3820::backdrop{background:rgba(7,39,26,.55)}
+.menu3820 header{justify-content:space-between;margin-bottom:12px}
+.menu3820 header h2{margin:0;font-size:1.26rem}
+.menu3820 .hub3812{gap:9px}
+body .menu3820 .hub3812 button.task-action{min-height:56px}
+.farmer-content .compact-page-actions .actions:has(.taskTools3820){display:flex;width:100%}
+.farmer-content .taskTools3820{width:100%;justify-content:space-between}

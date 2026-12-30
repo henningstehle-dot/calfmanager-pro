@@ -280,9 +280,17 @@ try {
           assert.equal(await page.locator('.day388 .tick388').count(),0)
         }
         await navigate(page,'Aufgaben')
+        await page.locator('.day388').waitFor()
+        assert.equal(await page.locator('.hub3812').count(),0)
+        await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
         await page.locator('.hub3812').waitFor()
-        assert.equal(await page.locator('.hub3812 section').count(),3)
         assert.equal(await page.locator('.hub3812 p').count(),3)
+        await verifyFits(page)
+        await page.getByLabel('Menü schließen',{exact:true}).click()
+        await page.locator('.day388').waitFor()
+        await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
+        assert.equal(await page.locator('.hub3812 section').count(),3)
+        assert.equal(await page.locator('.hub3812 p').count(),0)
         await page.screenshot({path:'/tmp/hub'+width+'.png'})
         await page.locator('.hub3812').getByText('Behandlung planen',{exact:true}).click()
         const planner=page.locator('#treatment-planner-320')
@@ -305,6 +313,7 @@ try {
         await navigate(page,'Einstellungen')
         await page.locator('.settings-hub').waitFor()
         await navigate(page,'Aufgaben')
+        await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
         assert.equal(await page.locator('.hub3812 p').count(),0)
         await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).first().click()
         const form=page.locator('.task-dialog')
@@ -1420,6 +1429,7 @@ async function verifyMobile(page, context, app) {
 
 async function groupAssignment(page, title, start, failFirst = false) {
   await navigate(page,'Aufgaben')
+  await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
   await page.getByRole('button', { name: 'Gruppenaufgabe', exact: true }).click();
   const form = page.getByRole('dialog', { name: /Aufgabe anlegen/ });
   const boxToggle = form.getByRole('button', { name: /Box Nord/ });
@@ -1458,6 +1468,7 @@ async function groupAssignment(page, title, start, failFirst = false) {
 
 async function treatmentFlow(page) {
   await navigate(page, 'Aufgaben');
+  await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
   await page.getByRole('button',{name:'Behandlung planen',exact:true}).click()
   const treatment=page.locator('#treatment-planner-320')
   await treatment.locator('.toggle381').filter({hasText:'Box Nord'}).click()
@@ -1521,7 +1532,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.19', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.20', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1691,7 +1702,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-19'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-20'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
