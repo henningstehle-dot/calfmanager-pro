@@ -176,3 +176,14 @@ body .hub3812 section:nth-child(3) button.task-action{background:linear-gradient
 #treatment-planner-320 .task-icon-button{font-size:1.55rem}
 #treatment-planner-320 summary{padding:10px 0;font-weight:700;cursor:pointer}
 #treatment-planner-320 .move-calf-list{max-height:28vh;overflow:auto}
+.day388 section.group3810{border:1px solid #bfd9ca;border-radius:12px;overflow:hidden;margin-block:7px}
+.day388 .group3810 header,.batch3814{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px;background:#def0e5;overflow-wrap:anywhere}
+body button.all3814{display:inline-flex;align-items:center;gap:5px;font-size:.88rem;min-height:44px;padding:7px 10px}
+.task-panel section.task-category>.task-category-heading,.task-panel section.task-box>.task-box-heading{cursor:default}
+.calf-entry-dialog .treatment-birth359{grid-column:1/-1;min-width:0}
+body .move382:not(.wean386) .feed381 .head382{grid-template-columns:30px minmax(0,1fr) 44px;padding-inline:4px;column-gap:4px}
+body .move382:not(.wean386) .feed381 .single381 .row381.calf382{padding-inline:4px;column-gap:4px}
+body .move382:not(.wean386) .feed381 .head382 button.toggle381{grid-template-columns:20px minmax(0,1fr) auto auto;padding-inline:0;gap:4px}
+body .move382 .head382 .toggle381>svg:first-child,body .move382 .single381 .place381>svg:first-child,body .move382 .empty382 strong>svg{display:block;width:20px;height:20px;flex-shrink:0}
+body .move382 .empty382{padding-inline-start:38px}
+body .move382 .empty382 strong{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}

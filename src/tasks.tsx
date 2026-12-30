@@ -2,7 +2,7 @@ import {groupKeys24} from './access3524'
 import {Save22,reason22,once19,explain19} from './quality3519'
 import {ask18,leave18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Check, ChevronDown, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, Plus, X, Tractor, Users } from 'lucide-react';
 import {
   addTaskDays, dateInFarmTime, isActiveTaskCalf, maximumDailyTasks, maximumTaskDays,
   dailyGroups, taskCalfGroups, taskDisplayName, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
@@ -296,9 +296,9 @@ export function GroupTaskButton({ tasks, calves, boxes, farmWide = false }: { fa
     <button type="button" className="primary task-action" disabled={!tasks.online} onClick={() => {
       setNotice('');
       setOpen(true);
-    }}><Plus size={22} aria-hidden="true"/> {farmWide?"Betriebsaufgabe":"Gruppenaufgabe"}</button>
+    }}>{farmWide?<Tractor size={22} aria-hidden="true"/>:<Users size={22} aria-hidden="true"/>} {farmWide?"Betriebsaufgabe":"Gruppenaufgabe"}</button>
     {!tasks.online&&<small>Zum Anlegen bitte online gehen.</small>}
-    {hint&&<p>{farmWide?'Eine Aufgabe für den ganzen Betrieb, zum Beispiel den Tränkeautomaten reinigen. Jeder im Team kann sie einmal für alle abhaken.':'Wähle ganze Boxen oder einzelne Kälber aus. Das Team kann die Aufgabe für jedes Kalb einzeln abhaken.'}</p>}
+    {hint&&<p>{farmWide?'Eine Aufgabe für den ganzen Betrieb, zum Beispiel den Tränkeautomaten reinigen. Jeder im Team kann sie einmal für alle abhaken.':'Wähle ganze Boxen oder einzelne Kälber aus. Das Team kann die Aufgabe einzeln oder für die ganze Gruppe abhaken.'}</p>}
     <button className="hint3812" type="button" aria-expanded={hint} onClick={()=>setHint(!hint)}>Hinweis {hint?'schließen':'öffnen'}</button>
     {open && <TaskAssignmentForm initialFarmWide={farmWide} tasks={tasks} calves={calves} boxes={boxes} onClose={() => setOpen(false)}
       onCreated={count => { setOpen(false); setNotice(`Aufgabe angelegt (${count} Zuordnungen).`); }}/>}
@@ -430,7 +430,7 @@ const categories: { key: TaskCategory; label: string; empty: string }[] = [
   { key: 'overdue', label: 'Überfällig', empty: 'Keine überfälligen Aufgaben.' },
   { key: 'today', label: 'Heute', empty: 'Keine offenen Aufgaben für heute.' },
   { key: 'planned', label: 'Geplant', empty: 'Keine geplanten Aufgaben.' },
-  { key: 'completed', label: 'Heute erledigt', empty: 'Heute sind noch keine Erledigungen erfasst.' },
+  { key: 'completed', label: 'Erledigt', empty: 'Heute sind noch keine Erledigungen erfasst.' },
 ];
 
 function occurrenceLabel(row: FarmTask) {
@@ -512,27 +512,27 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
     }
   }
 
+  const ordered=(entries:FarmTask[])=>dailyGroups(entries).sort((a,b)=>
+    a.first.due_date.localeCompare(b.first.due_date)||
+    (a.first.occurrence??1)-(b.first.occurrence??1)||
+    Number(b.first.priority==='urgent')-Number(a.first.priority==='urgent'))
+  const batch=(pending:FarmTask[])=>pending.length>1&&pending.every(r=>r.source==='assignment'&&r.group_id&&!r.is_treatment)&&
+    <button className="outline all3814" type="button" disabled={busy||!tasks.online||!tasks.available}
+      onClick={()=>void complete(pending)}><Check size={17} aria-hidden="true"/> Alle erledigen ({pending.length})</button>
   if(day) {
 
-    const groups=dailyGroups(rows.filter(r=>r.category!=='planned'&&(r.category!=='completed'||(r.completed_on??(r.completed_at?dateInFarmTime(new Date(r.completed_at)):tasks.today))===tasks.today)))
-      .sort((a,b)=>Number(b.first.priority==='urgent')-Number(a.first.priority==='urgent')||a.first.due_date.localeCompare(b.first.due_date))
+    const groups=ordered(rows.filter(r=>r.category==='today'||r.category==='overdue'))
     return <div className="day388">
       {feedback && <p role={feedback.failed?'alert':'status'}>{feedback.text}</p>}
-      {(['overdue','today','completed'] as const).map(key=>{
-        const items=groups.filter(g=>g.first.category===key)
-        const done=key==='completed';
-        const more=done?0:Math.max(0,(tasks.farmCounts?.[key]??0)-items.filter(r=>r.first.source==='farm').length);
-        if(!items.length&&!more&&key!=='today')return null;
-        return <details key={key} className={key} open={!done}>
-          <summary>{{overdue:'Überfällig',today:'Heute offen',completed:'Heute erledigt'}[key]} · {items.length+more}</summary>
-          {!items.length&&!more&&<p>Keine weiteren Aufgaben für heute.</p>}
-          {items.map(({members,first,finished,id})=>{
+      {!groups.length&&!tasks.loading&&<p>Keine offenen Aufgaben für heute.</p>}
+      {groups.map(({members,first,id})=>{
+            const key=first.category
             const renderRow=(row:FarmTask)=>{
-            const done=row.category==='completed'
+
 
             const series=row.recurring||Number(row.treatment_days)>1||Number(row.times_per_day)>1;
             return <article key={taskKey(row)}>
-              {done?<Check aria-label="Erledigt"/>:row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
+              {row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
               <button className="tick388" disabled={busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+' erledigen '+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>}
               <div><strong>{row.priority==='urgent'?'Dringend · ':''}{members.length>1?null:taskDisplayName(row)}</strong>
               {series&&members.length===1&&<span aria-label="Serie"> ↻ </span>}
@@ -543,40 +543,39 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
             </article>
             }
             if(members.length===1)return renderRow(first)
-            return <details key={id} className="group3810">
-              <summary><strong>{members.some(r=>r.priority==='urgent')?'Dringend · ':''}{taskDisplayName(first)}</strong>
-                {first.recurring&&<span aria-label="Serie">↻</span>}
-                <span>{finished} von {members.length} erledigt</span>
-                <progress aria-label="Gruppenfortschritt" value={finished} max={members.length}/>
-              </summary>
+            return <section key={id} className="group3810">
+              <header><strong>{taskDisplayName(first)}{first.recurring?' ↻':''}</strong>{batch(members)}</header>
               {members.map(renderRow)}
-            </details>
-          })}
-          {!!more&&<button className="outline" disabled={busy||tasks.loading||!tasks.online} onClick={async()=>{setBusy(true);try{await tasks.loadMore(key)}catch(e){setFeedback({failed:true,text:errorMessage(e)})}finally{setBusy(false)}}}>Weitere laden ({more})</button>}
-        </details>
+            </section>
+      })}
+      {(['overdue','today'] as const).map(key=>{
+        const more=(tasks.farmCounts?.[key]??0)-rows.filter(r=>r.category===key&&r.source==='farm').length
+        return more>0&&<button key={key} className="outline" disabled={busy||tasks.loading||!tasks.online} onClick={async()=>{setBusy(true);try{await tasks.loadMore(key)}catch(e){setFeedback({failed:true,text:errorMessage(e)})}finally{setBusy(false)}}}>Weitere laden ({more})</button>
       })}
     </div>
   }
   return <>
     {feedback && <p className={`task-feedback${feedback.failed ? ' error' : ''}`} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
     {categories.filter(c=>!visibleCategories||visibleCategories.includes(c.key)).map(category => {
-      const grouped = tasksByBox(rows.filter(row => row.category === category.key && (!recurringOnly || row.recurring === true)), boxes);
-      const count = grouped.reduce((total, box) => total + box.rows.length, 0);
+      const grouped=ordered(rows.filter(row=>row.category===category.key&&(!recurringOnly||row.recurring===true)))
+      const count=grouped.reduce((n,g)=>n+g.members.length,0)
       const loadedFarm=rows.filter(r=>r.source==='farm'&&r.category===category.key).length;
       const remaining=onOpenCalf?Math.max(0,(tasks.farmCounts?.[category.key]??loadedFarm)-loadedFarm):0;
       const due = category.key === 'today' || category.key === 'overdue';
-      return <details key={category.key} className={`task-category ${category.key}`} open={expanded||due}>
-        <summary className="task-category-heading">
-          <span>{category.label}</span><span className="count">{recurringOnly ? count : count+remaining}</span><ChevronDown size={19} aria-hidden="true"/>
-        </summary>
+      return <section key={category.key} className={`task-category ${category.key}`}>
+        <div className="task-category-heading">
+          <span>{category.label}</span><span className="count">{recurringOnly ? count : count+remaining}</span>
+        </div>
         {!count && !remaining && <p className="task-empty">{recurringOnly ? "Keine wiederkehrenden Aufgaben in dieser Kategorie." : category.empty}</p>}
-        {grouped.map(box => <details className="task-box" key={box.id} open={expanded||due}>
-          <summary className="task-box-heading">
+        {grouped.map(({id,members,first})=><div key={id}>
+          {due&&members.length>1&&first.source==='assignment'&&!first.is_treatment&&<div className="batch3814"><strong>{first.name} · {localDate(first.due_date)} {occurrenceLabel(first)}</strong>{batch(members)}</div>}
+          {tasksByBox(members,boxes).map(box => <section className="task-box" key={box.id}>
+          <div className="task-box-heading">
             <strong>{box.name}</strong><small>{box.rows.length} {box.rows.length === 1 ? 'Aufgabe' : 'Aufgaben'}</small>
-            <ChevronDown size={18} aria-hidden="true"/>
-          </summary>
+            
+          </div>
           {taskWorkGroups(box.rows).map(group => <div className="task-work-group" key={group.key}>
-            {box.id && due && group.rows.length > 1 && new Set(group.rows.map(row => row.calf_id)).size > 1 &&
+            {box.id && due && (group.rows.length<members.length||first.is_treatment) && group.rows.length > 1 && new Set(group.rows.map(row => row.calf_id)).size > 1 &&
               <div className="task-box-batch"><strong>{taskDisplayName(group.rows[0])}</strong>
                 <small>{taskSummary(group.rows[0])}</small>
                 <button className="outline task-action" type="button" disabled={busy || !tasks.online}
@@ -605,9 +604,9 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
               </div>}
             </div>)}
           </div>)}
-        </details>)}
+        </section>)}</div>)}
         {remaining>0&&<button className="outline" disabled={busy||!tasks.online||tasks.loading} onClick={async()=>{if(locked.current)return;locked.current=true;setBusy(true);try{await tasks.loadMore(category.key);}catch(e){setFeedback({text:errorMessage(e),failed:true});}finally{locked.current=false;setBusy(false);}}}>Weitere Betriebsaufgaben laden ({remaining})</button>}
-      </details>;
+      </section>;
     })}
   </>;
 }
