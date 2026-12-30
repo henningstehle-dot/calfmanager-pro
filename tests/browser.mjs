@@ -56,7 +56,50 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_GROUP3810_ONLY){
+  if(process.env.CM_AGENDA_ONLY){
+    for(const width of [390,820]){
+      state=makeFixture()
+      const next=dateOffset(initialDate,1)
+      const later=dateOffset(initialDate,3)
+      state.tables.calf_followups=[{id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,status:'open',title:'Kontrolle',due_on:initialDate}]
+      state.tables.calf_vaccinations=[{id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,vaccine_name:'Impfung',next_due_on:later}]
+      state.tables.calf_events.push({...state.tables.calf_events[0],id:crypto.randomUUID(),details:'[BEHANDLUNG:test] Testbehandlung',priority:null,due_date:next})
+      const group_id=crypto.randomUUID()
+      state.assignments=[calf,secondCalf].map(c=>({id:crypto.randomUUID(),group_id,calf_id:c.id,name:'Tränkeeimer reinigen',recurring:true,times_per_day:1,start_date:initialDate,end_date:later}))
+      await withPage(browser,{...mobile,viewport:{width,height:925}},async page=>{
+        await login(page,app,owner)
+        const panel=page.locator('.dashboard-reminders')
+        await panel.getByText('Testbehandlung').waitFor({timeout:5000})
+        assert.deepEqual(await panel.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime)),[initialDate,next,later])
+        await page.screenshot({path:'/tmp/board'+width+'.png'})
+        await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
+        const agenda=page.locator('.agenda3815')
+        await agenda.locator('.group3810').first().waitFor()
+        const dates=await agenda.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime))
+        assert.deepEqual(dates,[dateOffset(initialDate,-1),initialDate,next,next])
+        assert.equal(await agenda.locator('.group3810 time').count(),2)
+        assert.equal(await agenda.locator('.group3810 [aria-label=Serie]').count(),2)
+        assert.equal(await agenda.locator('.overdue [aria-label=Serie]').count(),0)
+        assert.equal(await agenda.locator('.group3810').last().locator('.all3814').count(),0)
+        assert.equal(await agenda.locator('.tick388:disabled').count(),3)
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/agenda'+width+'.png'})
+        await agenda.locator('.task-calf-link').first().click()
+        await page.locator('.calf-profile-tabs').getByText('Gesundheit',{exact:true}).click()
+        const health=page.locator('.health-workspace')
+        await health.getByText('Nachkontrollen',{exact:true}).click()
+        await health.getByText('Eintrag erfassen',{exact:false}).first().click()
+        const form=page.locator('.health-modal')
+        assert.equal(await form.getByLabel('Status').count(),0)
+        assert.equal(await health.locator('input[placeholder="Einträge oder Ohrmarke suchen"]').count(),0)
+        await form.getByLabel(/Anlass/).fill('Neue Kontrolle')
+        await form.getByRole('button',{name:/Speichern/i}).click()
+        await form.waitFor({state:'detached',timeout:4000})
+        assert.equal(state.tables.calf_followups.find(x=>x.title==='Neue Kontrolle').status,'open')
+        console.log('Agenda und Nachkontrollen OK',width)
+      })
+    }
+  }else if(process.env.CM_GROUP3810_ONLY){
     state=makeFixture()
     await withPage(browser,mobile,async page=>{
       await login(page,app,owner)
@@ -1351,7 +1394,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.14', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.15', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1521,7 +1564,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-14'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-15'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

@@ -187,3 +187,16 @@ body .move382:not(.wean386) .feed381 .head382 button.toggle381{grid-template-col
 body .move382 .head382 .toggle381>svg:first-child,body .move382 .single381 .place381>svg:first-child,body .move382 .empty382 strong>svg{display:block;width:20px;height:20px;flex-shrink:0}
 body .move382 .empty382{padding-inline-start:38px}
 body .move382 .empty382 strong{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.day388.agenda3815 article{background:transparent;border-radius:0;border-bottom:1px solid #dfe9e3;gap:3px;padding:7px 3px 7px 0;align-items:flex-start}
+.agenda3815 article>div{flex:1;padding-top:3px}
+.agenda3815 article strong{font-weight:600;line-height:1.28}
+.agenda3815 .date3815{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.85rem;line-height:1.25;color:#51655c;margin-top:4px}
+.agenda3815 .date3815.overdue,.dashboard-reminders time.late3815{color:#ac2928;font-weight:650}
+.agenda3815 .date3815.today{color:#12613e;font-weight:650}
+.agenda3815 .group3810 header>div{min-width:0}
+.agenda3815 .group3810 article{padding-block:0;align-items:center}
+.agenda3815 .group3810 article:last-child{border-bottom:0}
+.agenda3815 .tick388:disabled{opacity:.52}
+body .farmer-content .dashboard-reminders .links3815{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid #e1ebe4;margin-top:5px}
+body .farmer-content .dashboard-reminders .links3815 button{display:inline-flex;justify-content:center;align-items:center;min-height:40px;padding:4px 6px;width:auto;max-width:100%;border:0;background:transparent;color:#195538;font-weight:650;overflow-wrap:anywhere}
+body .farmer-content .dashboard-reminders .reminder-row342 time.late3815{color:#ac2928}

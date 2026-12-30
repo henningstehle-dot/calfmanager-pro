@@ -2,7 +2,7 @@ import {groupKeys24} from './access3524'
 import {Save22,reason22,once19,explain19} from './quality3519'
 import {ask18,leave18} from './dialog3518'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Check, ChevronDown, Plus, X, Tractor, Users } from 'lucide-react';
+import { Check, ChevronDown, Plus, X, Tractor, Users, CalendarDays, RefreshCw } from 'lucide-react';
 import {
   addTaskDays, dateInFarmTime, isActiveTaskCalf, maximumDailyTasks, maximumTaskDays,
   dailyGroups, taskCalfGroups, taskDisplayName, taskDurationDays, taskKey, tasksByBox, taskWorkGroups,
@@ -454,6 +454,17 @@ function completedLabel(row: FarmTask) {
   return [timestamp, row.completed_by_name].filter(Boolean).join(' · ');
 }
 
+const displayDate3815=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+function Due3815({row}:{row:FarmTask}){
+ const series=row.recurring===true||(row.is_treatment&&(Number(row.treatment_days)>1||Number(row.times_per_day)>1))
+ return <div className={'date3815 '+row.category}>
+  <CalendarDays size={15} aria-hidden="true"/>
+  <time dateTime={row.due_date}>{displayDate3815.format(new Date(row.due_date+'T12:00:00Z'))}</time>
+  {series&&<RefreshCw size={15} role="img" aria-label="Serie"/>}
+  {Number(row.times_per_day)>1&&<span>{occurrenceLabel(row)}</span>}
+ </div>
+}
+
 function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expanded, recurringOnly }: {
   day?: boolean;
   visibleCategories?: TaskCategory[];
@@ -521,34 +532,30 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
       onClick={()=>void complete(pending)}><Check size={17} aria-hidden="true"/> Alle erledigen ({pending.length})</button>
   if(day) {
 
-    const groups=ordered(rows.filter(r=>r.category==='today'||r.category==='overdue'))
-    return <div className="day388">
+    const groups=ordered(rows.filter(r=>r.category!=='completed'))
+    return <div className="day388 agenda3815">
       {feedback && <p role={feedback.failed?'alert':'status'}>{feedback.text}</p>}
-      {!groups.length&&!tasks.loading&&<p>Keine offenen Aufgaben für heute.</p>}
+      {!groups.length&&!tasks.loading&&<p>Keine offenen Aufgaben.</p>}
       {groups.map(({members,first,id})=>{
-            const key=first.category
-            const renderRow=(row:FarmTask)=>{
-
-
-            const series=row.recurring||Number(row.treatment_days)>1||Number(row.times_per_day)>1;
-            return <article key={taskKey(row)}>
-              {row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
-              <button className="tick388" disabled={busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+' erledigen '+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>}
-              <div><strong>{row.priority==='urgent'?'Dringend · ':''}{members.length>1?null:taskDisplayName(row)}</strong>
-              {series&&members.length===1&&<span aria-label="Serie"> ↻ </span>}
-              {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}
-              {(key==='overdue'||Number(row.times_per_day)>1)&&<small>{key==='overdue'?localDate(row.due_date):''} {Number(row.times_per_day)>1?occurrenceLabel(row):''}</small>}
-              {row.is_treatment&&<small>{taskSummary(row)} {row.name!==taskDisplayName(row)?row.name:''}</small>}
-              {row.notes&&<small>{row.notes}</small>}</div>
-            </article>
-            }
-            if(members.length===1)return renderRow(first)
-            return <section key={id} className="group3810">
-              <header><strong>{taskDisplayName(first)}{first.recurring?' ↻':''}</strong>{batch(members)}</header>
-              {members.map(renderRow)}
-            </section>
+        const planned=first.category==='planned'
+        const renderRow=(row:FarmTask)=><article key={taskKey(row)}>
+          {row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
+           <button className="tick388" disabled={planned||busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+(planned?' geplant ':' erledigen ')+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>}
+          <div>
+            {members.length===1&&<strong>{row.priority==='urgent'?'Dringend · ':''}{taskDisplayName(row)}</strong>}
+            {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}
+            {members.length===1&&<Due3815 row={row}/>}
+            {row.is_treatment&&<small>{row.treatment_day&&row.treatment_days?'Behandlungstag '+row.treatment_day+'/'+row.treatment_days+' ':''}{row.name!==taskDisplayName(row)?row.name:''}</small>}
+            {row.notes&&<small>{row.notes}</small>}
+          </div>
+        </article>
+        if(members.length===1)return renderRow(first)
+        return <section key={id} className="group3810">
+          <header><div><strong>{first.priority==='urgent'?'Dringend · ':''}{taskDisplayName(first)}</strong><Due3815 row={first}/></div>{!planned&&batch(members)}</header>
+          {members.map(renderRow)}
+        </section>
       })}
-      {(['overdue','today'] as const).map(key=>{
+      {(['overdue','today','planned'] as const).map(key=>{
         const more=(tasks.farmCounts?.[key]??0)-rows.filter(r=>r.category===key&&r.source==='farm').length
         return more>0&&<button key={key} className="outline" disabled={busy||tasks.loading||!tasks.online} onClick={async()=>{setBusy(true);try{await tasks.loadMore(key)}catch(e){setFeedback({failed:true,text:errorMessage(e)})}finally{setBusy(false)}}}>Weitere laden ({more})</button>
       })}
