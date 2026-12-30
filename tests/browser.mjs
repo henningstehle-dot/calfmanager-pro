@@ -56,7 +56,47 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_REPORT3822_ONLY){
+  if(process.env.CM_RECOVER3823_ONLY){
+    for(const width of [320,390,820]){
+      state=makeFixture()
+      const entry={id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,status:'in_treatment',onset_date:dateOffset(initialDate,-3),diagnosis:'Testfall',notes:'Notiz bleibt'}
+      state.tables.calf_health_cases.push(entry,{...entry,id:crypto.randomUUID(),diagnosis:'Anderer Fall',status:'open'})
+      state.tables.calf_followups.push({id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,health_case_id:entry.id,due_on:dateOffset(initialDate,1),status:'open',title:'Testkontrolle'})
+      await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
+        page.setDefaultTimeout(6000)
+        await login(page,app,owner)
+        await navigate(page,'Kälber')
+        await page.getByRole('button',{name:calf.ear_tag,exact:true}).first().click()
+        await page.locator('.calf-profile-tabs').getByText('Gesundheit',{exact:true}).click()
+        const row=page.locator('.health-row').filter({hasText:'Testfall'})
+        const action=row.getByText('Gesund melden',{exact:true})
+        await action.click()
+        const modal=page.locator('dialog.recover3823')
+        await modal.getByText('Abbrechen').click()
+        assert.equal(entry.status,'in_treatment')
+        await action.click()
+        const submit=modal.getByRole('button',{name:'Gesund melden'})
+        for(const offset of [-4,1]){
+          await modal.locator('input').fill(dateOffset(initialDate,offset))
+          assert.ok(await submit.isDisabled())
+        }
+        await modal.locator('input').fill(dateOffset(initialDate,-1))
+        await verifyFits(page)
+        await submit.click()
+        await row.getByText(/Genesen am/).waitFor()
+        await row.locator('summary').click()
+        await row.getByText(/Testkontrolle/).waitFor()
+        await verifyFits(page)
+        assert.equal(state.tables.calf_health_cases[0].resolved_on,dateOffset(initialDate,-1))
+        assert.equal(state.tables.calf_health_cases[0].notes,'Notiz bleibt')
+        assert.equal(state.tables.calf_health_cases[1].status,'open')
+        assert.equal(state.tables.calf_followups[0].status,'open')
+        assert.equal(await action.count(),0)
+        console.log('Gesundmeldung OK',width)
+      })
+    }
+  }else if(process.env.CM_REPORT3822_ONLY){
+
     for(const width of [320,390,820]){
       state=makeFixture()
       state.catalog=[{code:'flu',label:'Kälbergrippe',revision:2,steps:[{kind:'task',name:'Beobachten',offset:1,days:2,runs:1}]},{code:'other',label:'Sonstiges',steps:[],revision:0}]
@@ -1600,7 +1640,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.22', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.23', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1770,7 +1810,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-22'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-23'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
