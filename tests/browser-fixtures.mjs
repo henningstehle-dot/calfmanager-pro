@@ -139,6 +139,12 @@ function taskRows(state, calfId) {
     const row = state.tables.calves.find(c => c.id === calfId);
     return { calf_id: calfId, ear_tag: row.ear_tag, box_id: row.box_id, ...task };
   }
+  for (const v of state.tables.calf_vaccinations) {
+    if (!v.next_due_on || (calfId && calfId!==v.calf_id)) continue;
+    rows.push(makeRow({source:'vaccination',event_id:v.id,name:'Folgeimpfung: '+v.vaccine_name,
+      due_date:v.next_due_on,category:v.next_due_on>state.today?'planned':v.next_due_on===state.today?'today':'overdue',
+      is_treatment:false,can_end:false},v.calf_id));
+  }
   for (const task of state.assignments) {
     const row = state.tables.calves.find(c => c.id === task.calf_id);
     const nextDate = task.start_date > state.today ? task.start_date : dateOffset(state.today, 1);
@@ -348,6 +354,13 @@ export async function mockApi(request, response, state) {
         const key=c=>[c.completed_at,c.order_id,c.due_date,String(c.occurrence).padStart(2,'0')].join('|');
         const before=requestBody.p_before?key({completed_at:requestBody.p_before,order_id:requestBody.p_order,due_date:requestBody.p_due,occurrence:requestBody.p_occurrence}):null;
         return json(200,state.workDone.filter(c=>state.workOrders.some(a=>a.id===c.order_id&&a.p_farm_id===requestBody.p_farm_id)&&(!before||key(c)<before)).sort((a,b)=>key(b).localeCompare(key(a))).slice(0,200).map(c=>({...c,name:state.workOrders.find(a=>a.id===c.order_id).p_name})));
+      }
+      case 'finish_vaccine_reminder_3817': {
+        const a=requestBody;
+        const v=state.tables.calf_vaccinations.find(v=>v.farm_id===a.p_farm&&v.calf_id===a.p_calf&&v.id===a.p_event&&v.next_due_on===a.p_due&&a.p_due<=state.today&&a.p_title==='Folgeimpfung: '+v.vaccine_name);
+        if(!v)return json(200,0);
+        v.next_due_on=null;
+        return json(200,1);
       }
       case 'list_farm_tasks_322': return json(200, { today: state.today, rows: requestBody.p_farm_id === farm.id ? taskRows(state) : [] });
       case 'list_calf_task_history_322': return json(200, taskRows(state, requestBody.p_calf_id));

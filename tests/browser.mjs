@@ -90,7 +90,7 @@ try {
       const next=dateOffset(initialDate,1)
       const later=dateOffset(initialDate,3)
       state.tables.calf_followups=[{id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,status:'open',title:'Kontrolle',due_on:initialDate}]
-      state.tables.calf_vaccinations=[{id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,vaccine_name:'Impfung',next_due_on:later}]
+      state.tables.calf_vaccinations=[{id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,vaccine_name:'Mira',next_due_on:initialDate}]
       state.tables.calf_events.push({...state.tables.calf_events[0],id:crypto.randomUUID(),details:'[BEHANDLUNG:test] Testbehandlung',priority:null,due_date:next})
       const group_id=crypto.randomUUID()
       state.assignments=[calf,secondCalf].map(c=>({id:crypto.randomUUID(),group_id,calf_id:c.id,name:'Tränkeeimer reinigen',recurring:true,times_per_day:1,start_date:initialDate,end_date:later}))
@@ -98,11 +98,18 @@ try {
         await login(page,app,owner)
         const panel=page.locator('.dashboard-reminders')
         await panel.getByText('Testbehandlung').waitFor({timeout:5000})
-        assert.deepEqual(await panel.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime)),[initialDate,next,later])
+        assert.deepEqual(await panel.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime)),[initialDate,initialDate,next])
         await page.screenshot({path:'/tmp/board'+width+'.png'})
         await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
         const agenda=page.locator('.agenda3815')
         await agenda.locator('.group3810').first().waitFor()
+        const vaccine=agenda.locator('article').filter({hasText:'Folgeimpfung: Mira'})
+        await vaccine.locator('.task-calf-link').waitFor({timeout:4000})
+        assert.equal(await vaccine.getByText('Kalb öffnen').count(),0)
+        await vaccine.locator('.tick388').click()
+        await agenda.getByText(/Aufgabe abgehakt/).waitFor({timeout:4000})
+        await vaccine.waitFor({state:'detached',timeout:4000})
+        assert.equal(state.tables.calf_vaccinations[0].next_due_on,null)
         const colors=await agenda.locator('time').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el.closest('header,article')).backgroundColor))
         assert.deepEqual(colors,['rgb(255, 255, 255)','rgb(227, 243, 233)','rgb(255, 255, 255)','rgb(255, 255, 255)'])
         const dates=await agenda.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime))
@@ -1436,7 +1443,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.16', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.17', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1606,7 +1613,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-16'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-17'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

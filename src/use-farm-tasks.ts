@@ -176,6 +176,22 @@ export function useFarmTasks(
 
   async function complete(rows: FarmTask[]) {
     const { db, farmId } = assertWrite();
+    if (rows.some(row => row.source === 'vaccination')) {
+      const row = rows[0];
+      if (rows.length !== 1 || !row.event_id || !['today','overdue'].includes(row.category))
+        throw new Error('Nur fällige Folgeimpfungen einzeln abhaken.');
+      const {data,error} = await db.rpc('finish_vaccine_reminder_3817', {
+        p_farm: farmId, p_calf: row.calf_id, p_event: row.event_id,
+        p_due: row.due_date, p_title: row.name,
+      });
+      if (error) throw new Error(taskError(error));
+      if (data !== 1) {
+        recordChange();
+        throw new Error('Termin inzwischen geändert oder bereits erledigt. Bitte die Liste prüfen.');
+      }
+      recordChange(item => taskKey(item) !== taskKey(row));
+      return 1;
+    }
     if (rows.some(row => row.source === 'farm')) {
       if (rows.length !== 1) throw new Error('Betriebsaufgaben einzeln bestätigen.');
       const row = rows[0];

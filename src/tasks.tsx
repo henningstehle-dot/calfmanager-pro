@@ -496,7 +496,7 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
     setFeedback(undefined);
     try {
       const count = await tasks.complete(items);
-      setFeedback({ failed: false, text: count ? `${count === 1 ? 'Durchführung' : `${count} Durchführungen`} erledigt.` : 'Die Aufgabenliste wurde aktualisiert.' });
+      setFeedback({ failed: false, text: first.source === 'vaccination' ? 'Aufgabe abgehakt. Impfung separat im Profil dokumentieren.' : count ? `${count === 1 ? 'Durchführung' : `${count} Durchführungen`} erledigt.` : 'Die Aufgabenliste wurde aktualisiert.' });
     } catch (error) {
       setFeedback({ failed: true, text: `Erledigung konnte nicht gespeichert werden. ${errorMessage(error)}` });
       void tasks.refresh();
@@ -542,8 +542,7 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
       {groups.map(({members,first,id})=>{
         const planned=first.category==='planned'
         const renderRow=(row:FarmTask)=><article key={taskKey(row)} className={colors.get(row.due_date)}>
-          {row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
-           <button className="tick388" disabled={planned||busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+(planned?' geplant ':' erledigen ')+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>}
+           <button className="tick388" disabled={planned||busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+(planned?' geplant ':' erledigen ')+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>
           <div>
             {members.length===1&&<strong>{row.priority==='urgent'?'Dringend · ':''}{taskDisplayName(row)}</strong>}
             {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}
@@ -603,9 +602,8 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
                 {row.category === 'completed' && completedLabel(row) && <small>{completedLabel(row)}</small>}
               </div>
               {row.category !== 'completed' && <div className="task-work-actions">
-                {due && (row.source === 'vaccination'
-                  ? onOpenCalf && <button className="outline task-action" type="button" onClick={() => onOpenCalf(row.calf_id)}>Kalb öffnen</button>
-                  : <button className="primary task-action" type="button" disabled={busy || !tasks.online}
+                {due && (
+                  <button className="primary task-action" type="button" disabled={busy || !tasks.online}
                     aria-label={`${row.name} für ${row.ear_tag} erledigen${occurrenceLabel(row) ? `, ${occurrenceLabel(row)}` : ''}`}
                     onClick={() => void complete([row])}><Check size={17} aria-hidden="true"/> Erledigen</button>)}
                 {row.can_end && <button className="outline task-action" type="button" disabled={busy || !tasks.online}
