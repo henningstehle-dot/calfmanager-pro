@@ -84,6 +84,40 @@ try {
         console.log('Anlage und Auswahl OK',width)
       })
     }
+  }else if(process.env.CM_FUTURE3819_ONLY){
+    for(const width of [390,820]){
+      state=makeFixture()
+      const group_id=crypto.randomUUID(),next=dateOffset(initialDate,1)
+      state.assignments=[calf,secondCalf,unboxedCalf].map(c=>({id:crypto.randomUUID(),group_id,calf_id:c.id,name:'Zweite Impfung',recurring:true,times_per_day:1,start_date:next,end_date:dateOffset(next,3)}))
+      state.tables.calf_followups=Array.from({length:35},(_,i)=>({id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,status:'open',title:'Kontrolle '+i,due_on:initialDate}))
+      await withPage(browser,{...mobile,viewport:{width,height:844}},async page=>{
+        await login(page,app,owner)
+        await page.locator('.links3815 [aria-expanded]').click({timeout:5000})
+        await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
+        const top=page.locator('.top19')
+        await top.waitFor({timeout:5000})
+        const r=await top.boundingBox()
+        assert.ok(Math.abs(r.x+r.width/2-width/2)<2)
+        const less=page.getByText('Weniger',{exact:true})
+        assert.ok(await less.evaluate(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}))
+        await less.click({timeout:3000})
+        await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
+        const g=page.locator('.group3810')
+        await g.locator('[aria-expanded]').click({timeout:5000})
+        await g.locator('.tick388').first().click()
+        await page.locator('.future3819').getByText('Abbrechen').click()
+        assert.equal(await g.locator('.tick388').count(),3)
+        await g.locator('.tick388').first().click()
+        await page.locator('.future3819').getByText('Entfällt',{exact:true}).click()
+        await g.getByText('Alle bearbeiten (2)').click({timeout:4000})
+        assert.equal(state.completions.size,0)
+        await page.locator('.future3819').getByText('Vorzeitig erledigt').click()
+        await g.waitFor({state:'detached',timeout:5000})
+        assert.equal(state.completions.size,2)
+        assert.equal(state.skipped.size,1)
+        console.log('Future OK',width)
+      })
+    }
   }else if(process.env.CM_PLAN3818_ONLY){
     for(const width of [320,390,820]){
       state=makeFixture()
@@ -158,8 +192,8 @@ try {
         assert.equal(await agenda.locator('.group3810 time').count(),2)
         assert.equal(await agenda.locator('.group3810 [aria-label=Serie]').count(),2)
         assert.equal(await agenda.locator('.overdue [aria-label=Serie]').count(),0)
-        assert.equal(await agenda.locator('.group3810').last().locator('.all3814').count(),0)
-        assert.equal(await agenda.locator('.tick388:disabled').count(),3)
+        assert.equal(await agenda.locator('.group3810').last().locator('.all3814').count(),1)
+        assert.equal(await agenda.locator('.tick388:disabled').count(),0)
         await verifyFits(page)
         await page.screenshot({path:'/tmp/agenda'+width+'.png'})
         await agenda.locator('.task-calf-link').first().click()
@@ -193,6 +227,8 @@ try {
       await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
       const group=page.locator('.group3810')
       await group.getByText('Alle erledigen (3)').waitFor()
+      assert.equal(await group.locator('article').count(),0)
+      await group.locator('[aria-expanded]').click()
       assert.equal(await page.locator('.day388 details').count(),0)
       await group.locator('.tick388').first().click()
       await group.getByText('Alle erledigen (2)').waitFor()
@@ -1485,7 +1521,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.18', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.19', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1655,7 +1691,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-18'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-19'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

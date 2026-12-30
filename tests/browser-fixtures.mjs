@@ -186,17 +186,17 @@ function taskRows(state, calfId) {
       is_treatment: isTreatment, can_end: !completion,
     }, row.id));
   }
-  return calfId ? rows.filter(row => row.calf_id === calfId && row.completed_at) : rows;
+  return (calfId ? rows.filter(row => row.calf_id === calfId && row.completed_at) : rows).filter(r=>!state.skipped?.has(completionKey(r)));
 }
 
-function completeTasks(state, items, user) {
+function completeTasks(state, items, user,early=false) {
   const rows = taskRows(state);
   let count = 0;
   for (const item of items) {
     const key = completionKey(item);
     if (state.completions.has(key)) continue;
     const row = rows.find(task => completionKey(task) === key);
-    assert.ok(row && ['today', 'overdue'].includes(row.category), 'completion must identify a due row');
+    assert.ok(row && (early||['today', 'overdue'].includes(row.category)), 'completion must identify a due row');
     const completedAt = `${state.today}T09:15:00Z`;
     state.completions.set(key, { completed_at: completedAt, completed_on: state.today,
       completed_by: user.id, completed_by_name: `${user.user_metadata.first_name} Test` });
@@ -372,6 +372,13 @@ export async function mockApi(request, response, state) {
         }
         return json(200, assignTasks(state, requestBody));
       }
+      case 'resolve_tasks_3819':
+        if(requestBody.p_skip){
+          state.skipped??=new Set()
+          for(const r of requestBody.p_tasks)state.skipped.add(completionKey(r))
+          return json(200,requestBody.p_tasks.length)
+        }
+        return json(200,completeTasks(state,requestBody.p_tasks,user,true))
       case 'complete_farm_tasks_322': {
         if (user === owner && state.delayOwnerCompletion) await state.delayOwnerCompletion;
         return json(200, completeTasks(state, requestBody.p_tasks, user));

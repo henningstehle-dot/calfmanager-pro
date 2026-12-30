@@ -465,6 +465,34 @@ function Due3815({row}:{row:FarmTask}){
  </div>
 }
 
+function decideFuture3819(items:FarmTask[]):Promise<string>{
+  const row=items[0]
+  const dialog=document.createElement('dialog')
+  dialog.className='confirm18 future3819'
+  dialog.setAttribute('aria-label','Künftiger Termin')
+  const title=document.createElement('h2')
+  title.textContent=localDate(row.due_date)+' · '+row.name
+  const body=document.createElement('p')
+  body.textContent=(items.length>1?pluralCalves(items.length):row.ear_tag)+' · Nur dieser Termin. Weitere Termine bleiben bestehen.'
+  if(row.is_treatment)body.textContent+=' Nur tatsächlich verabreichte Gaben als erledigt bestätigen.'
+  if(row.source==='vaccination')body.textContent+=' Die Impfung separat im Profil dokumentieren.'
+  dialog.append(title,body)
+  return new Promise(resolve=>{
+    for(const [key,text] of [['done','Vorzeitig erledigt'],['skip','Entfällt'],['cancel','Abbrechen']]){
+      const button=document.createElement('button')
+      button.type='button'
+      button.className=key==='done'?'primary':'outline'
+      button.autofocus=key==='cancel'
+      button.textContent=text
+      button.onclick=()=>dialog.close(key)
+      dialog.append(button)
+    }
+    dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue)}
+    document.body.append(dialog)
+    dialog.showModal()
+  })
+}
+
 function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expanded, recurringOnly }: {
   day?: boolean;
   visibleCategories?: TaskCategory[];
@@ -483,21 +511,25 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
   async function complete(items: FarmTask[]) {
     if (locked.current) return;
     const first = items[0];
-    if (items.length > 1) {
+    const future=first.category==='planned'
+    const choice=future?await decideFuture3819(items):'done'
+    if(choice!=='done'&&choice!=='skip')return
+    const skip=choice==='skip'
+    if (!skip && items.length > 1 && (!future||first.is_treatment)) {
       const scope = [first.name, taskSummary(first)].filter(Boolean).join(' · ');
       const question = first.is_treatment
         ? `${scope} bei ${pluralCalves(items.length)} tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.`
         : `${scope} für ${pluralCalves(items.length)} als erledigt bestätigen?`;
       if (!await ask18(question)) return;
-    } else if (first.is_treatment && !await ask18('Arzneimittel tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.')) {
+    } else if (!skip && first.is_treatment && !await ask18('Arzneimittel tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.')) {
       return;
     }
     locked.current = true;
     setBusy(true);
     setFeedback(undefined);
     try {
-      const count = await tasks.complete(items);
-      setFeedback({ failed: false, text: first.source === 'vaccination' ? 'Aufgabe abgehakt. Impfung separat im Profil dokumentieren.' : count ? `${count === 1 ? 'Durchführung' : `${count} Durchführungen`} erledigt.` : 'Die Aufgabenliste wurde aktualisiert.' });
+      const count = await tasks.complete(items,skip);
+      setFeedback({ failed: false, text: skip ? (count ? 'Termin entfällt. Keine Durchführung erfasst.' : 'Liste aktualisiert.') : first.source === 'vaccination' ? 'Aufgabe abgehakt. Impfung separat im Profil dokumentieren.' : count ? `${count === 1 ? 'Durchführung' : `${count} Durchführungen`} erledigt.` : 'Die Aufgabenliste wurde aktualisiert.' });
     } catch (error) {
       setFeedback({ failed: true, text: `Erledigung konnte nicht gespeichert werden. ${errorMessage(error)}` });
       void tasks.refresh();
@@ -531,7 +563,7 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
   const batch=(pending:FarmTask[])=>pending.length>1&&(pending.every(r=>r.source==='assignment'&&r.group_id&&!r.is_treatment)||
     (pending.every(r=>r.source==='legacy'&&r.is_treatment&&r.treatment_batch&&r.event_id)&&new Set(pending.map(r=>r.calf_id)).size===pending.length))&&
     <button className="outline all3814" type="button" disabled={busy||!tasks.online||!tasks.available}
-      onClick={()=>void complete(pending)}><Check size={17} aria-hidden="true"/> Alle erledigen ({pending.length})</button>
+      onClick={()=>void complete(pending)}><Check size={17} aria-hidden="true"/> {pending[0].category==='planned'?'Alle bearbeiten':'Alle erledigen'} ({pending.length})</button>
   if(day) {
 
     const groups=ordered(rows.filter(r=>r.category!=='completed'))
@@ -544,7 +576,7 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
       {groups.map(({members,first,id})=>{
         const planned=first.category==='planned'
         const renderRow=(row:FarmTask)=><article key={taskKey(row)} className={colors.get(row.due_date)}>
-           <button className="tick388" disabled={planned||busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+(planned?' geplant ':' erledigen ')+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>
+           <button className="tick388" disabled={busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+(planned?' geplant ':' erledigen ')+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>
           <div>
             {members.length===1&&<strong>{row.priority==='urgent'?'Dringend · ':''}{taskDisplayName(row)}</strong>}
             {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}
@@ -554,19 +586,15 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
           </div>
         </article>
         if(members.length===1)return renderRow(first)
-        if(first.is_treatment&&first.treatment_batch){
+        {
           const open=unfolded.includes(id)
           return <section key={id} className={"plan3818 group3810 "+colors.get(first.due_date)}>
             <header><button type="button" aria-expanded={open} onClick={()=>setUnfolded(old=>open?old.filter(x=>x!==id):[...old,id])}>
-              <div><strong>{first.name}</strong><div>{pluralCalves(members.length)}</div><Due3815 row={first}/></div><ChevronDown size={20}/>
-            </button>{!planned&&batch(members)}</header>
+              <div><strong>{first.priority==='urgent'?'Dringend · ':''}{first.name}</strong><div>{pluralCalves(members.length)}</div><Due3815 row={first}/></div><ChevronDown size={20}/>
+            </button>{batch(members)}</header>
             {open&&members.map(renderRow)}
           </section>
         }
-        return <section key={id} className={"group3810 "+colors.get(first.due_date)}>
-          <header><div><strong>{first.priority==='urgent'?'Dringend · ':''}{taskDisplayName(first)}</strong><Due3815 row={first}/></div>{!planned&&batch(members)}</header>
-          {members.map(renderRow)}
-        </section>
       })}
       {(['overdue','today','planned'] as const).map(key=>{
         const more=(tasks.farmCounts?.[key]??0)-rows.filter(r=>r.category===key&&r.source==='farm').length
@@ -581,14 +609,14 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
       const count=grouped.reduce((n,g)=>n+g.members.length,0)
       const loadedFarm=rows.filter(r=>r.source==='farm'&&r.category===category.key).length;
       const remaining=onOpenCalf?Math.max(0,(tasks.farmCounts?.[category.key]??loadedFarm)-loadedFarm):0;
-      const due = category.key === 'today' || category.key === 'overdue';
+      const due = category.key !== 'completed';
       return <section key={category.key} className={`task-category ${category.key}`}>
         <div className="task-category-heading">
           <span>{category.label}</span><span className="count">{recurringOnly ? count : count+remaining}</span>
         </div>
         {!count && !remaining && <p className="task-empty">{recurringOnly ? "Keine wiederkehrenden Aufgaben in dieser Kategorie." : category.empty}</p>}
         {grouped.map(({id,members,first})=><div key={id}>
-          {due&&members.length>1&&first.source==='assignment'&&!first.is_treatment&&<div className="batch3814"><strong>{first.name} · {localDate(first.due_date)} {occurrenceLabel(first)}</strong>{batch(members)}</div>}
+          {due&&members.length>1&&(first.source==='assignment'||first.treatment_batch)&&<div className="batch3814"><strong>{first.name} · {localDate(first.due_date)} {occurrenceLabel(first)}</strong>{batch(members)}</div>}
           {tasksByBox(members,boxes).map(box => <section className="task-box" key={box.id}>
           <div className="task-box-heading">
             <strong>{box.name}</strong><small>{box.rows.length} {box.rows.length === 1 ? 'Aufgabe' : 'Aufgaben'}</small>
@@ -615,8 +643,8 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
               {row.category !== 'completed' && <div className="task-work-actions">
                 {due && (
                   <button className="primary task-action" type="button" disabled={busy || !tasks.online}
-                    aria-label={`${row.name} für ${row.ear_tag} erledigen${occurrenceLabel(row) ? `, ${occurrenceLabel(row)}` : ''}`}
-                    onClick={() => void complete([row])}><Check size={17} aria-hidden="true"/> Erledigen</button>)}
+                    aria-label={`${row.name} für ${row.ear_tag} ${row.category==="planned"?"Termin bearbeiten":"erledigen"}${occurrenceLabel(row) ? `, ${occurrenceLabel(row)}` : ''}`}
+                    onClick={() => void complete([row])}><Check size={17} aria-hidden="true"/> {row.category==="planned"?"Termin bearbeiten":"Erledigen"}</button>)}
                 {row.can_end && <button className="outline task-action" type="button" disabled={busy || !tasks.online}
                   aria-label={`Aufgabe beenden: ${row.name} für ${row.ear_tag}`}
                   onClick={() => void end(row)}>Aufgabe beenden</button>}

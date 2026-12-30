@@ -232,3 +232,8 @@ body .milk-planner .feed381 :is(.single381 .place381,.box381 button.toggle381){c
 @media(max-width:410px){
  #treatment-planner-320 .treatment-fields359 .form-grid>label:has([name=treatment_start]){grid-column:1/-1}
 }
+body .app button.top19{left:calc(50% - 23px);right:auto}
+body .farmer-content .dashboard-reminders:has(.links3815 button[aria-expanded=true]){margin-bottom:76px}
+dialog.future3819{padding:18px;overflow-wrap:anywhere;max-height:85dvh;overflow-y:auto}
+dialog.future3819 button{width:100%;margin-top:8px;min-height:46px}
+dialog.future3819 h2{font-size:1.15rem}

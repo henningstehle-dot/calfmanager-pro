@@ -102,6 +102,7 @@ type LegacyTaskEvent = {
   details: string;
   event_date: string;
   due_date?: string | null;
+  task_ended_at_322?: string | null;
   task_status?: string | null;
   priority?: string | null;
 };
@@ -111,7 +112,7 @@ export function cachedLegacyTasks(events: LegacyTaskEvent[], calves: TaskCalf[],
   const active = new Map(calves.filter(isActiveTaskCalf).map(calf => [calf.id, calf]));
   return events.flatMap(event => {
     const calf = active.get(event.calf_id);
-    if (!calf || event.kind !== 'task' || ['done', 'cancelled', 'canceled', 'ended'].includes(event.task_status ?? '')) return [];
+    if (!calf || event.task_ended_at_322 || event.kind !== 'task' || ['done', 'cancelled', 'canceled', 'ended'].includes(event.task_status ?? '')) return [];
     const date = event.due_date || event.event_date;
     return [{
       source: 'legacy', assignment_id: null, event_id: event.id, group_id: null,

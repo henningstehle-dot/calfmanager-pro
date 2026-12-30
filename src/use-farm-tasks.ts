@@ -174,13 +174,15 @@ export function useFarmTasks(
     return Number(data);
   }
 
-  async function complete(rows: FarmTask[]) {
+  async function complete(rows: FarmTask[],skip=false) {
+    const future=rows[0].category==='planned'
+    const options=future?{p_skip:skip}:{}
     const { db, farmId } = assertWrite();
     if (rows.some(row => row.source === 'vaccination')) {
       const row = rows[0];
-      if (rows.length !== 1 || !row.event_id || !['today','overdue'].includes(row.category))
-        throw new Error('Nur fällige Folgeimpfungen einzeln abhaken.');
-      const {data,error} = await db.rpc('finish_vaccine_reminder_3817', {
+      if (rows.length !== 1 || !row.event_id || row.category==='completed')
+        throw new Error('Folgeimpfungen einzeln abhaken.');
+      const {data,error} = await db.rpc(future?'resolve_vaccine_3819':'finish_vaccine_reminder_3817',{...options,
         p_farm: farmId, p_calf: row.calf_id, p_event: row.event_id,
         p_due: row.due_date, p_title: row.name,
       });
@@ -195,11 +197,11 @@ export function useFarmTasks(
     if (rows.some(row => row.source === 'farm')) {
       if (rows.length !== 1) throw new Error('Betriebsaufgaben einzeln bestätigen.');
       const row = rows[0];
-      const {data,error} = await db.rpc('complete_farm_work_340',{p_farm_id:farmId,p_order_id:row.assignment_id,p_due_date:row.due_date,p_occurrence:row.occurrence});
+      const {data,error} = await db.rpc(future?'resolve_work_3819':'complete_farm_work_340',{...options,p_farm_id:farmId,p_order_id:row.assignment_id,p_due_date:row.due_date,p_occurrence:row.occurrence});
       if(error) throw new Error(taskError(error));
       recordChange(); return Number(data);
     }
-    const { data, error } = await db.rpc('complete_farm_tasks_322', {
+    const { data, error } = await db.rpc(future?'resolve_tasks_3819':'complete_farm_tasks_322',{...options,
       p_farm_id: farmId,
       p_tasks: rows.map(row => ({
         source: row.source,
