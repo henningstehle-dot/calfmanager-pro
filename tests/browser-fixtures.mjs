@@ -436,7 +436,7 @@ export async function mockApi(request, response, state) {
       }
       const conflictKeys = searchParams.get('on_conflict')?.split(',');
       const existing = conflictKeys && rows.find(row => conflictKeys.every(key => row[key] === requestBody[key]));
-      const defaults = table === 'farm_task_templates_322' ? { active: true } : {};
+      const defaults = table === 'farm_treatment_templates_320' ? {archived_359:false} : table === 'farm_task_templates_322' ? { active: true } : {};
       const item = existing ?? { id: randomUUID(), ...defaults, ...requestBody };
       if (!existing) rows.push(item);
       else if (!request.headers.prefer?.includes('ignore-duplicates')) Object.assign(item, requestBody);

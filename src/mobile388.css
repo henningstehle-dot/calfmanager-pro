@@ -170,3 +170,9 @@ body .manager384 .line384 .name384{font-size:clamp(.78rem,3.55vw,.98rem)}
 body .manager384 .item384:not(.group384) .line384:has(.animal384){grid-template-columns:minmax(0,1fr) minmax(0,1.52fr) auto}
 body .manager384 .line384 .animal384 :is(strong,small){white-space:normal;overflow-wrap:anywhere;overflow:visible}
 body .manager384 .line384 .name384 strong{font-size:clamp(12px,3.35vw,16px)}
+body .hub3812 section:nth-child(3) button.task-action{background:linear-gradient(115deg,#2c7752,#10492f)}
+#treatment-planner-320 .treatment359{grid-template-columns:minmax(0,1fr)}
+#treatment-planner-320 [hidden]{display:none}
+#treatment-planner-320 .task-icon-button{font-size:1.55rem}
+#treatment-planner-320 summary{padding:10px 0;font-weight:700;cursor:pointer}
+#treatment-planner-320 .move-calf-list{max-height:28vh;overflow:auto}

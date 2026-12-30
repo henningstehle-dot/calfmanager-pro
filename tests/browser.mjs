@@ -95,6 +95,7 @@ try {
   }else if(process.env.CM_DAY_ONLY){
     for(const width of [320,390,820,1024,1366]){
       state=makeFixture()
+      if(width===320)state.tables.farm_treatment_templates_320=[]
       await withPage(browser,{...mobile,viewport:{width,height:844}},async page=>{
         await login(page,app,owner)
         assert.equal(await page.locator('.mobile-nav button:visible').count(),5)
@@ -112,9 +113,27 @@ try {
         }
         await navigate(page,'Aufgaben')
         await page.locator('.hub3812').waitFor()
-        assert.equal(await page.locator('.hub3812 section').count(),2)
-        assert.equal(await page.locator('.hub3812 p').count(),2)
+        assert.equal(await page.locator('.hub3812 section').count(),3)
+        assert.equal(await page.locator('.hub3812 p').count(),3)
         await page.screenshot({path:'/tmp/hub'+width+'.png'})
+        await page.locator('.hub3812').getByText('Behandlung planen',{exact:true}).click()
+        const planner=page.locator('#treatment-planner-320')
+        if(width===320)await planner.getByLabel('Name',{exact:true}).waitFor()
+        else await planner.getByLabel('Behandlungsvorlage').waitFor()
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/plan'+width+'.png'})
+        assert.equal(await planner.getByText(/Halocur-Vorlage bereitstellen/).count(),0)
+        if(width!==320)await planner.getByText('+ Neue Vorlage').click()
+        await planner.getByLabel('Name',{exact:true}).fill('Testvorlage')
+        await planner.getByText('Speichern',{exact:true}).click()
+        await planner.getByText('Vorlage gespeichert.',{exact:false}).first().waitFor({timeout:5000})
+        assert.equal(await planner.locator('select[name=treatment_template] option:checked').innerText(),'Testvorlage')
+        await planner.getByLabel('Behandlungsplanung schließen').click()
+        await dashboard(page)
+        await page.getByRole('button',{name:'Behandlung planen',exact:true}).click()
+        await planner.getByLabel('Behandlungsvorlage').waitFor()
+        await planner.getByRole("option",{name:"Testvorlage"}).waitFor({state:"attached"})
+        await planner.getByLabel('Behandlungsplanung schließen').click()
         await navigate(page,'Einstellungen')
         await page.locator('.settings-hub').waitFor()
         await navigate(page,'Aufgaben')
@@ -1265,10 +1284,8 @@ async function groupAssignment(page, title, start, failFirst = false) {
 
 async function treatmentFlow(page) {
   await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-  await page.getByRole('button', {name:'Behandlungen planen',exact:true}).click();
-  const treatment = page.locator('#treatment-planner-320');
-  await treatment.getByRole('button',{name:'Behandlung planen',exact:true}).click();
+  await page.getByRole('button',{name:'Behandlung planen',exact:true}).click()
+  const treatment=page.locator('#treatment-planner-320')
   await treatment.getByLabel(calf.ear_tag,{exact:true}).check();
   await treatment.getByLabel('Behandlungsvorlage').selectOption(legacyTemplate.id);
   await treatment.getByLabel('Beginn').fill(state.today);
@@ -1279,6 +1296,7 @@ async function treatmentFlow(page) {
   await page.locator('.confirm18 .yes18').click();
   await scheduled;
   await treatment.getByText(/2 Anwendungen geplant/).waitFor();
+  await treatment.getByText('Zurück zu Aufgaben').click()
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
@@ -1328,7 +1346,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.12', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.13', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1498,7 +1516,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-12'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-13'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
