@@ -103,3 +103,9 @@ test('day groups preserve progress across pens and separate rounds and different
  assert.equal(groups[0].first.calf_id,'b')
  assert.equal(dailyGroups([row({group_id:null}),row({group_id:null,assignment_id:'b'})]).length,2)
 })
+
+test('treatments require a shared snapshot, date and administration',()=>{
+ const t=(id,change={})=>row({source:'legacy',calf_id:id,event_id:id,assignment_id:null,group_id:id,is_treatment:true,treatment_batch:'shared',occurrence:1,...change})
+ const groups=dailyGroups([t('a'),t('b'),t('c',{occurrence:2}),t('d',{due_date:'2032-01-03'}),t('e',{treatment_batch:'other'}),t('f',{treatment_batch:null}),t('g',{treatment_batch:null})])
+ assert.deepEqual(groups.map(g=>g.members.length),[2,1,1,1,1,1])
+})

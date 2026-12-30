@@ -479,6 +479,7 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
   const locked = useRef(false);
   const [feedback, setFeedback] = useState<{ text: string; failed: boolean }>();
 
+  const [unfolded,setUnfolded]=useState<string[]>([])
   async function complete(items: FarmTask[]) {
     if (locked.current) return;
     const first = items[0];
@@ -527,7 +528,8 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
     a.first.due_date.localeCompare(b.first.due_date)||
     (a.first.occurrence??1)-(b.first.occurrence??1)||
     Number(b.first.priority==='urgent')-Number(a.first.priority==='urgent'))
-  const batch=(pending:FarmTask[])=>pending.length>1&&pending.every(r=>r.source==='assignment'&&r.group_id&&!r.is_treatment)&&
+  const batch=(pending:FarmTask[])=>pending.length>1&&(pending.every(r=>r.source==='assignment'&&r.group_id&&!r.is_treatment)||
+    (pending.every(r=>r.source==='legacy'&&r.is_treatment&&r.treatment_batch&&r.event_id)&&new Set(pending.map(r=>r.calf_id)).size===pending.length))&&
     <button className="outline all3814" type="button" disabled={busy||!tasks.online||!tasks.available}
       onClick={()=>void complete(pending)}><Check size={17} aria-hidden="true"/> Alle erledigen ({pending.length})</button>
   if(day) {
@@ -547,11 +549,20 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
             {members.length===1&&<strong>{row.priority==='urgent'?'Dringend · ':''}{taskDisplayName(row)}</strong>}
             {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}
             {members.length===1&&<Due3815 row={row}/>}
-            {row.is_treatment&&<small>{row.treatment_day&&row.treatment_days?'Behandlungstag '+row.treatment_day+'/'+row.treatment_days+' ':''}{row.name!==taskDisplayName(row)?row.name:''}</small>}
+            {row.is_treatment&&members.length===1&&<small>{row.treatment_day&&row.treatment_days?'Behandlungstag '+row.treatment_day+'/'+row.treatment_days+' ':''}{row.name!==taskDisplayName(row)?row.name:''}</small>}
             {row.notes&&<small>{row.notes}</small>}
           </div>
         </article>
         if(members.length===1)return renderRow(first)
+        if(first.is_treatment&&first.treatment_batch){
+          const open=unfolded.includes(id)
+          return <section key={id} className={"plan3818 group3810 "+colors.get(first.due_date)}>
+            <header><button type="button" aria-expanded={open} onClick={()=>setUnfolded(old=>open?old.filter(x=>x!==id):[...old,id])}>
+              <div><strong>{first.name}</strong><div>{pluralCalves(members.length)}</div><Due3815 row={first}/></div><ChevronDown size={20}/>
+            </button>{!planned&&batch(members)}</header>
+            {open&&members.map(renderRow)}
+          </section>
+        }
         return <section key={id} className={"group3810 "+colors.get(first.due_date)}>
           <header><div><strong>{first.priority==='urgent'?'Dringend · ':''}{taskDisplayName(first)}</strong><Due3815 row={first}/></div>{!planned&&batch(members)}</header>
           {members.map(renderRow)}

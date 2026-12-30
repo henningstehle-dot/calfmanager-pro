@@ -6,6 +6,7 @@ export type TaskSource = 'farm' | 'assignment' | 'legacy' | 'followup' | 'vaccin
 
 export type FarmTask = {
   source: TaskSource;
+  treatment_batch?: string | null;
   recurring?: boolean | null;
   assignment_id: string | null;
   event_id: string | null;
@@ -203,7 +204,9 @@ export function taskDisplayName(row: Pick<FarmTask, 'name' | 'is_treatment'>) {
 export function dailyGroups(rows:FarmTask[]) {
   const groups=new Map<string,FarmTask[]>()
   for(const row of rows){
-    const key=row.source==='assignment'&&row.group_id
+    const key=row.source==='legacy'&&row.is_treatment&&row.treatment_batch&&row.occurrence
+      ? 'plan:'+JSON.stringify([row.treatment_batch,row.due_date,row.occurrence,row.name,row.treatment_day])
+      : row.source==='assignment'&&row.group_id
       ? JSON.stringify([row.group_id,row.due_date,row.occurrence,row.name,row.is_treatment])
       : taskKey(row)
     const members=groups.get(key)??[]

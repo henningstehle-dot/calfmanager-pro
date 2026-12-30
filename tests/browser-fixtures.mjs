@@ -177,7 +177,7 @@ function taskRows(state, calfId) {
     if (!calfId && completion && completion.completed_at.slice(0, 10) !== state.today) continue;
     const isTreatment = task.details.startsWith('[BEHANDLUNG:');
     rows.push(makeRow({
-      source: 'legacy', assignment_id: null, event_id: task.id, group_id: null,
+      source: 'legacy', treatment_batch:task.batch, assignment_id: null, event_id: task.id, group_id: null,
       name: task.details.replace(/^\[(?:BEHANDLUNG:[^\]]+|AUTO-GESUNDHEIT)\]\s*/, ''),
       notes: null, due_date: task.due_date, occurrence: isTreatment ? 1 : null, times_per_day: isTreatment ? 1 : null,
       treatment_day: isTreatment ? 1 : null, treatment_days: isTreatment ? legacyTemplate.days : null, priority: task.priority,
@@ -321,6 +321,7 @@ export async function mockApi(request, response, state) {
       case 'platform_stats':return json(200,{users:2,calves:1,farms:1})
       case 'list_farm_members': return json(200, requestBody.p_farm_id === farm.id ? state.members : state.members.filter(member => member.user_id === owner.id));
       case 'list_farm_invitations': return json(200, []);
+      case 'list_farm_tasks_3818':
       case 'list_farm_tasks_340': {
         const rows = requestBody.p_farm_id === farm.id ? workRows(state) : [];
         const farmCounts = {}, page = [];

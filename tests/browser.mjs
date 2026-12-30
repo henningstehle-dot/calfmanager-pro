@@ -84,6 +84,47 @@ try {
         console.log('Anlage und Auswahl OK',width)
       })
     }
+  }else if(process.env.CM_PLAN3818_ONLY){
+    for(const width of [320,390,820]){
+      state=makeFixture()
+      const batch=crypto.randomUUID()
+      for(const c of [calf,secondCalf,unboxedCalf]){
+        state.tables.calf_events.push({...state.tables.calf_events[0],id:crypto.randomUUID(),calf_id:c.id,batch,details:'[BEHANDLUNG:test] Testgruppe',priority:null,due_date:initialDate})
+      }
+      await withPage(browser,{...mobile,viewport:{width,height:925}},async page=>{
+        await login(page,app,owner)
+        await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
+        const g=page.locator('.plan3818')
+        await g.waitFor({timeout:5000})
+        assert.equal(await g.locator('article').count(),0)
+        await g.locator('[aria-expanded]').click()
+        assert.equal(await g.locator('article').count(),3)
+        await verifyFits(page)
+        await g.locator('.tick388').first().click()
+        await page.locator('.confirm18 .yes18').click()
+        await g.getByText('Alle erledigen (2)').click({timeout:5000})
+        await page.locator('.confirm18 .yes18').click()
+        await g.waitFor({state:'detached',timeout:5000})
+        assert.equal(state.completions.size,3)
+        await dashboard(page)
+        await page.locator('.dashboard-primary-grid button').filter({hasText:'Behandlung planen'}).click()
+        const planner=page.locator('#treatment-planner-320')
+        const box=planner.getByLabel('Alle auswählen Box Nord')
+        await box.check({timeout:5000})
+        await planner.locator('.toggle381').filter({hasText:'Box Nord'}).click()
+        await planner.getByLabel(calf.ear_tag,{exact:true}).uncheck()
+        assert.ok(await box.evaluate(e=>e.indeterminate))
+        await planner.getByLabel('Behandlungsvorlage').selectOption(legacyTemplate.id)
+        const days=planner.locator('[name=treatment_days]')
+        await days.fill('')
+        assert.equal(await days.inputValue(),'')
+        await days.pressSequentially('04')
+        assert.equal(await days.inputValue(),'4')
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/plan18'+width+'.png'})
+        console.log('Plan und Gruppe OK',width)
+      })
+    }
   }else if(process.env.CM_AGENDA_ONLY){
     for(const width of [390,820]){
       state=makeFixture()
@@ -1383,6 +1424,7 @@ async function treatmentFlow(page) {
   await navigate(page, 'Aufgaben');
   await page.getByRole('button',{name:'Behandlung planen',exact:true}).click()
   const treatment=page.locator('#treatment-planner-320')
+  await treatment.locator('.toggle381').filter({hasText:'Box Nord'}).click()
   await treatment.getByLabel(calf.ear_tag,{exact:true}).check();
   await treatment.getByLabel('Behandlungsvorlage').selectOption(legacyTemplate.id);
   await treatment.getByLabel('Beginn').fill(state.today);
@@ -1443,7 +1485,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.17', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.18', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1613,7 +1655,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-17'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-18'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

@@ -217,3 +217,18 @@ body .milk-planner .feed381 .single381 .row381 .place381:has(.down386){grid-temp
 body .milk-planner .feed381 :is(.single381 .row381,.box381 button.toggle381){padding-inline-start:6px}
 body .milk-planner .feed381 :is(.single381 .place381,.box381 button.toggle381){column-gap:5px}
 @container(max-width:260px){body .milk-planner .feed381 button.toggle381{grid-template-columns:23px minmax(0,1fr) max-content auto auto}}
+#treatment-planner-320 .pens3818 .head382{grid-template-columns:32px minmax(0,1fr)}
+#treatment-planner-320 .pens3818 button.toggle381{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:5px;align-items:center;text-align:left}
+#treatment-planner-320 .pens3818 svg:first-child{display:block;flex-shrink:0}
+.pens3818 strong,.pens3818 .tag3818{overflow-wrap:anywhere;min-width:0}
+.pens3818 .animal3818{display:flex;align-items:center;padding:3px 6px;gap:8px;border:1px solid #d5e5dc;border-radius:12px;background:white}
+.pens3818 .animal3818:nth-child(even){background:#edf7ef}
+.pens3818 .animal3818 strong{display:flex;align-items:center;gap:5px;max-width:45%}
+#treatment-planner-320 .tag3818{flex:1;background:none;color:#154e39;padding:3px;text-align:left;border:none}
+.tag3818 small{display:block;font-weight:400}
+.day388 .plan3818 header>button{display:flex;align-items:center;gap:8px;background:transparent;color:inherit;text-align:left;flex:1 1 190px;min-width:0;padding:4px;overflow-wrap:anywhere}
+.plan3818 header>button>div{flex:1;min-width:0}
+.plan3818 [aria-expanded=true] svg:last-child:not(.date3815 svg){transform:rotate(180deg)}
+@media(max-width:410px){
+ #treatment-planner-320 .treatment-fields359 .form-grid>label:has([name=treatment_start]){grid-column:1/-1}
+}

@@ -38,7 +38,7 @@ export function useFarmTasks(
       error: '',
     }));
     try {
-      const { data, error } = await db.rpc('list_farm_tasks_340', { p_farm_id: farmId });
+      const { data, error } = await db.rpc('list_farm_tasks_3818', { p_farm_id: farmId });
       if (error) throw error;
       const snapshot = data as TaskSnapshot | null;
       if (!snapshot?.today || !Array.isArray(snapshot.rows)) throw new Error('Ungültige Antwort des Servers.');
