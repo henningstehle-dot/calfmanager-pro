@@ -254,6 +254,17 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'health_catalog_get_3821':
+        state.catalog??=['Kälberdurchfall','Nabelentzündung','Nabelbruch','Kälbergrippe','Lungenentzündung','Husten / Nasenausfluss','Kryptosporidiose','Kokzidiose','Atemnot bei Neugeborenen','Pansentrinken','Sehnenstelzfuß','Missbildungen','Sonstiges'].map((label,i)=>({label,code:'k'+i,steps:[],revision:0,custom:false}))
+        return json(200,state.catalog)
+      case 'health_plan_save_3821': {
+        if(user!==owner)return json(403,{message:'Keine Rechte'})
+        const {p_code,p_label,p_steps,p_revision}=requestBody
+        const plan={code:p_code||crypto.randomUUID(),label:p_label,steps:p_steps,revision:p_revision+1,custom:!p_code}
+        if(p_code)state.catalog=state.catalog.map(r=>r.code===p_code?plan:r)
+        else state.catalog.push(plan)
+        return json(200,plan)
+      }
       case 'cm_finance_365': {
         state.reads15=(state.reads15||0)+1
         if(state.denied15)return json(403,{code:'42501',message:'denied'})

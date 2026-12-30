@@ -1,0 +1,14 @@
+.plans3821,.plans3821 fieldset,.plans3821 .step3821{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;overflow-wrap:anywhere}
+.plans3821 fieldset{margin:0;padding:0;border:0}
+.plans3821 .line3821{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.plans3821 :is(h2,p){margin:0}
+.plans3821 :is(label,small){display:grid;gap:5px;min-width:0}
+.plans3821 :is(input,textarea,select){min-width:0;width:100%;box-sizing:border-box}
+.plans3821 .entry3821{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#e4f3e9;color:#133b2b;border:1px solid #c9ded1;white-space:normal}
+.plans3821 .entry3821:nth-of-type(even){background:#f6f9f4}
+.plans3821 .entry3821 svg{flex-shrink:0}
+.plans3821 small{font-weight:400;color:#455f54}
+.plans3821 .step3821{background:#f0f7f2;border:1px solid #c7dece;padding:12px;border-radius:14px}
+.plans3821 .nums3821{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));align-items:end;gap:8px}
+.plans3821 [role=alert]{color:#932625}
+.plans3821 [role=status]{background:#e2f5e8;padding:10px;border-radius:10px}

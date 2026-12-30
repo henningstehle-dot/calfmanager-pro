@@ -56,7 +56,49 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_LAYOUT3816_ONLY){
+  if(process.env.CM_HEALTH3821_ONLY){
+    for(const width of [320,390,820]){
+      state=makeFixture()
+      await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
+        await login(page,app,owner)
+        await navigate(page,'Einstellungen')
+        const start=page.getByText('Krankheiten & Maßnahmenpläne',{exact:true})
+        await start.click({timeout:5000})
+        const panel=page.locator('.plans3821')
+        await panel.getByText('Kälberdurchfall',{exact:false}).first().waitFor({timeout:5000})
+        assert.equal(await panel.locator('.entry3821').count(),8)
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/catalog'+width+'.png'})
+        await panel.getByText('Weitere Erkrankungen').click()
+        assert.equal(await panel.locator('.entry3821').count(),13)
+        await panel.getByLabel('Katalog durchsuchen').fill('Nabel')
+        assert.equal(await panel.locator('.entry3821').count(),2)
+        await panel.locator('.entry3821').first().click()
+        const add=panel.getByText('Maßnahme hinzufügen')
+        await add.click()
+        await panel.getByLabel('Maßnahmenbezeichnung').fill('Kontrolle')
+        await add.click()
+        await panel.locator('.step3821').last().getByLabel('Art',{exact:true}).selectOption('treatment')
+        await panel.locator('.step3821 select').last().selectOption(legacyTemplate.id)
+        assert.equal(await panel.getByLabel('Dauer (Tage)').last().inputValue(),'2')
+        await panel.getByLabel('Pro Tag').last().fill('3')
+        await verifyFits(page)
+        await panel.getByText('Speichern',{exact:true}).click()
+        await panel.getByText('Nabelentzündung gespeichert.').waitFor({timeout:4000})
+        assert.equal(state.catalog[1].steps[1].runs,3)
+        await panel.getByText('Eigener Eintrag',{exact:true}).click()
+        await panel.getByLabel('Bezeichnung',{exact:true}).fill('Testbetrieb Eintrag')
+        await panel.getByText('Speichern',{exact:true}).click()
+        await panel.getByText('Testbetrieb Eintrag gespeichert.').waitFor({timeout:4000})
+        await dashboard(page);await navigate(page,'Einstellungen');await start.click()
+        await panel.locator('.entry3821').filter({hasText:'Nabelentzündung'}).click()
+        assert.equal(await panel.locator('.step3821').count(),2)
+        await page.screenshot({path:'/tmp/steps'+width+'.png'})
+        assert.equal(state.assignments.length,0)
+        console.log('Katalog OK',width)
+      })
+    }
+  }else if(process.env.CM_LAYOUT3816_ONLY){
     for(const width of [320,390,820]){
       state=makeFixture()
       await withPage(browser,{...mobile,viewport:{width,height:920}},async page=>{
@@ -1532,7 +1574,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.20', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.21', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1702,7 +1744,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-20'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-21'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
