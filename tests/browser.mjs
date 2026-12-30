@@ -56,7 +56,35 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_AGENDA_ONLY){
+  if(process.env.CM_LAYOUT3816_ONLY){
+    for(const width of [320,390,820]){
+      state=makeFixture()
+      await withPage(browser,{...mobile,viewport:{width,height:920}},async page=>{
+        await login(page,app,owner)
+        await navigate(page,'Kälber')
+        const tabs=await page.locator('.calf-work-tabs button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width))
+        assert.ok(tabs.length===2&&Math.abs(tabs[0]-tabs[1])<1)
+        await dashboard(page)
+        await page.getByRole('button',{name:'Kalb anlegen',exact:true}).click()
+        const form=page.locator('.calf-entry-dialog')
+        const fields=await form.locator('.birth3816 input').evaluateAll(nodes=>nodes.map(n=>[n.getBoundingClientRect().top,n.required]))
+        assert.equal(fields.length,2)
+        assert.deepEqual(fields[0],fields[1])
+        assert.equal(fields[0][1],false)
+        await form.locator('.treatment-birth359 summary').click()
+        const select=form.locator('select[name=treatment_template]')
+        await select.locator('option:not([hidden])').first().waitFor({state:'attached'})
+        assert.equal(await select.inputValue(),'')
+        assert.deepEqual(await select.locator('option:not([hidden])').allTextContents(),[legacyTemplate.name])
+        await page.screenshot({path:'/tmp/birth'+width+'.png'})
+        await select.selectOption(legacyTemplate.id)
+        await form.getByText('Auswahl aufheben').click()
+        assert.equal(await select.inputValue(),'')
+        assert.equal(await form.locator('[name=treatment_dose]').count(),0)
+        console.log('Anlage und Auswahl OK',width)
+      })
+    }
+  }else if(process.env.CM_AGENDA_ONLY){
     for(const width of [390,820]){
       state=makeFixture()
       const next=dateOffset(initialDate,1)
@@ -75,6 +103,8 @@ try {
         await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
         const agenda=page.locator('.agenda3815')
         await agenda.locator('.group3810').first().waitFor()
+        const colors=await agenda.locator('time').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el.closest('header,article')).backgroundColor))
+        assert.deepEqual(colors,['rgb(255, 255, 255)','rgb(227, 243, 233)','rgb(255, 255, 255)','rgb(255, 255, 255)'])
         const dates=await agenda.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime))
         assert.deepEqual(dates,[dateOffset(initialDate,-1),initialDate,next,next])
         assert.equal(await agenda.locator('.group3810 time').count(),2)
@@ -85,6 +115,12 @@ try {
         await verifyFits(page)
         await page.screenshot({path:'/tmp/agenda'+width+'.png'})
         await agenda.locator('.task-calf-link').first().click()
+        const note=page.locator('.calf-inline-notes textarea')
+        const before=await note.evaluate(el=>(el.clientHeight-parseFloat(getComputedStyle(el).paddingTop)-parseFloat(getComputedStyle(el).paddingBottom))/parseFloat(getComputedStyle(el).lineHeight))
+        assert.ok(Math.abs(before-3)<0.1,String(before))
+        await note.fill('Test\n'.repeat(7))
+        assert.ok(await note.evaluate(el=>el.clientHeight>=el.scrollHeight&&el.clientHeight>140))
+        await note.fill('')
         await page.locator('.calf-profile-tabs').getByText('Gesundheit',{exact:true}).click()
         const health=page.locator('.health-workspace')
         await health.getByText('Nachkontrollen',{exact:true}).click()
@@ -132,7 +168,7 @@ try {
       assert.equal(await page.locator('.herd386 .box-drag343').count(),0)
       await page.getByText('Älteste',{exact:true}).click()
       await page.getByText('Jüngste',{exact:true}).click()
-      await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click()
+      await dashboard(page); await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click()
       await page.locator('.calf-entry-dialog input[name=ear_tag]').waitFor()
       assert.equal(await page.locator('.calf-entry-dialog input[type=file]').count(),0)
       const entry=page.locator('.calf-entry-dialog')
@@ -372,6 +408,11 @@ try {
         assert.equal(await page.locator('.milk-planner .down386').count(),5)
         assert.match(await group.innerText(),/9 l/)
         await verifyFits(page)
+        const appearance=await page.locator('.milk-planner .single381 .place381, .milk-planner .toggle381>strong:first-of-type').evaluateAll(nodes=>nodes.map(el=>{
+          const icon=el.matches('.place381')?el.querySelector('svg'):el.parentElement.querySelector('svg')
+          return [getComputedStyle(el).fontSize,getComputedStyle(el).fontWeight,icon.getBoundingClientRect().width,icon.getBoundingClientRect().height]
+        }))
+        assert.ok(appearance.length>=3&&new Set(appearance.map(x=>JSON.stringify(x))).size===1,JSON.stringify(appearance))
         await page.screenshot({path:'/tmp/feed'+device.viewport.width+'.png'})
         console.log(device.viewport.width,await page.locator('.row381').first().boundingBox())
         assert.equal(await page.locator('.feed381 .mint381').count(),2)
@@ -745,7 +786,7 @@ try {
       assert.equal(await page.getByText('FREMD-27').count(),0);
       assert(state.requests.some(r=>r.route==='GET /rest/v1/calves'&&r.query.farm_id==='eq.'+farm.id));
       await verifyFits(page);
-      await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+      await dashboard(page); await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
       const f=page.locator('.calf-entry-dialog');
       await f.locator('[name=ear_tag]').fill('778899');
       await f.locator('[name=birth_date]').fill('2099-12-01');
@@ -767,7 +808,7 @@ try {
       await context.setOffline(false);
       await dialog.locator('.close12').click();
       await navigate(page,'Kälber');
-      await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+      await dashboard(page); await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
       const ear=page.locator('.calf-entry-dialog input[name=ear_tag]');
       await ear.fill('97531');
       state.upgrade26=true;
@@ -931,7 +972,7 @@ try {
       await withPage(browser,device,async(page,context)=>{
         await login(page,app,owner);
         await navigate(page,'Kälber');
-        await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+        await dashboard(page); await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
         const form=page.locator('.calf-entry-dialog');
         const ear=form.locator('input[name=ear_tag]');
         await ear.fill(' test-001 ');
@@ -972,7 +1013,7 @@ try {
         await login(page,app,owner);
         assert(!state.requests.some(r=>/farm_milk_curves|farm_growth_settings|list_farm_invitations|calf_box_moves/.test(r.route)));
         await navigate(page,'Kälber');
-        await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
+        await dashboard(page); await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click();
         const form=page.locator('.calf-entry-dialog');
         const ear=form.locator('input[name=ear_tag]');
         await ear.fill('');
@@ -996,6 +1037,7 @@ try {
         await close.click();
         await page.locator('.yes18').click();
         await form.waitFor({state:'detached'});
+        await navigate(page,'Kälber');
         await page.getByRole('button',{name:calf.ear_tag,exact:true}).first().click();
         await page.getByText('Geburt: 01.01.2026',{exact:true}).waitFor();
         assert(state.requests.some(r=>r.route.endsWith('/farm_milk_curves')));
@@ -1394,7 +1436,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.15', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.16', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1564,7 +1606,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-15'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-16'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

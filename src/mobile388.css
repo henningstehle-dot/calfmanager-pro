@@ -200,3 +200,20 @@ body .move382 .empty382 strong{display:inline-flex;align-items:center;gap:4px;ve
 body .farmer-content .dashboard-reminders .links3815{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid #e1ebe4;margin-top:5px}
 body .farmer-content .dashboard-reminders .links3815 button{display:inline-flex;justify-content:center;align-items:center;min-height:40px;padding:4px 6px;width:auto;max-width:100%;border:0;background:transparent;color:#195538;font-weight:650;overflow-wrap:anywhere}
 body .farmer-content .dashboard-reminders .reminder-row342 time.late3815{color:#ac2928}
+.agenda3815 .mint3816{--paper3816:#e3f3e9}
+.agenda3815 .white3816{--paper3816:#fff}
+.day388.agenda3815 article,.day388.agenda3815 .group3810,.day388.agenda3815 .group3810 header{background:var(--paper3816)}
+.day388.agenda3815 .group3810 header{border-bottom:1px solid #c8ded0}
+body .farmer-app .calf-entry-dialog .birth3816{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;min-width:0}
+body .farmer-app .birth3816 label{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);margin:0;overflow-wrap:anywhere;line-height:1.28}
+body .farmer-app .birth3816 label input{width:100%;min-width:0;margin-bottom:0}
+body .farmer-app .calf-inline-grid .calf-inline-notes{min-height:0;align-self:start}
+body .farmer-app .calf-inline-grid .calf-inline-notes textarea{min-height:0!important;max-height:none;resize:none;overflow-y:hidden;line-height:1.4;flex:none;box-sizing:border-box}
+body .app.farmer-app .calf-work-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;gap:6px}
+body .app.farmer-app .calf-work-tabs button{width:100%;min-width:0;white-space:normal;justify-content:center;text-align:center}
+body .milk-planner .feed381 :is(.single381 .place381,.box381 .toggle381>strong:first-of-type){font-size:clamp(.875rem,3.8vw,1rem);font-weight:700;line-height:1.2}
+body .milk-planner .feed381 :is(.single381 .place381,.box381 button.toggle381)>svg:first-child{width:23px;height:23px;flex-shrink:0;display:block}
+body .milk-planner .feed381 .single381 .row381 .place381:has(.down386){grid-template-columns:23px minmax(0,1fr)}
+body .milk-planner .feed381 :is(.single381 .row381,.box381 button.toggle381){padding-inline-start:6px}
+body .milk-planner .feed381 :is(.single381 .place381,.box381 button.toggle381){column-gap:5px}
+@container(max-width:260px){body .milk-planner .feed381 button.toggle381{grid-template-columns:23px minmax(0,1fr) max-content auto auto}}

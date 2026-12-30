@@ -151,7 +151,8 @@ export function ReleasePanel({blocked}:{blocked:boolean}){
  <button className="close12" aria-label="Schließen" onClick={()=>modal.current?.close()}><X/></button>
  <h2 id="history-title">Was ist neu?</h2>
  {worker?prompt:<div className="check26"><button className="outline" type="button" disabled={checking} onClick={()=>manual.current()}>{checking?'Suche läuft …':'Nach Updates suchen'}</button><p role="status">{result}</p></div>}
- <h3>3.8.15 · Aktuell installiert</h3><p>Aufgaben zeigen Fälligkeit, Seriensymbol und kommende Termine. Behandlungen und Erinnerungen stehen gemeinsam auf der Übersicht. Nachkontrollen starten offen.</p>
+ <h3>3.8.16 · Aktuell installiert</h3><p>Tage in der Aufgabenliste wechseln die Farbe. Kalb anlegen findest du auf der Übersicht. Mutter und Geburtsgewicht stehen nebeneinander. Notizen wachsen mit dem Text.</p>
+ <h3>3.8.15</h3><p>Aufgaben zeigen Fälligkeit, Seriensymbol und kommende Termine. Behandlungen und Erinnerungen stehen gemeinsam auf der Übersicht. Nachkontrollen starten offen.</p>
  <h3>3.8.14</h3><p>Offene Aufgaben stehen in zeitlicher Reihenfolge. Gruppen lassen sich einzeln oder gemeinsam abhaken. Beim Anlegen steht die Behandlung unter der Tränkekurve.</p>
  <h3>3.8.13</h3><p>Behandlungen direkt über die Übersicht oder als dritte Aktion unter Aufgaben planen. Neue Vorlagen erscheinen nach dem Speichern in der Auswahl.</p>
  <h3>3.8.12</h3><p>Aufgaben unten anlegen und über die Übersicht abhaken. Die Kälberliste wird nach Alter sortiert. Boxen lassen sich unter Stall verwalten.</p>

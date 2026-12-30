@@ -533,12 +533,15 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
   if(day) {
 
     const groups=ordered(rows.filter(r=>r.category!=='completed'))
+    const dates=[...new Set(groups.map(g=>g.first.due_date))]
+    const anchor=Math.max(0,dates.findIndex(d=>d>=tasks.today))
+    const colors=new Map(dates.map((date,i)=>[date,(i-anchor)%2===0?'mint3816':'white3816']))
     return <div className="day388 agenda3815">
       {feedback && <p role={feedback.failed?'alert':'status'}>{feedback.text}</p>}
       {!groups.length&&!tasks.loading&&<p>Keine offenen Aufgaben.</p>}
       {groups.map(({members,first,id})=>{
         const planned=first.category==='planned'
-        const renderRow=(row:FarmTask)=><article key={taskKey(row)}>
+        const renderRow=(row:FarmTask)=><article key={taskKey(row)} className={colors.get(row.due_date)}>
           {row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
            <button className="tick388" disabled={planned||busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+(planned?' geplant ':' erledigen ')+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>}
           <div>
@@ -550,7 +553,7 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
           </div>
         </article>
         if(members.length===1)return renderRow(first)
-        return <section key={id} className="group3810">
+        return <section key={id} className={"group3810 "+colors.get(first.due_date)}>
           <header><div><strong>{first.priority==='urgent'?'Dringend · ':''}{taskDisplayName(first)}</strong><Due3815 row={first}/></div>{!planned&&batch(members)}</header>
           {members.map(renderRow)}
         </section>
