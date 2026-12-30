@@ -56,7 +56,33 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_HEALTH3821_ONLY){
+  if(process.env.CM_REPORT3822_ONLY){
+    for(const width of [320,390,820]){
+      state=makeFixture()
+      state.catalog=[{code:'flu',label:'Kälbergrippe',revision:2,steps:[{kind:'task',name:'Beobachten',offset:1,days:2,runs:1}]},{code:'other',label:'Sonstiges',steps:[],revision:0}]
+      await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
+        page.setDefaultTimeout(6000)
+        await login(page,app,owner)
+        await navigate(page,'Fütterung')
+        await page.getByRole('button',{name:/Box Nord/}).click()
+        await verifyFits(page)
+        await page.getByLabel('Krankheit erfassen '+calf.ear_tag,{exact:true}).click()
+        const dialog=page.locator('dialog.ill3822')
+        await dialog.getByText('Sonstiges',{exact:false}).click()
+        await dialog.getByText('Zurück').click()
+        await dialog.getByText('Kälbergrippe',{exact:false}).click()
+        await dialog.getByText('Beobachten').waitFor()
+        await verifyFits(page)
+        assert.equal(state.reports,undefined)
+        await dialog.getByText('Erfassen & planen').click()
+        await page.locator('.saved3822').waitFor()
+        assert.equal(state.reports.length,1)
+        assert.equal(state.reports[0].p_calf_id,calf.id)
+        assert.equal(state.reports[0].p_revision,2)
+        console.log('Report OK',width)
+      })
+    }
+  }else if(process.env.CM_HEALTH3821_ONLY){
     for(const width of [320,390,820]){
       state=makeFixture()
       await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
@@ -1574,7 +1600,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.21', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.22', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1744,7 +1770,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-21'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-22'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

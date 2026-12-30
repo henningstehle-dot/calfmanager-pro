@@ -1,0 +1,23 @@
+body .milk-planner .feed381 .row381:has(.pair3822){grid-template-columns:25% minmax(0,1fr) max-content 94px}
+.pair3822{display:flex;align-items:center;gap:4px}
+body .feed381 .row381 .pair3822 select.feeding-status{width:48px;height:44px;flex:none}
+body .pair3822 .add3822{background:#edf7ef;color:#13543b;border:1px solid #aaced0;min-width:42px;width:42px;height:44px;min-height:44px;padding:0;font-size:1.55rem}
+@container(max-width:425px){
+ body .milk-planner .feed381 .row381:has(.pair3822){grid-template-columns:minmax(0,1fr) max-content 94px;row-gap:1px}
+ body .milk-planner .feed381 .row381:has(.pair3822) .place381{grid-area:1/1;padding:0;border:0}
+ body .milk-planner .feed381 .row381:has(.pair3822) .animal381{grid-area:2/1}
+ body .milk-planner .feed381 .row381:has(.pair3822) .amount381{grid-area:1/2/3/3}
+ .pair3822{grid-area:1/3/3/4}
+}
+dialog.ill3822[open]{margin:auto;padding:16px;border:0;border-radius:20px;color:#153e30;width:min(94vw,480px);max-height:88dvh;display:flex;flex-direction:column;gap:12px;overflow:auto;overflow-wrap:anywhere}
+.ill3822::backdrop{background:#092c21a6}
+.ill3822 :is(h2,h3,p){margin:0}
+.ill3822 .illbody{overflow:auto;overscroll-behavior:contain;display:grid;gap:8px;grid-template-columns:100%;min-height:72px}
+.ill3822 .illbody button{display:flex;justify-content:space-between;text-align:left;white-space:normal}
+.ill3822 .illbody button span{font-size:.8rem;color:#436754}
+.ill3822 article{background:#e8f5ed;border-radius:12px;padding:12px;white-space:pre-line}
+.ill3822 article strong{display:block}
+.ill3822 footer{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.ill3822 footer button{padding-inline:10px;flex:auto}
+.ill3822 [role=alert]{color:#972727}
+body .saved3822{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;width:max-content;max-width:90vw}

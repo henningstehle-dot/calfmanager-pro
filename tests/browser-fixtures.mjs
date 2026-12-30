@@ -254,6 +254,10 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'report_illness_3822':
+        state.reports??=[]
+        state.reports.push(requestBody)
+        return json(200,crypto.randomUUID())
       case 'health_catalog_get_3821':
         state.catalog??=['Kälberdurchfall','Nabelentzündung','Nabelbruch','Kälbergrippe','Lungenentzündung','Husten / Nasenausfluss','Kryptosporidiose','Kokzidiose','Atemnot bei Neugeborenen','Pansentrinken','Sehnenstelzfuß','Missbildungen','Sonstiges'].map((label,i)=>({label,code:'k'+i,steps:[],revision:0,custom:false}))
         return json(200,state.catalog)

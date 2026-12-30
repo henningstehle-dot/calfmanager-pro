@@ -5,7 +5,7 @@ import {ask18,leave18,saved18} from './dialog3518'
 import './health3821.css'
 
 type Step={kind:'task'|'treatment'|'check';name:string;template:string;days:number|string;runs:number|string;offset:number|string;note:string}
-type Plan={code:string;custom:boolean;label:string;revision:number;steps:Step[]}
+export type Plan={code:string;custom:boolean;label:string;revision:number;steps:Step[]}
 type Template={id:string;name:string;days:number;times_per_day:number}
 const blank=():Step=>({kind:'task',name:'',days:1,runs:1,offset:0,note:'',template:''})
 const kinds={task:'Aufgabe',check:'Nachkontrolle',treatment:'Behandlung'}
