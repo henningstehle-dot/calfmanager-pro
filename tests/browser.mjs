@@ -84,21 +84,13 @@ try {
       await login(page,app,owner)
       await navigate(page,'Kälber')
       await page.screenshot({path:'/tmp/order3810.png'})
-      const handles=page.locator('.herd386 .box-drag343')
-      const a=await handles.first().boundingBox(),b=await handles.nth(1).boundingBox()
-      await page.mouse.move(a.x+10,a.y+15)
-      await page.mouse.down()
-      await page.locator('.box-source344').waitFor()
-      await page.mouse.move(b.x+10,b.y+15)
-      await page.mouse.up()
-      await page.getByText('Nach Boxen geordnet').waitFor()
-      assert.equal(state.tables.calf_box_moves.length,0)
-      assert.equal(state.tables.farm_boxes[1].sort_order,0)
+      assert.equal(await page.locator('.herd386 .box-drag343').count(),0)
+      await page.getByText('Älteste',{exact:true}).click()
       await page.getByText('Jüngste',{exact:true}).click()
       await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click()
       await page.locator('.calf-entry-dialog input[name=ear_tag]').waitFor()
       assert.equal(await page.locator('.calf-entry-dialog input[type=file]').count(),0)
-      console.log('Boxenreihenfolge und Kalb anlegen OK')
+      console.log('Alterssortierung und Kalb anlegen OK')
     })
   }else if(process.env.CM_DAY_ONLY){
     for(const width of [320,390,820,1024,1366]){
@@ -119,16 +111,21 @@ try {
           assert.equal(await page.locator('.day388 .tick388').count(),0)
         }
         await navigate(page,'Aufgaben')
-        await page.locator('.task-count-tabs342').waitFor()
+        await page.locator('.hub3812').waitFor()
+        assert.equal(await page.locator('.hub3812 section').count(),2)
+        assert.equal(await page.locator('.hub3812 p').count(),2)
+        await page.screenshot({path:'/tmp/hub'+width+'.png'})
         await navigate(page,'Einstellungen')
         await page.locator('.settings-hub').waitFor()
         await navigate(page,'Aufgaben')
+        assert.equal(await page.locator('.hub3812 p').count(),0)
         await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).first().click()
         const form=page.locator('.task-dialog')
-        await form.getByText('Morgen',{exact:true}).click()
-        await form.getByText(/Tägliche Serie/).click()
+        assert.equal(await form.getByText('Morgen',{exact:true}).count(),0)
+        await form.getByLabel('Beginn',{exact:true}).fill(switchingDay)
+        await form.getByText(/^Serie$/).click()
         await form.getByText('7 Tage',{exact:true}).click()
-        assert.match(await form.locator('.plan389').innerText(),/täglich.*7 Tage/)
+        assert.equal(await form.getByText('7 Tage',{exact:true}).getAttribute('aria-pressed'),'true')
         await form.getByText('Einmalig',{exact:true}).click()
         assert.equal(await form.locator('.periods389').count(),0)
         console.log('OK',width)
@@ -273,6 +270,14 @@ try {
         assert.equal(await page.locator('.herd386').getByText('Bearbeiten').count(),0)
         await verifyFits(page)
         await page.screenshot({path:'/tmp/herd'+w+'.png'})
+        await navigate(page,'Stallübersicht')
+        await page.locator('.move382 .single381 .place381 svg').first().waitFor()
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/stall'+w+'.png'})
+        await page.getByRole('button',{name:'Boxen verwalten',exact:true}).first().click()
+        await page.locator('.manager384 .line384').first().waitFor()
+        await verifyFits(page)
+        await page.screenshot({path:'/tmp/manage'+w+'.png'})
         await dashboard(page)
         await navigate(page,'Fütterung')
         await page.getByRole('button',{name:'Abtränken',exact:true}).click()
@@ -305,6 +310,10 @@ try {
         await group.click()
         assert.equal(await rows.count(),0)
         await page.locator('.animal381').first().click()
+        const actions=page.locator('.pair3812 button')
+        await actions.first().waitFor({state:'attached',timeout:4500})
+        assert.equal(await actions.count(),2)
+        assert.ok(await actions.evaluateAll(els=>Math.abs(els[0].getBoundingClientRect().top-els[1].getBoundingClientRect().top)<2))
         await page.locator('.calf-profile-tabs:visible').first().waitFor({timeout:4000})
         assert.equal(await page.locator('.calf-profile-tabs').getByText('Fütterung',{exact:true}).count(),0)
       })
@@ -761,6 +770,8 @@ try {
         };
         await check('Dashboard');
         await navigate(page,'Aufgaben');
+        await check('Aufgabenauswahl');
+        await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
         await page.locator('.task-count-tabs342').waitFor();
         await check('Aufgaben');
         await dashboard(page);
@@ -957,6 +968,7 @@ try {
     await matSettings(ownerPage);
     await dashboard(ownerPage);
     await navigate(ownerPage, 'Aufgaben');
+  await ownerPage.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
     await withPage(browser, desktop, async (employeePage) => {
       await login(employeePage, app, employee);
       await navigate(employeePage, 'Einstellungen');
@@ -965,6 +977,7 @@ try {
       await dashboard(employeePage);
       await assertDueCount(employeePage, 1);
       await navigate(employeePage, 'Aufgaben');
+  await employeePage.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
       for(const client of [ownerPage,employeePage])await client.locator('.task-count-tabs342').getByText('Offen',{exact:true}).click();
       let releaseOwner;
       state.delayOwnerCompletion = new Promise(resolve => { releaseOwner = resolve; });
@@ -983,6 +996,7 @@ try {
       assert.equal(state.completions.size, 1);
       assert.equal([...state.completions.values()][0].completed_by, employee.id);
       await navigate(employeePage, 'Aufgaben');
+  await employeePage.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
       await employeePage.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
       const completed = taskSection(employeePage, 'Heute erledigt');
       if(!await completed.evaluate(e=>e.open))await completed.locator('.task-category-heading').click();
@@ -1132,6 +1146,7 @@ async function verifyMobile(page, context, app) {
   await assertDueCount(page, 3);
 
   await navigate(page, 'Aufgaben');
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   await page.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
   const completed = taskSection(page, 'Heute erledigt');
   await completed.locator('.task-category-heading').waitFor();
@@ -1151,6 +1166,7 @@ async function verifyMobile(page, context, app) {
   await assertDueCount(page, 2);
 
   await navigate(page, 'Aufgaben');
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   await groupAssignment(page, 'Gruppenmessung', initialDate, true);
   await taskSection(page, 'Heute').getByText('Gruppenmessung', { exact: true }).first().waitFor();
   await taskSection(page, 'Heute').getByRole('button', { name: /Box Nord: Gruppenmessung.*abhaken/ }).click();
@@ -1176,6 +1192,7 @@ async function verifyMobile(page, context, app) {
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   const boxContainingMovedCalf = taskSection(page, 'Heute').locator('details').filter({ has: page.locator('summary').getByText('Box Süd', { exact: true }) });
   await boxContainingMovedCalf.getByText(unboxedCalf.ear_tag, { exact: true }).waitFor();
 
@@ -1184,6 +1201,7 @@ async function verifyMobile(page, context, app) {
   await page.reload();
   await assertDueCount(page, 5);
   await navigate(page, 'Aufgaben');
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   await taskSection(page, 'Heute').getByText(recurringTemplate.name, { exact: true }).first().waitFor();
   await taskSection(page, 'Heute').getByText(/Tag 2\/3/).first().waitFor();
   assert.equal(await taskSection(page, 'Heute').getByRole('button', { name: new RegExp(`${recurringTemplate.name}.*${calf.ear_tag}.*erledigen`, 'i') }).count(), 2);
@@ -1208,6 +1226,7 @@ async function verifyMobile(page, context, app) {
 }
 
 async function groupAssignment(page, title, start, failFirst = false) {
+  await navigate(page,'Aufgaben')
   await page.getByRole('button', { name: 'Gruppenaufgabe', exact: true }).click();
   const form = page.getByRole('dialog', { name: /Aufgabe anlegen/ });
   const boxToggle = form.getByRole('button', { name: /Box Nord/ });
@@ -1233,6 +1252,7 @@ async function groupAssignment(page, title, start, failFirst = false) {
   }
   await form.getByRole('button', { name: 'Anlegen', exact: true }).click();
   await form.waitFor({ state: 'hidden' });
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   const assigned = state.assignments.filter(item => item.name === title);
   assert.deepEqual(assigned.map(item => item.calf_id).sort(), [calf.id, secondCalf.id, unboxedCalf.id].sort());
   assert.equal(new Set(assigned.map(item => item.group_id)).size, 1);
@@ -1245,6 +1265,7 @@ async function groupAssignment(page, title, start, failFirst = false) {
 
 async function treatmentFlow(page) {
   await navigate(page, 'Aufgaben');
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   await page.getByRole('button', {name:'Behandlungen planen',exact:true}).click();
   const treatment = page.locator('#treatment-planner-320');
   await treatment.getByRole('button',{name:'Behandlung planen',exact:true}).click();
@@ -1261,6 +1282,7 @@ async function treatmentFlow(page) {
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   await taskSection(page, 'Heute').getByText('Behandlungstag 1/2', { exact: true }).waitFor();
   await completeCalfTask(page, legacyTemplate.name, calf);
   await page.locator('.confirm18 .yes18').click();
@@ -1306,7 +1328,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.11', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.12', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1476,7 +1498,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-11'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-12'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

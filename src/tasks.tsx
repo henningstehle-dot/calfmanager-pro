@@ -67,7 +67,7 @@ function TaskTiming({ edit, setEdit, dates }: {
   return <>
     <div className="choice389" role="group" aria-label="Aufgabenart">
       <button type="button" aria-pressed={!edit.recurring} onClick={()=>setEdit({...edit,recurring:false})}>Einmalig</button>
-      <button type="button" aria-pressed={edit.recurring} onClick={()=>setEdit({...edit,recurring:true})}>↻ Tägliche Serie</button>
+      <button type="button" aria-pressed={edit.recurring} onClick={()=>setEdit({...edit,recurring:true})}>Serie</button>
     </div>
     {edit.recurring && <>
       <div className="choice389 periods389" role="group" aria-label="Schnellauswahl Dauer">
@@ -178,7 +178,7 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
   const labelId = useId();
   const submitting = useRef(false);
   const request = useRef<{ signature: string; id: string }>();
-  const [farmWide,setFarmWide] = useState(initialFarmWide);
+  const farmWide = initialFarmWide;
   const [selected, setSelected] = useState(() => new Set<string>());
   const [templateId, setTemplateId] = useState('');
   const [edit, setEdit] = useState(blankTask);
@@ -249,37 +249,32 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
       <button className="task-icon-button" type="button" aria-label="Aufgabe schließen" disabled={busy} onClick={()=>void leave18(onClose,'.task-dialog form')}><X size={22}/></button>
     </div>
     <form className="task-form" onSubmit={once19(submit)}><Save22/>
-      {!calf && <label>Zuordnung<select value={farmWide ? "farm" : "group"} onChange={e=>setFarmWide(e.target.value==="farm")}><option value="group">Kälber / Gruppe</option><option value="farm">Betrieb (ohne Tierbezug)</option></select></label>}
       {!calf && !farmWide && <GroupCalfPicker calves={calves} boxes={boxes} selected={eligibleSelection} setSelected={setSelected}/>}
-      <label>Aufgabenvorlage
+      {calf&&<>       <label>Aufgabenvorlage
         <select value={templateId} onChange={event => chooseTemplate(event.target.value)}>
           <option value="">Individuelle Aufgabe</option>
           {choices.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
         </select>
       </label>
       {tasks.templateError && <p className="task-feedback error" role="alert">Vorlagen konnten nicht geladen werden. {explain19(tasks.templateError)}</p>}
-      <label>Aufgabenbezeichnung
+</>}      <label>Aufgabenbezeichnung
         <input value={edit.name} maxLength={120} required onChange={event => setEdit({ ...edit, name: event.target.value })}/>
       </label>
       <div className="task-form-grid">
-        <div className="choice389" role="group" aria-label="Schnellauswahl Beginn">
-          <button type="button" aria-pressed={start===tasks.today} onClick={()=>setStart(tasks.today)}>Heute</button>
-          <button type="button" aria-pressed={start===addTaskDays(tasks.today,1)} onClick={()=>setStart(addTaskDays(tasks.today,1))}>Morgen</button>
-        </div>
         <label style={{gridColumn:'1/-1'}}>Beginn
           <input type="date" value={start} min={addTaskDays(tasks.today, -maximumTaskDays)}
             max={addTaskDays(tasks.today, maximumTaskDays)} required onChange={event => setStart(event.target.value)}/>
         </label>
         <TaskTiming edit={edit} setEdit={setEdit} dates={{ start, end, setEnd }}/>
       </div>
-      {start&&<p className="plan389" aria-live="polite">
+      {calf&&start&&<p className="plan389" aria-live="polite">
         {farmWide?'Gesamter Betrieb':calf?calf.ear_tag:pluralCalves(eligibleSelection.size)} · {edit.recurring?
           (edit.times||'–')+'× täglich ab '+localDate(start)+(edit.duration==='unlimited'?' bis zur Beendigung':edit.duration==='date'?(end?' bis '+localDate(end):''):(Number(edit.days)>0?' für '+edit.days+' Tage':'')):
           'Einmalig am '+localDate(start)}
       </p>}
-      <label>Bemerkung (optional)
+      {calf&&<label>Bemerkung (optional)
         <textarea value={edit.notes} rows={2} maxLength={2000} onChange={event => setEdit({ ...edit, notes: event.target.value })}/>
-      </label>
+      </label>}
       {notice && <p className="task-feedback error" role="alert">{notice}</p>}
       <div className="task-form-actions">
         <button className="outline" type="button" disabled={busy} onClick={()=>void leave18(onClose,'.task-dialog form')}>Abbrechen</button>
@@ -294,16 +289,21 @@ export function TaskAssignmentForm({ tasks, calf, calves = [], boxes = [], onClo
 export function GroupTaskButton({ tasks, calves, boxes, farmWide = false }: { farmWide?:boolean; tasks: FarmTasks; calves: TaskCalf[]; boxes: TaskBox[] }) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState('');
-  return <>
+  const key='hint3812:'+tasks.scope+':'+String(farmWide);
+  const [hint,setHint]=useState(()=>{try{return !localStorage.getItem(key)}catch{return true}});
+  useEffect(()=>{try{localStorage.setItem(key,'1')}catch{}},[key]);
+  return <section className="panel">
     <button type="button" className="primary task-action" disabled={!tasks.online} onClick={() => {
       setNotice('');
       setOpen(true);
-      void tasks.refreshTemplates();
-    }}><Plus size={17} aria-hidden="true"/> {farmWide?"Betriebsaufgabe":"Gruppenaufgabe"}</button>
+    }}><Plus size={22} aria-hidden="true"/> {farmWide?"Betriebsaufgabe":"Gruppenaufgabe"}</button>
+    {!tasks.online&&<small>Zum Anlegen bitte online gehen.</small>}
+    {hint&&<p>{farmWide?'Eine Aufgabe für den ganzen Betrieb, zum Beispiel den Tränkeautomaten reinigen. Jeder im Team kann sie einmal für alle abhaken.':'Wähle ganze Boxen oder einzelne Kälber aus. Das Team kann die Aufgabe für jedes Kalb einzeln abhaken.'}</p>}
+    <button className="hint3812" type="button" aria-expanded={hint} onClick={()=>setHint(!hint)}>Hinweis {hint?'schließen':'öffnen'}</button>
     {open && <TaskAssignmentForm initialFarmWide={farmWide} tasks={tasks} calves={calves} boxes={boxes} onClose={() => setOpen(false)}
       onCreated={count => { setOpen(false); setNotice(`Aufgabe angelegt (${count} Zuordnungen).`); }}/>}
     {notice && <span className="task-action-status" role="status">{notice}</span>}
-  </>;
+  </section>;
 }
 
 export function CalfTaskButton({ tasks, calf }: { tasks: FarmTasks; calf: TaskCalf }) {
@@ -513,7 +513,7 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
   }
 
   if(day) {
-    const places=new Map(boxes.map(box=>[box.id,box.name]));
+
     const groups=dailyGroups(rows.filter(r=>r.category!=='planned'&&(r.category!=='completed'||(r.completed_on??(r.completed_at?dateInFarmTime(new Date(r.completed_at)):tasks.today))===tasks.today)))
       .sort((a,b)=>Number(b.first.priority==='urgent')-Number(a.first.priority==='urgent')||a.first.due_date.localeCompare(b.first.due_date))
     return <div className="day388">
@@ -530,23 +530,22 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
             const renderRow=(row:FarmTask)=>{
             const done=row.category==='completed'
 
-            const place=row.source==='farm'?'Gesamter Betrieb':places.get(row.box_id??'')||'Ohne Box';
             const series=row.recurring||Number(row.treatment_days)>1||Number(row.times_per_day)>1;
             return <article key={taskKey(row)}>
               {done?<Check aria-label="Erledigt"/>:row.source==='vaccination'?<button className="outline" onClick={()=>onOpenCalf?.(row.calf_id)}>Kalb öffnen</button>:
               <button className="tick388" disabled={busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+' erledigen '+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>}
-              <div><strong>{row.priority==='urgent'?'Dringend · ':''}{taskDisplayName(row)}</strong>
-              <small>{series?'↻ Serie':'Einmalig'} · {place} {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}</small>
-              {taskSummary(row)&&<small>{taskSummary(row)}</small>}
-              {row.is_treatment&&row.name!==taskDisplayName(row)&&<small>{row.name}</small>}
-              {row.notes&&<small>{row.notes}</small>}
-              {done&&<small>{completedLabel(row)}</small>}</div>
+              <div><strong>{row.priority==='urgent'?'Dringend · ':''}{members.length>1?null:taskDisplayName(row)}</strong>
+              {series&&members.length===1&&<span aria-label="Serie"> ↻ </span>}
+              {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}
+              {(key==='overdue'||Number(row.times_per_day)>1)&&<small>{key==='overdue'?localDate(row.due_date):''} {Number(row.times_per_day)>1?occurrenceLabel(row):''}</small>}
+              {row.is_treatment&&<small>{taskSummary(row)} {row.name!==taskDisplayName(row)?row.name:''}</small>}
+              {row.notes&&<small>{row.notes}</small>}</div>
             </article>
             }
             if(members.length===1)return renderRow(first)
             return <details key={id} className="group3810">
               <summary><strong>{members.some(r=>r.priority==='urgent')?'Dringend · ':''}{taskDisplayName(first)}</strong>
-                <small>{[first.recurring?'↻ Serie':'Einmalig',taskSummary(first)].filter(Boolean).join(' · ')}</small>
+                {first.recurring&&<span aria-label="Serie">↻</span>}
                 <span>{finished} von {members.length} erledigt</span>
                 <progress aria-label="Gruppenfortschritt" value={finished} max={members.length}/>
               </summary>
@@ -629,16 +628,12 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows, day, mana
   onOpenCalf: (id: string) => void;
   fallbackRows?: FarmTask[];
 }) {
-  const [view,setView]=useState<"today"|"open"|"overdue"|"completed"|"planned"|"recurring">("today");
+  const [view,setView]=useState<"today"|"open"|"overdue"|"completed"|"planned"|"recurring">("open");
   const rows = tasks.available ? tasks.rows : fallbackRows ?? [];
   const countCategory = (category: TaskCategory) => rows.filter(r=>r.category===category&&(r.source!=='farm'||tasks.farmCounts?.[category]===undefined)).length+(tasks.farmCounts?.[category]??0);
   const counts = {today:countCategory("today"),open:countCategory("today")+countCategory("overdue")+countCategory("planned"),overdue:countCategory("overdue"),completed:countCategory("completed"),planned:countCategory("planned"),recurring:rows.filter(r=>r.recurring===true&&r.category!=="completed").length};
-  const outstanding=counts.today+(day?counts.overdue:0);
   return <section className="panel task-panel" aria-label="Aufgabenübersicht">
-    {(tasks.available || !!fallbackRows?.length) && <div className="task-progress-card">
-      <div><h3>{day?'Unser Tag':'Heutige Aufgaben'}</h3><p>{outstanding} offen</p><small>{localDate(tasks.today)}</small></div>
-    </div>}
-    {day?<button className="outline" onClick={manage}>Alle Aufgaben & Planung</button>:<><div className="work-tabs task-count-tabs342" onKeyDown={groupKeys24} role="group" aria-label="Aufgabenansicht">{([ ["today","Heute"],["open","Offen"],["overdue","Überfällig"],["completed","Erledigt"],["planned","Geplant"],["recurring","Wiederkehrend"] ] as const).map(([v,l])=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}><span>{l}</span><strong>{tasks.available||fallbackRows?.length?counts[v]:"–"}{v==="recurring"&&tasks.farmCounts?"*":""}</strong></button>)}</div>{view==="recurring"&&tasks.farmCounts&&<small>* Anzahl der geladenen wiederkehrenden Aufgaben.</small>}{view==="completed"&&<FarmWorkHistory key={tasks.scope} tasks={tasks}/>}</>}
+    {day?null:<><div className="work-tabs task-count-tabs342" onKeyDown={groupKeys24} role="group" aria-label="Aufgabenansicht">{([ ["open","Offen"],["overdue","Überfällig"],["completed","Erledigt"],["planned","Geplant"],["recurring","Wiederkehrend"] ] as const).map(([v,l])=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}><span>{l}</span><strong>{tasks.available||fallbackRows?.length?counts[v]:"–"}{v==="recurring"&&tasks.farmCounts?"*":""}</strong></button>)}</div>{view==="recurring"&&tasks.farmCounts&&<small>* Anzahl der geladenen wiederkehrenden Aufgaben.</small>}{view==="completed"&&<FarmWorkHistory key={tasks.scope} tasks={tasks}/>}</>}
     {!tasks.online && <p className="task-help" role="status">
       {tasks.available ? `Offline · Aufgabenstand vom ${localDate(tasks.today)}. Zum Ändern bitte verbinden.`
         : 'Offline · Kein gespeicherter Aufgabenstand verfügbar.'}
