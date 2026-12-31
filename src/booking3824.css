@@ -1,0 +1,41 @@
+body .app.farmer-app .dashboard340-grid .dashboard-primary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+body .app.farmer-app .dashboard340-grid .dashboard-primary-grid button.navigation-tile:nth-child(2){grid-area:2/1/3/3;width:100%;min-height:54px}
+body .app.farmer-app .dashboard340-grid .dashboard-primary-grid button.navigation-tile:nth-child(3){grid-area:1/2}
+.today24{grid-column:1/-1;min-width:0}
+.today24 h2{margin:8px 0;font-size:1.13rem}
+body .day388 button.title24{border:0;background:transparent;box-shadow:none;color:#143829;text-align:left;display:block;width:100%;min-width:0;max-width:100%;padding:2px 0;min-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
+body .day388 button.title24[aria-expanded=true]{white-space:pre-wrap;overflow-wrap:anywhere}
+body .day388 .title24 small{display:block;font-weight:400}
+.dayBox24{margin-block:5px;border:1px solid #bad6ca;border-radius:12px;overflow:hidden}
+.dayBox24 summary{cursor:pointer;overflow-wrap:anywhere;padding:10px 12px}
+.dayBox24 summary small{margin-left:7px}
+.dayBox24 .group3810 header>div{min-width:0;max-width:100%}
+body .today24 .day388 .date3815.today{font-size:.82rem}
+body .today24 .day388 .date3815.today :is(time,svg[aria-hidden=true]){display:none}
+body .day388 .date3815.overdue{color:#ae2727}
+body .move382 .feed381 .selected382,body .move382 .feed381 .head382:has(input:checked),body .move382 .feed381 .head382:has(input:checked) .toggle381,body .book24 .pick24:has(input:checked){background:#B9DDF7;box-shadow:inset 4px 0 #24679E}
+body .move382 .check382 input[type=checkbox],.book24 .pick24 input{accent-color:#24679E}
+.boxHead24{display:grid;grid-template-columns:minmax(0,1fr) 44px;background:#a4d3bf;align-items:center;padding-right:4px}
+.boxHead24>.outline{grid-column:2;grid-row:1;min-height:44px;font-size:1.4rem;padding:0}
+.boxHead24>.toggle381{grid-area:1/1}
+body .feed381 .boxHead24 .toggle381{min-width:0;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:4px}
+@container(max-width:365px){
+ body .feed381 .boxHead24 .toggle381{grid-template-columns:23px minmax(0,1fr) auto auto;padding-inline:5px}
+ body .feed381 .boxHead24 .toggle381>svg:first-child{display:block}
+ body .feed381 .boxHead24 .toggle381>span{grid-area:2/2;justify-self:start}
+}
+dialog.book24[open]{margin:auto;padding:16px;border:0;border-radius:18px;color:#153e30;width:min(94vw,480px);max-height:90dvh;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
+.book24::backdrop{background:#092c21a6}
+.book24 h2{margin:6px 0 12px;font-size:1.25rem}
+.book24 header,.book24 .pair24{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.book24 .pair24>*{flex:1;min-width:0}
+.book24 .pair24 button{padding-inline:4px}
+.book24 .catalog24,.book24 form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.book24 .catalog24 button{justify-content:flex-start;white-space:normal;text-align:left}
+.book24 label{display:grid;gap:5px}
+.book24 :is(input,textarea,select){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.book24 summary{cursor:pointer;padding:12px;background:#edf7ef;border-radius:10px}
+.book24 label.pick24{display:flex;align-items:center;padding:10px;gap:10px}
+.book24 .pick24 input{width:22px;height:22px;min-height:0}
+.book24 [role=alert]{color:#a12727}
+.book24 form[hidden]{display:none}

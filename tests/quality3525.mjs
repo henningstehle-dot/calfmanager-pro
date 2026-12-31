@@ -1,7 +1,8 @@
 import {spawnSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 const suites=[
- ['Kalb anlegen und freiwillige Behandlung','LAYOUT3816'],
+ ['Fütterung, Krankheit und Erledigung im Team','BOOK3824'],
+ ['Kalb anlegen ohne Vorlagen','LAYOUT3816'],
  ['Datumsanzeige, Vorschau und Nachkontrollen','AGENDA'],
  ['Gruppenfortschritt und Alterssortierung','GROUP3810'],
  ['Tagesliste und Navigation auf Smartphone und Tablet','DAY'],

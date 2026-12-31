@@ -95,73 +95,40 @@ try {
         console.log('Gesundmeldung OK',width)
       })
     }
-  }else if(process.env.CM_REPORT3822_ONLY){
-
+  }else if(process.env.CM_BOOK3824_ONLY){
     for(const width of [320,390,820]){
       state=makeFixture()
-      state.catalog=[{code:'flu',label:'Kälbergrippe',revision:2,steps:[{kind:'task',name:'Beobachten',offset:1,days:2,runs:1}]},{code:'other',label:'Sonstiges',steps:[],revision:0}]
+      state.tables.calf_events=[]
       await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
-        page.setDefaultTimeout(6000)
-        await login(page,app,owner)
+        page.setDefaultTimeout(7000)
+        await login(page,app,employee)
         await navigate(page,'Fütterung')
-        await page.getByRole('button',{name:/Box Nord/}).click()
-        await verifyFits(page)
+        await page.locator('.boxHead24 .toggle381').filter({hasText:'Box Nord'}).click()
         await page.getByLabel('Krankheit erfassen '+calf.ear_tag,{exact:true}).click()
-        const dialog=page.locator('dialog.ill3822')
-        await dialog.getByText('Sonstiges',{exact:false}).click()
-        await dialog.getByText('Zurück').click()
-        await dialog.getByText('Kälbergrippe',{exact:false}).click()
-        await dialog.getByText('Beobachten').waitFor()
+        const dialog=page.locator('dialog.book24')
+        await dialog.getByText('Kälbergrippe',{exact:true}).click()
+        const title='Kontrolle bei der nächsten Fütterung mit einer besonders langen Aufgabenbezeichnung'
+        await dialog.getByLabel('Bezeichnung').fill(title)
         await verifyFits(page)
-        assert.equal(state.reports,undefined)
-        await dialog.getByText('Erfassen & planen').click()
-        await page.locator('.saved3822').waitFor()
-        assert.equal(state.reports.length,1)
-        assert.equal(state.reports[0].p_calf_id,calf.id)
-        assert.equal(state.reports[0].p_revision,2)
-        console.log('Report OK',width)
-      })
-    }
-  }else if(process.env.CM_HEALTH3821_ONLY){
-    for(const width of [320,390,820]){
-      state=makeFixture()
-      await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
-        await login(page,app,owner)
-        await navigate(page,'Einstellungen')
-        const start=page.getByText('Krankheiten & Maßnahmenpläne',{exact:true})
-        await start.click({timeout:5000})
-        const panel=page.locator('.plans3821')
-        await panel.getByText('Kälberdurchfall',{exact:false}).first().waitFor({timeout:5000})
-        assert.equal(await panel.locator('.entry3821').count(),8)
+        await dialog.getByText('Speichern').click()
+        await dialog.waitFor({state:'detached'})
+        assert.equal(state.requests.filter(r=>r.route.endsWith('/book_3824')).at(-1).body.p_data.illness,'Kälbergrippe')
+        await dashboard(page)
+        const panel=page.locator('.today24')
+        const line=panel.locator('.title24').filter({hasText:title})
+        await line.waitFor()
+        assert.equal(await line.evaluate(el=>getComputedStyle(el).whiteSpace),"nowrap")
+        if(width<400)assert.ok(await line.evaluate(el=>el.scrollWidth>el.clientWidth))
+        await line.click()
+        assert.equal(await line.getAttribute('aria-expanded'),'true')
         await verifyFits(page)
-        await page.screenshot({path:'/tmp/catalog'+width+'.png'})
-        await panel.getByText('Weitere Erkrankungen').click()
-        assert.equal(await panel.locator('.entry3821').count(),13)
-        await panel.getByLabel('Katalog durchsuchen').fill('Nabel')
-        assert.equal(await panel.locator('.entry3821').count(),2)
-        await panel.locator('.entry3821').first().click()
-        const add=panel.getByText('Maßnahme hinzufügen')
-        await add.click()
-        await panel.getByLabel('Maßnahmenbezeichnung').fill('Kontrolle')
-        await add.click()
-        await panel.locator('.step3821').last().getByLabel('Art',{exact:true}).selectOption('treatment')
-        await panel.locator('.step3821 select').last().selectOption(legacyTemplate.id)
-        assert.equal(await panel.getByLabel('Dauer (Tage)').last().inputValue(),'2')
-        await panel.getByLabel('Pro Tag').last().fill('3')
-        await verifyFits(page)
-        await panel.getByText('Speichern',{exact:true}).click()
-        await panel.getByText('Nabelentzündung gespeichert.').waitFor({timeout:4000})
-        assert.equal(state.catalog[1].steps[1].runs,3)
-        await panel.getByText('Eigener Eintrag',{exact:true}).click()
-        await panel.getByLabel('Bezeichnung',{exact:true}).fill('Testbetrieb Eintrag')
-        await panel.getByText('Speichern',{exact:true}).click()
-        await panel.getByText('Testbetrieb Eintrag gespeichert.').waitFor({timeout:4000})
-        await dashboard(page);await navigate(page,'Einstellungen');await start.click()
-        await panel.locator('.entry3821').filter({hasText:'Nabelentzündung'}).click()
-        assert.equal(await panel.locator('.step3821').count(),2)
-        await page.screenshot({path:'/tmp/steps'+width+'.png'})
-        assert.equal(state.assignments.length,0)
-        console.log('Katalog OK',width)
+        await panel.getByText(calf.ear_tag,{exact:true}).click()
+        const profile=page.getByRole('dialog',{name:'Kalb '+calf.ear_tag})
+        await profile.getByRole('button',{name:'Schließen',exact:true}).click()
+        await panel.locator('.tick388').click()
+        await line.waitFor({state:'detached'})
+        assert.equal(state.completions.size,1)
+        console.log('Fütterung bis Erledigung OK',width)
       })
     }
   }else if(process.env.CM_LAYOUT3816_ONLY){
@@ -179,17 +146,8 @@ try {
         assert.equal(fields.length,2)
         assert.deepEqual(fields[0],fields[1])
         assert.equal(fields[0][1],false)
-        await form.locator('.treatment-birth359 summary').click()
-        const select=form.locator('select[name=treatment_template]')
-        await select.locator('option:not([hidden])').first().waitFor({state:'attached'})
-        assert.equal(await select.inputValue(),'')
-        assert.deepEqual(await select.locator('option:not([hidden])').allTextContents(),[legacyTemplate.name])
-        await page.screenshot({path:'/tmp/birth'+width+'.png'})
-        await select.selectOption(legacyTemplate.id)
-        await form.getByText('Auswahl aufheben').click()
-        assert.equal(await select.inputValue(),'')
-        assert.equal(await form.locator('[name=treatment_dose]').count(),0)
-        console.log('Anlage und Auswahl OK',width)
+        assert.equal(await form.locator('.treatment-birth359').count(),0)
+        await verifyFits(page)
       })
     }
   }else if(process.env.CM_FUTURE3819_ONLY){
@@ -279,13 +237,13 @@ try {
       state.assignments=[calf,secondCalf].map(c=>({id:crypto.randomUUID(),group_id,calf_id:c.id,name:'Tränkeeimer reinigen',recurring:true,times_per_day:1,start_date:initialDate,end_date:later}))
       await withPage(browser,{...mobile,viewport:{width,height:925}},async page=>{
         await login(page,app,owner)
-        const panel=page.locator('.dashboard-reminders')
-        await panel.getByText('Testbehandlung').waitFor({timeout:5000})
-        assert.deepEqual(await panel.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime)),[initialDate,initialDate,next])
-        await page.screenshot({path:'/tmp/board'+width+'.png'})
+        const panel=page.locator('.today24')
+        await panel.getByText(/Mira/).first().waitFor({state:'attached'})
+        assert.equal(await panel.locator('time').evaluateAll((nodes,today)=>nodes.some(n=>n.dateTime>today),initialDate),false)
         await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
         const agenda=page.locator('.agenda3815')
-        await agenda.locator('.group3810').first().waitFor()
+        await agenda.locator('.dayBox24 summary').first().waitFor()
+        for(const toggle of await agenda.locator('.dayBox24 summary').all())await toggle.click()
         const vaccine=agenda.locator('article').filter({hasText:'Folgeimpfung: Mira'})
         await vaccine.locator('.task-calf-link').waitFor({timeout:4000})
         assert.equal(await vaccine.getByText('Kalb öffnen').count(),0)
@@ -293,10 +251,10 @@ try {
         await agenda.getByText(/Aufgabe abgehakt/).waitFor({timeout:4000})
         await vaccine.waitFor({state:'detached',timeout:4000})
         assert.equal(state.tables.calf_vaccinations[0].next_due_on,null)
-        const colors=await agenda.locator('time').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el.closest('header,article')).backgroundColor))
-        assert.deepEqual(colors,['rgb(255, 255, 255)','rgb(227, 243, 233)','rgb(255, 255, 255)','rgb(255, 255, 255)'])
         const dates=await agenda.locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime))
-        assert.deepEqual(dates,[dateOffset(initialDate,-1),initialDate,next,next])
+        assert.deepEqual(dates,[...dates].sort())
+        assert.deepEqual([...new Set(dates)],[dateOffset(initialDate,-1),initialDate,next])
+        assert.ok(await agenda.locator('.mint3816').count()>0&&await agenda.locator('.white3816').count()>0)
         assert.equal(await agenda.locator('.group3810 time').count(),2)
         assert.equal(await agenda.locator('.group3810 [aria-label=Serie]').count(),2)
         assert.equal(await agenda.locator('.overdue [aria-label=Serie]').count(),0)
@@ -334,13 +292,16 @@ try {
       await dashboard(page)
       await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
       const group=page.locator('.group3810')
-      await group.getByText('Alle erledigen (3)').waitFor()
-      assert.equal(await group.locator('article').count(),0)
-      await group.locator('[aria-expanded]').click()
-      assert.equal(await page.locator('.day388 details').count(),0)
-      await group.locator('.tick388').first().click()
+      await page.locator('.dayBox24 summary').first().click()
       await group.getByText('Alle erledigen (2)').waitFor()
-      assert.equal(await group.locator('.tick388').count(),2)
+      assert.equal(await group.locator('article').count(),2)
+      await group.locator('.tick388').first().click()
+      await group.waitFor({state:'detached'})
+      assert.equal(state.completions.size,1)
+      await groupAssignment(page,'Sammeltest',initialDate)
+      await dashboard(page)
+      await page.locator('.dayBox24 summary').first().click()
+      await group.locator('header [aria-expanded]').first().click()
       await page.screenshot({path:'/tmp/group3814.png'})
       await group.getByText('Alle erledigen (2)').click()
       await page.locator('.confirm18 .yes18').click()
@@ -365,7 +326,7 @@ try {
       assert.equal(await page.locator('.calf-entry-dialog input[type=file]').count(),0)
       const entry=page.locator('.calf-entry-dialog')
       const order=await entry.locator('select[name=milk_curve_id],.treatment-birth359 summary,select[name=status],textarea[name=notes]').evaluateAll(nodes=>nodes.map(el=>el.name||el.innerText))
-      assert.deepEqual(order,['milk_curve_id','Behandlung vormerken (optional)','status','notes'])
+      assert.deepEqual(order,['milk_curve_id','status','notes'])
       console.log('Alterssortierung und Kalb anlegen OK')
     })
   }else if(process.env.CM_DAY_ONLY){
@@ -375,7 +336,7 @@ try {
       await withPage(browser,{...mobile,viewport:{width,height:844}},async page=>{
         await login(page,app,owner)
         assert.equal(await page.locator('.mobile-nav button:visible').count(),5)
-        assert.deepEqual(await page.locator('.dashboard-primary-grid .navigation-tile-name').allTextContents(),['Fütterung','Aufgaben','Kalb anlegen','Behandlung planen'])
+        assert.deepEqual(await page.locator('.dashboard-primary-grid .navigation-tile-name').allTextContents(),['Fütterung','Aufgaben','Kalb anlegen'])
         await page.screenshot({path:'/tmp/home389-'+width+'.png'})
         await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
         await page.locator('.day388').waitFor()
@@ -390,48 +351,16 @@ try {
         await navigate(page,'Aufgaben')
         await page.locator('.day388').waitFor()
         assert.equal(await page.locator('.hub3812').count(),0)
-        await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
-        await page.locator('.hub3812').waitFor()
-        assert.equal(await page.locator('.hub3812 p').count(),3)
-        await verifyFits(page)
-        await page.getByLabel('Menü schließen',{exact:true}).click()
-        await page.locator('.day388').waitFor()
-        await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
-        assert.equal(await page.locator('.hub3812 section').count(),3)
-        assert.equal(await page.locator('.hub3812 p').count(),0)
-        await page.screenshot({path:'/tmp/hub'+width+'.png'})
-        await page.locator('.hub3812').getByText('Behandlung planen',{exact:true}).click()
-        const planner=page.locator('#treatment-planner-320')
-        if(width===320)await planner.getByLabel('Name',{exact:true}).waitFor()
-        else await planner.getByLabel('Behandlungsvorlage').waitFor()
-        await verifyFits(page)
-        await page.screenshot({path:'/tmp/plan'+width+'.png'})
-        assert.equal(await planner.getByText(/Halocur-Vorlage bereitstellen/).count(),0)
-        if(width!==320)await planner.getByText('+ Neue Vorlage').click()
-        await planner.getByLabel('Name',{exact:true}).fill('Testvorlage')
-        await planner.getByText('Speichern',{exact:true}).click()
-        await planner.getByText('Vorlage gespeichert.',{exact:false}).first().waitFor({timeout:5000})
-        assert.equal(await planner.locator('select[name=treatment_template] option:checked').innerText(),'Testvorlage')
-        await planner.getByLabel('Behandlungsplanung schließen').click()
-        await dashboard(page)
-        await page.getByRole('button',{name:'Behandlung planen',exact:true}).click()
-        await planner.getByLabel('Behandlungsvorlage').waitFor()
-        await planner.getByRole("option",{name:"Testvorlage"}).waitFor({state:"attached"})
-        await planner.getByLabel('Behandlungsplanung schließen').click()
-        await navigate(page,'Einstellungen')
-        await page.locator('.settings-hub').waitFor()
-        await navigate(page,'Aufgaben')
-        await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
-        assert.equal(await page.locator('.hub3812 p').count(),0)
-        await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).first().click()
-        const form=page.locator('.task-dialog')
-        assert.equal(await form.getByText('Morgen',{exact:true}).count(),0)
-        await form.getByLabel('Beginn',{exact:true}).fill(switchingDay)
-        await form.getByText(/^Serie$/).click()
+        assert.equal(await page.getByRole('button',{name:'Aufgabe anlegen'}).count(),0)
+        await navigate(page,'Fütterung')
+        await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).click()
+        const form=page.locator('.book24')
+        await form.getByText('Serie',{exact:true}).click()
         await form.getByText('7 Tage',{exact:true}).click()
-        assert.equal(await form.getByText('7 Tage',{exact:true}).getAttribute('aria-pressed'),'true')
-        await form.getByText('Einmalig',{exact:true}).click()
-        assert.equal(await form.locator('.periods389').count(),0)
+        assert.equal(await form.getByLabel('Dauer in Tagen').inputValue(),'7')
+        await form.getByText('Einmalig').click()
+        assert.equal(await form.getByLabel('Pro Tag').count(),0)
+        await verifyFits(page)
         console.log('OK',width)
       })
     }
@@ -505,6 +434,7 @@ try {
           await dialog.getByText('Abgang',{exact:true}).click()
           const review=page.getByRole('dialog',{name:'Abgang dokumentieren'})
           assert.equal(await review.locator('li').count(),4)
+          assert.deepEqual(await review.locator('option:not([disabled])').allTextContents(),['Verkauf','Tod','Anderer Stall','Sonstiger Abgang'])
           assert.ok(await review.getByText('Abgang bestätigen (4)').isDisabled())
           await review.getByText('Abbrechen').click()
           assert.equal(state.tables.calves.filter(c=>c.status==='left').length,0)
@@ -601,7 +531,7 @@ try {
         await page.locator('.milk-planner .down386').first().waitFor({timeout:5000})
         assert.equal(await page.locator('.milk-planner .down386').count(),2)
         assert.equal(state.weaned.length,4)
-        const group=page.getByRole('button',{name:/Box Nord/})
+        const group=page.getByRole('button',{name:/^Box Nord/})
         await group.click()
         const rows=page.locator('.box381 .row381')
         await rows.first().waitFor()
@@ -1252,15 +1182,17 @@ try {
           return [Math.abs(t.left+t.right-b.left-b.right)/2,Math.abs(t.top+t.bottom-b.top-b.bottom)/2]
         })))assert.ok(diff[0]<2&&diff[1]<3,JSON.stringify(diff));
         assert.equal(await page.locator('.health-choice.selected').evaluate(e=>getComputedStyle(e).opacity),'1');
-        await page.getByRole('button',{name:'Aufgabe',exact:true}).last().click();
-        const task=page.locator('.task-dialog');
-        await task.getByLabel('Bemerkung').fill('Kontrolle');
-        await task.getByRole('button',{name:'Abbrechen'}).click();
-        await page.locator('.stay18').click();
-        assert.equal(await task.getByLabel('Bemerkung').inputValue(),'Kontrolle');
-        await task.getByRole('button',{name:'Abbrechen'}).click();
-        await page.locator('.yes18').click();
-        await task.waitFor({state:'detached'});
+        await page.getByRole("dialog").getByRole("button",{name:"Schließen",exact:true}).first().click()
+        await navigate(page,'Fütterung')
+        await page.getByRole('button',{name:'Betriebsaufgabe'}).click()
+        const task=page.locator('.book24')
+        await task.getByLabel('Bemerkung').fill('Kontrolle')
+        await task.getByLabel('Schließen').click()
+        await task.getByText('Weiter bearbeiten').click()
+        assert.equal(await task.getByLabel('Bemerkung').inputValue(),'Kontrolle')
+        await task.getByLabel('Schließen').click()
+        await task.getByText('Verwerfen').click()
+        await task.waitFor({state:'detached'})
         assert.equal(state.assignments.length,0);
         console.log('Eingabeschutz OK',device.viewport.width);
       });
@@ -1440,18 +1372,18 @@ async function verifyMobile(page, context, app) {
   await earTag.click();
   const profile = page.getByRole('dialog', { name: `Kalb ${calf.ear_tag}` });
   await profile.getByRole('button', { name: '🟢 Grün', exact: true }).waitFor();
-  await profile.getByRole('button', { name: 'Aufgabe', exact: true }).click();
-  let form = page.getByRole('dialog', { name: /Aufgabe/ }).last();
-  await form.getByLabel('Aufgabenvorlage').selectOption(recurringTemplate.id);
-  assert.equal(await form.getByLabel('Beginn', { exact: true }).inputValue(), initialDate);
-  assert.equal(await form.getByLabel('Durchführungen pro Tag').inputValue(), '2');
-  await form.getByLabel('Bemerkung').fill('Testnotiz zur Durchführung');
-  await form.getByRole('button', { name: 'Anlegen', exact: true }).click();
-  await form.waitFor({ state: 'hidden' });
+  await profile.getByRole('button',{name:'Schließen',exact:true}).click()
+  const form=await animalForm24(page,calf)
+  await form.getByLabel('Bezeichnung').fill(recurringTemplate.name)
+  await form.getByText('Serie',{exact:true}).click()
+  await form.getByLabel('Pro Tag').fill('2')
+  await form.getByLabel('Bemerkung').fill('Testnotiz zur Durchführung')
+  await form.getByText('Speichern').click()
+  await form.waitFor({state:'detached'})
   assert.equal(state.assignments.length, 1);
   assert.equal(state.assignments[0].end_date, dateOffset(initialDate, 2));
   assert.equal(state.assignments[0].notes, 'Testnotiz zur Durchführung');
-  await profile.getByRole('button', { name: 'Schließen', exact: true }).click();
+
   await dashboard(page);
   await assertDueCount(page, 3);
 
@@ -1479,7 +1411,7 @@ async function verifyMobile(page, context, app) {
   await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   await groupAssignment(page, 'Gruppenmessung', initialDate, true);
   await taskSection(page, 'Heute').getByText('Gruppenmessung', { exact: true }).first().waitFor();
-  await taskSection(page, 'Heute').getByRole('button', { name: /Box Nord: Gruppenmessung.*abhaken/ }).click();
+  await taskSection(page, 'Heute').getByRole('button', { name: /Alle erledigen .*2/ }).click();
   await page.locator('.confirm18 .yes18').click();
   await completionButton(page, 'Gruppenmessung', secondCalf).waitFor({ state: 'detached' });
   await completionButton(page, 'Gruppenmessung', unboxedCalf).waitFor();
@@ -1536,61 +1468,60 @@ async function verifyMobile(page, context, app) {
 }
 
 async function groupAssignment(page, title, start, failFirst = false) {
+  await navigate(page,'Fütterung')
+  await page.getByRole('button',{name:'Gruppenaufgabe Box Nord'}).click()
+  const form=page.locator('.book24')
+  await form.locator('summary').click()
+  const individual=form.getByLabel(secondCalf.ear_tag)
+  assert.ok(await individual.isChecked())
+  await individual.uncheck()
+  assert.equal(await form.getByLabel('Alle auswählen').isChecked(),false)
+  await individual.check()
+  assert.equal(await form.getByLabel(archivedCalf.ear_tag).count(),0)
+  await form.getByLabel('Bezeichnung').fill(title)
+  await form.getByLabel('Beginn').fill(start)
+  if(failFirst){
+    state.failNextGroup=true
+    await form.getByText('Speichern').click()
+    await form.getByRole('alert').waitFor()
+    assert.equal(state.assignments.filter(a=>a.name===title).length,0)
+  }
+  await form.getByText('Speichern').click()
+  await form.waitFor({state:'detached'})
+  assert.deepEqual(state.assignments.filter(a=>a.name===title).map(a=>a.calf_id).sort(),[calf.id,secondCalf.id].sort())
+  if(failFirst){
+    const req=state.requests.filter(x=>x.route.endsWith('/book_3824')&&x.body.p_data.name===title)
+    assert.equal(req.length,2)
+    assert.equal(req[0].body.p_request,req[1].body.p_request)
+    const single=await animalForm24(page,unboxedCalf)
+    await single.getByLabel('Bezeichnung').fill(title)
+    await single.getByText('Speichern').click()
+    await single.waitFor({state:'detached'})
+  }
   await navigate(page,'Aufgaben')
-  await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
-  await page.getByRole('button', { name: 'Gruppenaufgabe', exact: true }).click();
-  const form = page.getByRole('dialog', { name: /Aufgabe anlegen/ });
-  const boxToggle = form.getByRole('button', { name: /Box Nord/ });
-  const boxCheck = form.getByRole('checkbox', { name: /Box Nord/ });
-  await boxCheck.check();
-  await boxToggle.click();
-  const individual = form.getByRole('checkbox', { name: new RegExp(secondCalf.ear_tag) });
-  assert.equal(await individual.isChecked(), true);
-  await individual.uncheck();
-  assert.equal(await boxCheck.isChecked(), false);
-  await individual.check();
-  assert.equal(await boxCheck.isChecked(), true);
-  assert.equal(await form.getByRole('checkbox', { name: new RegExp(archivedCalf.ear_tag) }).count(), 0);
-  await form.getByRole('checkbox', { name: /Ohne Box/ }).check();
-  await form.getByLabel('Aufgabenbezeichnung').fill(title);
-  await form.getByLabel('Beginn', { exact: true }).fill(start);
-  if (failFirst) {
-    const previousLength = state.assignments.length;
-    state.failNextGroup = true;
-    await form.getByRole('button', { name: 'Anlegen', exact: true }).click();
-    await form.getByText(/Testfehler bei der Gruppenaufgabe/).waitFor();
-    assert.equal(state.assignments.length, previousLength);
-  }
-  await form.getByRole('button', { name: 'Anlegen', exact: true }).click();
-  await form.waitFor({ state: 'hidden' });
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-  const assigned = state.assignments.filter(item => item.name === title);
-  assert.deepEqual(assigned.map(item => item.calf_id).sort(), [calf.id, secondCalf.id, unboxedCalf.id].sort());
-  assert.equal(new Set(assigned.map(item => item.group_id)).size, 1);
-  if (failFirst) {
-    const creationRequests = state.requests.filter(({ route, body }) => route.endsWith('/create_farm_tasks_322') && body.p_name === title);
-    assert.equal(creationRequests.length, 2);
-    assert.equal(creationRequests[0].body.p_request_id, creationRequests[1].body.p_request_id);
-  }
+  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click()
+}
+async function animalForm24(page,animal){
+  await navigate(page,'Fütterung')
+  const add=page.getByLabel('Krankheit erfassen '+animal.ear_tag,{exact:true})
+  if(!await add.isVisible())await page.locator('.boxHead24 .toggle381').filter({hasText:animal.box_id?'Box Nord':'Ohne Box'}).click()
+  await add.click()
+  const form=page.locator('.book24')
+  await form.getByText('Aufgabe ohne Krankheit').click()
+  return form
 }
 
 async function treatmentFlow(page) {
-  await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Aufgabe anlegen',exact:true}).click()
-  await page.getByRole('button',{name:'Behandlung planen',exact:true}).click()
-  const treatment=page.locator('#treatment-planner-320')
-  await treatment.locator('.toggle381').filter({hasText:'Box Nord'}).click()
-  await treatment.getByLabel(calf.ear_tag,{exact:true}).check();
-  await treatment.getByLabel('Behandlungsvorlage').selectOption(legacyTemplate.id);
-  await treatment.getByLabel('Beginn').fill(state.today);
-  await treatment.getByLabel('Menge je Anwendung').fill('1');
-  await treatment.getByLabel('Angaben nach tierärztlicher Vorgabe geprüft').check();
-  const scheduled = page.waitForRequest(request => request.url().endsWith('/schedule_treatment_359'));
-  await treatment.getByRole('button', { name: 'Behandlung planen (1)' }).click();
-  await page.locator('.confirm18 .yes18').click();
-  await scheduled;
-  await treatment.getByText(/2 Anwendungen geplant/).waitFor();
-  await treatment.getByText('Zurück zu Aufgaben').click()
+  const treatment=await animalForm24(page,calf)
+  await treatment.locator('select').first().selectOption('treatment')
+  await treatment.getByLabel('Medikament / Impfstoff').fill(legacyTemplate.name)
+  await treatment.getByLabel('Menge pro Gabe').fill('1')
+  await treatment.getByLabel('Einheit').selectOption('ml')
+  await treatment.getByText('Serie',{exact:true}).click()
+  await treatment.getByLabel('Dauer in Tagen').fill('2')
+  await treatment.getByLabel('Beginn').fill(state.today)
+  await treatment.getByText('Speichern').click()
+  await treatment.waitFor({state:'detached'})
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
@@ -1627,7 +1558,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   async function openFeeding(page) {
     await navigate(page, 'Fütterung');
-    await page.getByRole('button', { name: /Box Nord/ }).click();
+    await page.getByRole('button', { name: /^Box Nord/ }).click();
   }
   const picker = (page, animal) => page.getByLabel(`Tränkestatus ${animal.ear_tag}`);
   async function expectStatus(page, animal, status) {
@@ -1640,7 +1571,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.23', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.24', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1709,7 +1640,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
     const farmPicker = page.getByRole('combobox', { name: 'Betrieb auswählen' }).filter({ visible: true });
     await farmPicker.selectOption(otherFarm.id);
     await navigate(page, 'Fütterung');
-    await page.getByRole('button', { name: /Ohne Box/ }).click();
+    await page.getByRole('button', { name: /^Ohne Box/ }).click();
     await expectStatus(page, otherCalf, 'red');
     assert.equal(await picker(page, secondCalf).count(), 0);
   });
@@ -1772,7 +1703,7 @@ async function feedingAndMat(page) {
   await navigate(page, 'Fütterung');
   const planner = page.locator('.milk-planner');
   await planner.getByRole('button', { name: 'Früh', exact: true }).waitFor();
-  const box = planner.getByRole('button', { name: /Box Nord/ });
+  const box = planner.getByRole('button', { name: /^Box Nord/ });
   await box.getByText('7 l', { exact: true }).waitFor();
   await box.click();
   await planner.getByRole('button', { name: calf.ear_tag, exact: true }).waitFor();
@@ -1810,7 +1741,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-23'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-24'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
@@ -1867,26 +1798,10 @@ async function departedCalfHistory(page) {
 
 async function templates(page) {
   await navigate(page, 'Einstellungen');
-  await page.getByRole('button',{name:'Aufgabenvorlagen',exact:true}).click();
-  const panel = page.getByRole('region', { name: 'Aufgabenvorlagen', exact: true });
-  await panel.getByRole('button', { name: 'Vorlage anlegen', exact: true }).click();
-  const form = panel.locator('.task-template-form');
-  await form.getByLabel('Aufgabenbezeichnung').fill('Neue Prüfvorlage');
-  await form.getByLabel('Für jedes neue Kalb automatisch anlegen').check();
-  await form.getByLabel('Tage nach dem Anlegen').fill('2');
-  await form.getByRole('button', { name: 'Vorlage speichern', exact: true }).click();
-  await form.waitFor({ state: 'hidden' });
-  let row = panel.locator('.task-template-row').filter({ hasText: 'Neue Prüfvorlage' });
-  await row.getByRole('button', { name: /Bearbeiten/ }).click();
-  await form.getByLabel('Aufgabenbezeichnung').fill('Überarbeitete Prüfvorlage');
-  assert.equal(await form.getByLabel('Tage nach dem Anlegen').inputValue(),'2');
-  await form.getByRole('button', { name: 'Vorlage speichern', exact: true }).click();
-  await form.waitFor({ state: 'hidden' });
-  row = panel.locator('.task-template-row').filter({ hasText: 'Überarbeitete Prüfvorlage' });
-  await row.getByRole('button', { name: /Deaktivieren/ }).click();
-  await row.getByRole('button', { name: /Aktivieren/ }).waitFor();
-  assert.equal(state.tables.farm_task_templates_322.find(template => template.name === 'Überarbeitete Prüfvorlage').active, false);
+  assert.equal(await page.getByText('Aufgabenvorlagen',{exact:true}).count(),0)
+  await page.getByText('Tränkekurven',{exact:true}).click()
 }
+
 
 async function matSettings(page) {
   await page.getByRole('button',{name:'Zurück',exact:true}).click();

@@ -455,6 +455,12 @@ function completedLabel(row: FarmTask) {
 }
 
 const displayDate3815=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+function Title24({row}:{row:FarmTask}){
+ const [open,toggle]=useState(false)
+ return <button type="button" className="title24" aria-expanded={open} onClick={()=>toggle(!open)}>
+ {row.priority==='urgent'?'Dringend · ':''}{open?row.name:taskDisplayName(row)}
+ {open&&row.notes&&<small>{row.notes}</small>}</button>
+}
 function Due3815({row}:{row:FarmTask}){
  const series=row.recurring===true||(row.is_treatment&&(Number(row.treatment_days)>1||Number(row.times_per_day)>1))
  return <div className={'date3815 '+row.category}>
@@ -493,8 +499,8 @@ function decideFuture3819(items:FarmTask[]):Promise<string>{
   })
 }
 
-function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expanded, recurringOnly }: {
-  day?: boolean;
+function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCategories, expanded, recurringOnly }: {
+  dashboard?:boolean;day?: boolean;
   visibleCategories?: TaskCategory[];
   expanded?: boolean;
   recurringOnly?: boolean;
@@ -566,37 +572,54 @@ function TaskRows({ day, rows, tasks, boxes, onOpenCalf, visibleCategories, expa
       onClick={()=>void complete(pending)}><Check size={17} aria-hidden="true"/> {pending[0].category==='planned'?'Alle bearbeiten':'Alle erledigen'} ({pending.length})</button>
   if(day) {
 
-    const groups=ordered(rows.filter(r=>r.category!=='completed'))
+    const groups=ordered(rows.filter(r=>r.category!=='completed'&&(!dashboard||r.category!=='planned'))).flatMap(g=>{
+      const byBox=new Map<string,FarmTask[]>()
+      for(const row of g.members){const key=row.box_id||'';byBox.set(key,[...(byBox.get(key)||[]),row])}
+      return [...byBox].map(([box,members])=>({id:g.id+box,first:members[0],members,box}))
+    })
+    const sections=new Map<string,typeof groups>()
+    for(const g of groups){
+      const key=g.first.due_date+':'+(g.box||g.id)
+      sections.set(key,[...sections.get(key)||[],g])
+    }
     const dates=[...new Set(groups.map(g=>g.first.due_date))]
     const anchor=Math.max(0,dates.findIndex(d=>d>=tasks.today))
     const colors=new Map(dates.map((date,i)=>[date,(i-anchor)%2===0?'mint3816':'white3816']))
     return <div className="day388 agenda3815">
       {feedback && <p role={feedback.failed?'alert':'status'}>{feedback.text}</p>}
       {!groups.length&&!tasks.loading&&<p>Keine offenen Aufgaben.</p>}
-      {groups.map(({members,first,id})=>{
+      {[...sections].map(([key,entries])=>{
+        const head=entries[0],boxName=boxes.find(b=>b.id===head.box)?.name
+        const wrap=head.members.length>1|| (!!boxName&&entries.length>1)
+        const content=entries.map(({members,first,id})=>{
         const planned=first.category==='planned'
         const renderRow=(row:FarmTask)=><article key={taskKey(row)} className={colors.get(row.due_date)}>
            <button className="tick388" disabled={busy||!tasks.online||!tasks.available} aria-label={row.name+' · '+row.ear_tag+(planned?' geplant ':' erledigen ')+occurrenceLabel(row)} onClick={()=>void complete([row])}><span/></button>
-          <div>
-            {members.length===1&&<strong>{row.priority==='urgent'?'Dringend · ':''}{taskDisplayName(row)}</strong>}
+          <div style={{minWidth:0}}>
+            {members.length===1&&<Title24 row={row}/>}
             {row.source!=='farm'&&<button className="task-calf-link" onClick={()=>onOpenCalf?.(row.calf_id)}>{row.ear_tag}</button>}
             {members.length===1&&<Due3815 row={row}/>}
-            {row.is_treatment&&members.length===1&&<small>{row.treatment_day&&row.treatment_days?'Behandlungstag '+row.treatment_day+'/'+row.treatment_days+' ':''}{row.name!==taskDisplayName(row)?row.name:''}</small>}
-            {row.notes&&<small>{row.notes}</small>}
           </div>
         </article>
         if(members.length===1)return renderRow(first)
         {
-          const open=unfolded.includes(id)
+          const open=entries.length===1||unfolded.includes(id)
           return <section key={id} className={"plan3818 group3810 "+colors.get(first.due_date)}>
-            <header><button type="button" aria-expanded={open} onClick={()=>setUnfolded(old=>open?old.filter(x=>x!==id):[...old,id])}>
+            <header>{entries.length===1?<div><Title24 row={first}/><Due3815 row={first}/></div>:<button type="button" aria-expanded={open} onClick={()=>setUnfolded(old=>open?old.filter(x=>x!==id):[...old,id])}>
               <div><strong>{first.priority==='urgent'?'Dringend · ':''}{first.name}</strong><div>{pluralCalves(members.length)}</div><Due3815 row={first}/></div><ChevronDown size={20}/>
-            </button>{batch(members)}</header>
+            </button>}{batch(members)}</header>
             {open&&members.map(renderRow)}
           </section>
         }
+        })
+        if(!wrap)return <div key={key}>{content}</div>
+        return <details key={key} className={'dayBox24 '+colors.get(head.first.due_date)}>
+         <summary><strong>{boxName||"Ohne Box"} · {entries.length===1?head.first.name:entries.length+' Aufgaben'}</strong>
+         <small>{entries.some(g=>g.first.calf_id)&&pluralCalves(new Set(entries.flatMap(g=>g.members.map(r=>r.calf_id)).filter(Boolean)).size)}</small><Due3815 row={head.first}/></summary>
+         {content}</details>
       })}
       {(['overdue','today','planned'] as const).map(key=>{
+        if(dashboard&&key==='planned')return null
         const more=(tasks.farmCounts?.[key]??0)-rows.filter(r=>r.category===key&&r.source==='farm').length
         return more>0&&<button key={key} className="outline" disabled={busy||tasks.loading||!tasks.online} onClick={async()=>{setBusy(true);try{await tasks.loadMore(key)}catch(e){setFeedback({failed:true,text:errorMessage(e)})}finally{setBusy(false)}}}>Weitere laden ({more})</button>
       })}
@@ -667,8 +690,8 @@ function FarmWorkHistory({tasks}:{tasks:FarmTasks}) {
  return <details className="task-category"><summary>Betriebshistorie</summary><button className="outline" disabled={!tasks.online||busy} onClick={()=>void load()}>Letzte 200 Durchführungen laden</button>{notice&&<p role="alert">{notice}</p>}{rows.map(r=><p key={`${r.order_id}:${r.due_date}:${r.occurrence}`}><strong>{r.name}</strong> · {localDate(r.due_date)} · Durchführung {r.occurrence} · {completionFormat.format(new Date(r.completed_at))} · {r.completed_by_name||'Ehemaliger oder unbekannter Nutzer'}</p>)}{more&&<button className="outline" disabled={!tasks.online||busy} onClick={()=>void load(true)}>Weitere Einträge laden</button>}</details>;
 }
 
-export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows, day, manage }: {
-  day?: boolean; manage?:()=>void;
+export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows, dashboard, day, manage }: {
+  dashboard?:boolean;day?: boolean; manage?:()=>void;
   tasks: FarmTasks;
   boxes: TaskBox[];
   onOpenCalf: (id: string) => void;
@@ -687,7 +710,7 @@ export function TaskOverview({ tasks, boxes, onOpenCalf, fallbackRows, day, mana
     {tasks.error && <p className="task-feedback error" role="alert">Aufgaben konnten nicht geladen werden. {explain19(tasks.error)}</p>}
     {tasks.loading && !tasks.available && !fallbackRows?.length
       ? <p className="task-help spin18" role="status">Aufgaben werden geladen …</p>
-      : !tasks.available && !fallbackRows?.length ? <p role="status">Aufgaben derzeit nicht verfügbar.</p> : <TaskRows day={day} expanded recurringOnly={view==="recurring"} visibleCategories={view==="open"||view==="recurring"?["today","overdue","planned"]:[view]} rows={tasks.available ? tasks.rows : fallbackRows ?? []} tasks={tasks} boxes={boxes} onOpenCalf={onOpenCalf}/>}
+      : !tasks.available && !fallbackRows?.length ? <p role="status">Aufgaben derzeit nicht verfügbar.</p> : <TaskRows dashboard={dashboard} day={day} expanded recurringOnly={view==="recurring"} visibleCategories={view==="open"||view==="recurring"?["today","overdue","planned"]:[view]} rows={tasks.available ? tasks.rows : fallbackRows ?? []} tasks={tasks} boxes={boxes} onOpenCalf={onOpenCalf}/>}
   </section>;
 }
 

@@ -380,6 +380,19 @@ export async function mockApi(request, response, state) {
       }
       case 'list_farm_tasks_322': return json(200, { today: state.today, rows: requestBody.p_farm_id === farm.id ? taskRows(state) : [] });
       case 'list_calf_task_history_322': return json(200, taskRows(state, requestBody.p_calf_id));
+      case 'book_3824': {
+        const d=requestBody.p_data
+        if(state.failNextGroup&&d.ids.length>1){state.failNextGroup=false;return json(400,{code:'P0001',message:'Testfehler bei der Gruppenaufgabe'})}
+        if(d.kind==='treatment'){
+          assert.equal(d.name,legacyTemplate.name)
+          assert.equal(d.dose,'1')
+          for(let day=0;day<d.days;day++){
+            const date=dateOffset(d.day,day)
+            state.tables.calf_events.push({id:randomUUID(),farm_id:farm.id,calf_id:d.ids[0],kind:'task',details:'[BEHANDLUNG:'+legacyTemplate.id+'] '+d.name,event_date:date,due_date:date,task_status:'open',priority:'normal',weight_kg:null})
+          }
+        }else assignTasks(state,{p_request_id:requestBody.p_request,p_calf_ids:d.ids,p_name:d.name,p_recurring:d.days*d.runs>1,p_times_per_day:d.runs,p_start_date:d.day,p_end_date:dateOffset(d.day,d.days-1),p_notes:d.note})
+        return json(200,true)
+      }
       case 'create_farm_tasks_322': {
         if (state.failNextGroup && requestBody.p_calf_ids.length > 1) {
           state.failNextGroup = false;
