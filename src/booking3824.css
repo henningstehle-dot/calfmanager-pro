@@ -39,3 +39,9 @@ dialog.book24[open]{margin:auto;padding:16px;border:0;border-radius:18px;color:#
 .book24 .pick24 input{width:22px;height:22px;min-height:0}
 .book24 [role=alert]{color:#a12727}
 .book24 form[hidden]{display:none}
+.book24 .choices27 button.outline{display:grid;grid-template-columns:24px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:14px;min-height:60px;background:#f2f9f4;color:#164e37;border:1px solid #cfe5d6;border-radius:14px;font-weight:650}
+.book24 .choices27 button svg:last-child{width:18px}
+.book24 .choices27 button:active{background:#d8f1df}
+.book24 .animals27{max-height:29dvh;overflow:auto;background:#f3f8f4;border-radius:12px;padding:10px}
+.book24 .animals27 label{border-top:1px solid #dfeae3}
+.book24 header button{flex:none;min-height:44px;min-width:44px}

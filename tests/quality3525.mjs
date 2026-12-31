@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 const suites=[
+ ['Aktionsauswahl und Dialog schließen','MENU27'],
  ['Fütterung, Krankheit und Erledigung im Team','BOOK3824'],
  ['Kalb anlegen ohne Vorlagen','LAYOUT3816'],
  ['Datumsanzeige, Vorschau und Nachkontrollen','AGENDA'],

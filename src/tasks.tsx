@@ -631,6 +631,7 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
               prefix={multi&&entries.length===1?(boxName||'Ohne Box')+' · ':''}
               control={multi?batch(members):tick(first)}>
               {multi?<><small>{pluralCalves(members.length)}</small>{members.map(r=><div className="member25" key={taskKey(r)}>{tick(r)}{link(r)}{r.notes!==first.notes&&r.notes&&<p>{r.notes}</p>}</div>)}</>:null}
+              {!dashboard&&members.map(r=>r.can_end&&<button key={taskKey(r)} type="button" className="outline" disabled={busy||!tasks.online} onClick={()=>void end(r)}>Aufgabe beenden · {r.ear_tag}</button>)}
             </DashboardRow25>
              <div className="tags26">{members.map(r=>r.source==='farm'?<small key={taskKey(r)}>{boxName||'Betrieb'}</small>:<button key={taskKey(r)} className="task-calf-link" onClick={()=>onOpenCalf?.(r.calf_id)}>{r.ear_tag||'Ohrmarke fehlt'}</button>)}</div></div>
           })

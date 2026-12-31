@@ -56,7 +56,41 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_BOX26_ONLY){
+  if(process.env.CM_MENU27_ONLY){
+    state=makeFixture()
+    await withPage(browser,{...mobile,viewport:{width:320,height:900}},async page=>{
+      await login(page,app,owner)
+      assert.equal(await page.locator('.farmPlus24').count(),0)
+      await navigate(page,'Fütterung')
+      assert.equal(await page.locator('.farmPlus24').count(),0)
+      const group=page.getByRole('button',{name:'Gruppenaufgabe Box Nord'})
+      const dialog=page.locator('.book24'), x=dialog.getByLabel('Schließen')
+      await group.click()
+      assert.deepEqual(await dialog.locator('.choices27 span').allTextContents(),['Boxenarbeit ohne Tierbezug','Nachkontrolle','Behandlung','Impfung'])
+      await verifyFits(page)
+      await x.click()
+      await dialog.waitFor({state:'detached'})
+      for(const name of ['Boxenarbeit ohne Tierbezug','Nachkontrolle','Behandlung','Impfung']){
+        await group.click()
+        await dialog.getByRole('button',{name,exact:true}).click()
+        await dialog.locator('form').waitFor()
+        assert.equal(await dialog.locator('.animals27').count(),name.startsWith('Box')?0:1)
+        await x.click()
+        await dialog.waitFor({state:'detached'})
+      }
+      await group.click()
+      await dialog.getByText('Boxenarbeit ohne Tierbezug').click()
+      await dialog.getByLabel('Bezeichnung').fill('Reinigen')
+      await x.click()
+      await dialog.getByText('Verwerfen').waitFor()
+      await x.click()
+      await dialog.waitFor({state:'detached'})
+      assert.equal(state.requests.filter(r=>r.route.endsWith('/book_3824')).length,0)
+      await navigate(page,'Aufgaben')
+      await page.locator('.farmPlus24').click()
+      await dialog.getByRole('heading',{name:'Betriebsaufgabe'}).waitFor()
+    })
+  }else if(process.env.CM_BOX26_ONLY){
     state=makeFixture()
     state.assignments=[0,0,13,14].map((n,i)=>({id:crypto.randomUUID(),group_id:crypto.randomUUID(),calf_id:i===1?secondCalf.id:calf.id,name:'Box prüfen '+i,recurring:false,times_per_day:1,start_date:dateOffset(initialDate,n)}))
     await withPage(browser,{...mobile,viewport:{width:320,height:900}},async page=>{
@@ -122,8 +156,9 @@ try {
         await login(page,app,employee)
         await navigate(page,'Fütterung')
         await page.locator('.boxHead24 .toggle381').filter({hasText:'Box Nord'}).click()
-        await page.getByLabel('Krankheit erfassen '+calf.ear_tag,{exact:true}).click()
+        await page.getByLabel('Aktion für '+calf.ear_tag,{exact:true}).click()
         const dialog=page.locator('dialog.book24')
+        await dialog.getByRole('button',{name:'Krankheit',exact:true}).click()
         await dialog.getByText('Kälbergrippe',{exact:true}).click()
         const title='Kontrolle bei der nächsten Fütterung mit einer besonders langen Aufgabenbezeichnung'
         await dialog.getByLabel('Bezeichnung').fill(title)
@@ -386,7 +421,6 @@ try {
         await page.locator('.day388').waitFor()
         assert.equal(await page.locator('.hub3812').count(),0)
         assert.equal(await page.getByRole('button',{name:'Aufgabe anlegen'}).count(),0)
-        await navigate(page,'Fütterung')
         await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).click()
         const form=page.locator('.book24')
         await form.getByText('Serie',{exact:true}).click()
@@ -1046,8 +1080,7 @@ try {
         await check('Dashboard');
         await navigate(page,'Aufgaben');
         await check('Aufgabenauswahl');
-        await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-        await page.locator('.task-count-tabs342').waitFor();
+        await page.locator('.farmPlus24').waitFor()
         await check('Aufgaben');
         await dashboard(page);
         await page.locator('.skip24').focus();
@@ -1217,7 +1250,7 @@ try {
         })))assert.ok(diff[0]<2&&diff[1]<3,JSON.stringify(diff));
         assert.equal(await page.locator('.health-choice.selected').evaluate(e=>getComputedStyle(e).opacity),'1');
         await page.getByRole("dialog").getByRole("button",{name:"Schließen",exact:true}).first().click()
-        await navigate(page,'Fütterung')
+        await navigate(page,'Aufgaben')
         await page.getByRole('button',{name:'Betriebsaufgabe'}).click()
         const task=page.locator('.book24')
         await task.getByLabel('Bemerkung').fill('Kontrolle')
@@ -1246,7 +1279,6 @@ try {
     await matSettings(ownerPage);
     await dashboard(ownerPage);
     await navigate(ownerPage, 'Aufgaben');
-  await ownerPage.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
     await withPage(browser, desktop, async (employeePage) => {
       await login(employeePage, app, employee);
       await navigate(employeePage, 'Einstellungen');
@@ -1255,8 +1287,6 @@ try {
       await dashboard(employeePage);
       await assertDueCount(employeePage, 1);
       await navigate(employeePage, 'Aufgaben');
-  await employeePage.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-      for(const client of [ownerPage,employeePage])await client.locator('.task-count-tabs342').getByText('Offen',{exact:true}).click();
       let releaseOwner;
       state.delayOwnerCompletion = new Promise(resolve => { releaseOwner = resolve; });
       try {
@@ -1274,11 +1304,8 @@ try {
       assert.equal(state.completions.size, 1);
       assert.equal([...state.completions.values()][0].completed_by, employee.id);
       await navigate(employeePage, 'Aufgaben');
-  await employeePage.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-      await employeePage.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
-      const completed = taskSection(employeePage, 'Erledigt');
-      await completed.locator('.task-box-heading').first().waitFor();
-      await employeePage.getByText(/Toni Test/).waitFor();
+      await employeePage.locator('.day388').waitFor()
+      assert.equal(await employeePage.locator('.task-count-tabs342').count(),0)
     });
   });
   assert.deepEqual(state.unexpected, []);
@@ -1373,12 +1400,15 @@ async function assertDueCount(page, count) {
   else await badge.getByText(String(count), { exact: true }).or(badge.filter({ hasText: new RegExp(`^${count}$`) })).first().waitFor();
 }
 
-function taskSection(page, heading) {
-  return page.locator('section.task-category').filter({ has: page.locator('.task-category-heading').getByText(heading, { exact: true }) });
+async function openBoxes27(page){
+ await page.locator('.entry25').first().waitFor({state:'attached'})
+ for(const box of await page.locator('.box25').all())if(!await box.evaluate(el=>el.open))await box.locator('summary').click()
 }
-
+function taskSection(page, heading) {
+  return page.locator('.entry25:has(.short25.'+(heading==='Heute'?'today':'overdue')+')')
+}
 function completionButton(page, task, target) {
-  return page.getByRole('button', { name: new RegExp(`${task}.*${target.ear_tag}.*erledigen`, 'i') });
+  return page.locator('.entry25:not(:has(.short25.planned))').getByRole('button', { name: new RegExp(`${task}.*${target.ear_tag}.*erledigen`, 'i') });
 }
 
 async function completeCalfTask(page, task, target) {
@@ -1422,28 +1452,22 @@ async function verifyMobile(page, context, app) {
   await assertDueCount(page, 3);
 
   await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-  await page.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
-  const completed = taskSection(page, 'Erledigt');
-  await completed.locator('.task-category-heading').waitFor();
-  assert.equal(await completed.isVisible(),true);
-  await page.locator('.task-count-tabs342').getByText('Offen',{exact:true}).click();
-  await taskSection(page, 'Überfällig').getByText(/Ältere Bestandsaufgabe/).first().waitFor();
+  await page.locator('.short25.overdue').first().waitFor()
+  await openBoxes27(page)
   assert.equal(await page.getByText('Archivierte Aufgabe', { exact: true }).count(), 0);
-  await taskSection(page, 'Heute').locator('.task-category-heading').waitFor();
+  await taskSection(page,'Heute').first().waitFor();
   await verifyFits(page);
   await completeCalfTask(page, recurringTemplate.name, calf);
   await completionButton(page, recurringTemplate.name, calf).nth(1).waitFor({ state: 'detached' });
   assert.equal(await completionButton(page, recurringTemplate.name, calf).count(), 1);
-  await page.locator('.task-count-tabs342').getByText('Erledigt',{exact:true}).click();
-  await completed.getByText(/Hanna Test/).waitFor();
+  assert.equal([...state.completions.values()][0].completed_by,owner.id)
   assert.equal(state.completions.size, 1);
   await dashboard(page);
   await assertDueCount(page, 2);
 
   await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
   await groupAssignment(page, 'Gruppenmessung', initialDate, true);
+  await openBoxes27(page)
   await taskSection(page, 'Heute').getByText('Gruppenmessung', { exact: true }).first().waitFor();
   await taskSection(page, 'Heute').getByRole('button', { name: /Alle erledigen .*2/ }).click();
   await page.locator('.confirm18 .yes18').click();
@@ -1453,9 +1477,9 @@ async function verifyMobile(page, context, app) {
   const bulk = state.requests.filter(request => request.route.endsWith('/complete_farm_tasks_322')).at(-1).body;
   assert.equal(bulk.p_tasks.length, 2);
   await groupAssignment(page, 'Kontrolle in vier Wochen', futureDay);
-  await page.locator('.task-count-tabs342').getByText('Geplant',{exact:true}).click();
-  const planned = taskSection(page, 'Geplant');
-  await planned.getByText('Kontrolle in vier Wochen', { exact: true }).first().waitFor();
+  await page.locator('.day388').waitFor()
+  assert.equal(await page.getByText('Kontrolle in vier Wochen',{exact:true}).count(),0)
+  assert.ok(state.assignments.some(a=>a.start_date===futureDay))
 
   await dashboard(page);
   await navigate(page, 'Stallübersicht');
@@ -1468,22 +1492,21 @@ async function verifyMobile(page, context, app) {
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-  const boxContainingMovedCalf = taskSection(page, 'Heute').locator('section.task-box').filter({ has: page.locator('.task-box-heading').getByText('Box Süd', { exact: true }) });
-  await boxContainingMovedCalf.getByText(unboxedCalf.ear_tag, { exact: true }).waitFor();
+  await page.locator('.tags26').getByText(unboxedCalf.ear_tag,{exact:true}).first().waitFor()
+  assert.equal(state.tables.calves.find(c=>c.id===unboxedCalf.id).box_id,boxes[1].id)
 
   state.today = switchingDay;
   await page.clock.setFixedTime(new Date(`${switchingDay}T10:00:00Z`));
   await page.reload();
   await assertDueCount(page, 5);
   await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-  await taskSection(page, 'Heute').getByText(recurringTemplate.name, { exact: true }).first().waitFor();
-  await taskSection(page, 'Heute').getByText(/Tag 2\/3/).first().waitFor();
-  assert.equal(await taskSection(page, 'Heute').getByRole('button', { name: new RegExp(`${recurringTemplate.name}.*${calf.ear_tag}.*erledigen`, 'i') }).count(), 2);
-  await page.locator('.task-count-tabs342').getByText('Offen',{exact:true}).click();
-  await taskSection(page, 'Überfällig').getByText('Gruppenmessung', { exact: true }).waitFor();
-  await taskSection(page, 'Heute').getByRole('button', { name: /Aufgabe beenden/ }).first().click();
+  await openBoxes27(page)
+  const current=taskSection(page,'Heute').filter({hasText:recurringTemplate.name})
+  assert.equal(await current.count(),2)
+  await current.first().locator('.expand25').click()
+  await current.first().getByText(/Tag 2\/3/).waitFor()
+  await taskSection(page,'Überfällig').getByText('Gruppenmessung',{exact:true}).first().waitFor()
+  await current.first().getByRole('button',{name:/Aufgabe beenden/}).click()
   await page.locator('.confirm18 .yes18').click();
   await completionButton(page, recurringTemplate.name, calf).first().waitFor({ state: 'detached' });
   await dashboard(page);
@@ -1505,7 +1528,7 @@ async function groupAssignment(page, title, start, failFirst = false) {
   await navigate(page,'Fütterung')
   await page.getByRole('button',{name:'Gruppenaufgabe Box Nord'}).click()
   const form=page.locator('.book24')
-  await form.locator('summary').click()
+  await form.getByRole('button',{name:'Nachkontrolle'}).click()
   const individual=form.getByLabel(secondCalf.ear_tag)
   assert.ok(await individual.isChecked())
   await individual.uncheck()
@@ -1533,21 +1556,19 @@ async function groupAssignment(page, title, start, failFirst = false) {
     await single.waitFor({state:'detached'})
   }
   await navigate(page,'Aufgaben')
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click()
 }
-async function animalForm24(page,animal){
+async function animalForm24(page,animal,action='Nachkontrolle'){
   await navigate(page,'Fütterung')
-  const add=page.getByLabel('Krankheit erfassen '+animal.ear_tag,{exact:true})
+  const add=page.getByLabel('Aktion für '+animal.ear_tag,{exact:true})
   if(!await add.isVisible())await page.locator('.boxHead24 .toggle381').filter({hasText:animal.box_id?'Box Nord':'Ohne Box'}).click()
   await add.click()
   const form=page.locator('.book24')
-  await form.getByText('Aufgabe ohne Krankheit').click()
+  await form.getByRole('button',{name:action,exact:true}).click()
   return form
 }
 
 async function treatmentFlow(page) {
-  const treatment=await animalForm24(page,calf)
-  await treatment.locator('select').first().selectOption('treatment')
+  const treatment=await animalForm24(page,calf,'Behandlung')
   await treatment.getByLabel('Medikament / Impfstoff').fill(legacyTemplate.name)
   await treatment.getByLabel('Menge pro Gabe').fill('1')
   await treatment.getByLabel('Einheit').selectOption('ml')
@@ -1559,8 +1580,8 @@ async function treatmentFlow(page) {
   await dashboard(page);
   await assertDueCount(page, 3);
   await navigate(page, 'Aufgaben');
-  await page.getByRole('button',{name:'Aufgabenliste und Verlauf'}).click();
-  await taskSection(page, 'Heute').getByText('Behandlungstag 1/2', { exact: true }).waitFor();
+  await openBoxes27(page)
+  await taskSection(page,'Heute').filter({hasText:legacyTemplate.name}).locator('.expand25').first().click()
   await completeCalfTask(page, legacyTemplate.name, calf);
   await page.locator('.confirm18 .yes18').click();
   await completionButton(page, legacyTemplate.name, calf).first().waitFor({ state: 'detached' });
@@ -1605,7 +1626,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.26', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.27', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1775,7 +1796,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-26'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-27'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
