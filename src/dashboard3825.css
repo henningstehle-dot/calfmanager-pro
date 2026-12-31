@@ -1,0 +1,37 @@
+.today24 .task-panel{background:none;border:0;padding:0;box-shadow:none;min-width:0}
+.today24 .agenda3815{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+.today24 .entry25,.today24 .box25{border:1px solid #dce8df;border-radius:14px;background:white;box-shadow:0 2px 6px #143c2910;min-width:0}
+.today24 .line25,.today24 .member25{display:flex;align-items:center;min-height:50px}
+.today24 .line25>.tick388,.today24 .member25>.tick388,.today24 .line25>button.all3814{
+ display:grid;place-items:center;min-width:44px;width:44px;min-height:46px;flex:none;border:0;background:none;box-shadow:none;padding:0;margin:0;font-size:0;gap:0;line-height:0}
+.today24 .line25>button.all3814{display:flex;justify-content:center}
+.today24 .line25>button.all3814 svg{display:none}
+.today24 .line25>button.all3814:before{content:""}
+.today24 .line25>button.all3814:before,.today24 .tick388 span,.today24 .checked25{border-radius:8px;border:2px solid #438664;width:22px;height:22px;box-sizing:border-box;flex:none}
+.today24 .line25>button.all3814:disabled{opacity:.5}
+.today24 .line25 button.expand25,.today24 .box25 summary{
+ display:flex;align-items:center;gap:7px;padding:0 10px 0 0;min-width:0;flex:1;min-height:48px;color:#18382c;background:none;border:none;box-shadow:none;text-align:left;font-size:1rem;font-weight:450;line-height:1.35;cursor:pointer}
+.today24 .line25 button.expand25{width:auto}
+.today24 .expand25 .title24,.today24 .box25 summary strong{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today24 .expand25 svg,.today24 .box25 summary svg{flex:none;color:#22724d}
+.today24 .short25{font-size:.8rem;white-space:nowrap;flex:none;color:#516c60;font-weight:550;font-variant-numeric:tabular-nums}
+.today24 .short25.overdue{color:#ab3933;background:#fff0ee;border-radius:7px;padding:3px 5px}
+.today24 .box25 summary{padding-left:13px;list-style:none;background:#e6f4eb;border-radius:13px}
+.today24 .box25 summary::-webkit-details-marker{display:none}
+.today24 .box25>.entry25{margin:5px;box-shadow:none}
+.today24 .reveal25{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .18s ease,visibility .18s}
+.today24 .reveal25>div{overflow:hidden;min-height:0}
+.today24 .reveal25[aria-hidden=false]{grid-template-rows:1fr;visibility:visible}
+.today24 .body25{border-top:1px solid #deebe2;background:#f6faf7;color:#193e2c;border-radius:0 0 13px 13px;padding:12px 14px;overflow-wrap:anywhere;line-height:1.45}
+.today24 .body25 p{margin:6px 0;white-space:pre-wrap}
+.today24 .meta25{font-size:.88rem;color:#436052;margin-top:5px}
+.today24 .body25 button.task-calf-link{display:inline-flex;align-items:center;min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.today24 .member25{flex-wrap:wrap;border-top:1px solid #dce8df}
+.today24 .member25 p{width:100%}
+.today24 .expand25 svg:last-child,.today24 .box25 summary svg{transition:transform .18s}
+.today24 .expand25[aria-expanded=true] svg:last-child,.today24 .box25[open]>summary svg{transform:rotate(180deg)}
+.today24 .checked25{display:grid;place-items:center;background:#196b47;color:white;margin:0 11px}
+.today24 .done25 .title24{color:#67766e;text-decoration:line-through}
+.today24 :is(button,summary):focus-visible{outline:2px solid #166143;outline-offset:-3px;border-radius:10px}
+@media(max-width:360px){.today24 .line25 button.expand25{gap:4px;padding-right:6px;font-size:.94rem}}
+@media(prefers-reduced-motion:reduce){.today24 .reveal25,.today24 .expand25 svg:last-child,.today24 .box25 summary svg{transition:none}}

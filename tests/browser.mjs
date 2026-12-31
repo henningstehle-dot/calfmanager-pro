@@ -120,11 +120,23 @@ try {
         assert.equal(await line.evaluate(el=>getComputedStyle(el).whiteSpace),"nowrap")
         if(width<400)assert.ok(await line.evaluate(el=>el.scrollWidth>el.clientWidth))
         await line.click()
-        assert.equal(await line.getAttribute('aria-expanded'),'true')
+        const toggle=panel.locator('.expand25').filter({hasText:title})
+        assert.equal(await toggle.getAttribute('aria-expanded'),'true')
+        await panel.locator('.body25 strong').getByText(title,{exact:true}).or(panel.locator('.body25 strong').filter({hasText:title})).first().waitFor()
+        await toggle.press('Enter')
+        assert.equal(await toggle.getAttribute('aria-expanded'),'false')
+        await toggle.press('Space')
+        assert.equal(await toggle.getAttribute('aria-expanded'),'true')
+        assert.equal(await panel.locator('.short25').innerText(),'Heute')
+        assert.equal(await panel.locator('[aria-label=Serie]').count(),0)
+        await page.waitForTimeout(300)
+        await page.screenshot({path:'/tmp/open25-'+width+'.png'})
         await verifyFits(page)
         await panel.getByText(calf.ear_tag,{exact:true}).click()
         const profile=page.getByRole('dialog',{name:'Kalb '+calf.ear_tag})
         await profile.getByRole('button',{name:'Schließen',exact:true}).click()
+        await toggle.click()
+        await page.screenshot({path:'/tmp/closed25-'+width+'.png'})
         await panel.locator('.tick388').click()
         await line.waitFor({state:'detached'})
         assert.equal(state.completions.size,1)
@@ -239,6 +251,9 @@ try {
         await login(page,app,owner)
         const panel=page.locator('.today24')
         await panel.getByText(/Mira/).first().waitFor({state:'attached'})
+        assert.ok(await panel.locator('.short25.overdue').count())
+        assert.equal(await panel.locator('.expand25 [aria-label=Serie]').count(),1)
+        await page.screenshot({path:'/tmp/agenda25-'+width+'.png'})
         assert.equal(await panel.locator('time').evaluateAll((nodes,today)=>nodes.some(n=>n.dateTime>today),initialDate),false)
         await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
         const agenda=page.locator('.agenda3815')
@@ -300,12 +315,13 @@ try {
       assert.equal(state.completions.size,1)
       await groupAssignment(page,'Sammeltest',initialDate)
       await dashboard(page)
-      await page.locator('.dayBox24 summary').first().click()
-      await group.locator('header [aria-expanded]').first().click()
-      await page.screenshot({path:'/tmp/group3814.png'})
-      await group.getByText('Alle erledigen (2)').click()
+      await page.locator('.box25 summary').first().click()
+      const card25=page.locator('.entry25').filter({hasText:'Sammeltest'})
+      await card25.locator('.expand25').click()
+      assert.equal(await card25.locator('.member25').count(),2)
+      await card25.getByRole('button',{name:/Alle erledigen/}).click()
       await page.locator('.confirm18 .yes18').click()
-      await group.waitFor({state:'detached'})
+      await card25.waitFor({state:'detached'})
       assert.equal(state.completions.size,3)
       const batch=state.requests.filter(x=>x.route.endsWith('/complete_farm_tasks_322')).at(-1).body
       assert.equal(batch.p_tasks.length,2)
@@ -1571,7 +1587,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.24', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.25', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1741,7 +1757,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-24'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-25'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
