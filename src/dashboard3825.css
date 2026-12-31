@@ -29,9 +29,23 @@
 .today24 .member25{flex-wrap:wrap;border-top:1px solid #dce8df}
 .today24 .member25 p{width:100%}
 .today24 .expand25 svg:last-child,.today24 .box25 summary svg{transition:transform .18s}
-.today24 .expand25[aria-expanded=true] svg:last-child,.today24 .box25[open]>summary svg{transform:rotate(180deg)}
+.today24 .expand25[aria-expanded=true] svg:last-child,.today24 .box25[open]>summary svg:last-child{transform:rotate(180deg)}
 .today24 .checked25{display:grid;place-items:center;background:#196b47;color:white;margin:0 11px}
 .today24 .done25 .title24{color:#67766e;text-decoration:line-through}
 .today24 :is(button,summary):focus-visible{outline:2px solid #166143;outline-offset:-3px;border-radius:10px}
 @media(max-width:360px){.today24 .line25 button.expand25{gap:4px;padding-right:6px;font-size:.94rem}}
 @media(prefers-reduced-motion:reduce){.today24 .reveal25,.today24 .expand25 svg:last-child,.today24 .box25 summary svg{transition:none}}
+.today24 .wrap26{position:relative;min-width:0}
+.today24 .wrap26 .boxTick26{position:absolute;left:0;top:0;z-index:1;display:grid;place-items:center;min-width:44px;width:44px;min-height:48px;padding:0;background:transparent;border:none;box-shadow:none}
+.today24 .wrap26 .box25 summary{padding-left:44px}
+.today24 .symbol26{background:#e8f4eb;padding:4px;box-sizing:content-box;border-radius:8px}
+.today24 .tags26{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap;padding:0 8px 4px 44px;color:#516c60;overflow-wrap:anywhere}
+.today24 .tags26 .task-calf-link{min-height:36px;font-size:.9rem;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.today24 .entry25:has(+.tags26){border-radius:14px 14px 0 0;border-bottom:none;box-shadow:none}
+.today24 .entry25+.tags26{background:white;border:1px solid #dce8df;border-top:none;border-radius:0 0 14px 14px;min-height:26px}
+.today24 .box25[open]>div{margin:6px}
+.today24 .day26{display:flex;align-items:center;justify-content:space-between;font-size:1rem;background:#e4efe6;border-radius:10px;padding:7px 10px;margin:10px 0 5px}
+.today24 .day26 small{background:#cde7cf;border-radius:16px;padding:3px 8px}
+.today24 .expand25 .title24{font-weight:600}
+.today24 .short25:not(.overdue){background:#f0f4f1;padding:3px 5px;border-radius:7px}
+@media(max-width:360px){.today24 .symbol26{width:16px;padding:2px}.today24 .short25{font-size:.75rem}}

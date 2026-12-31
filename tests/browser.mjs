@@ -56,7 +56,25 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_RECOVER3823_ONLY){
+  if(process.env.CM_BOX26_ONLY){
+    state=makeFixture()
+    state.assignments=[0,0,13,14].map((n,i)=>({id:crypto.randomUUID(),group_id:crypto.randomUUID(),calf_id:i===1?secondCalf.id:calf.id,name:'Box prüfen '+i,recurring:false,times_per_day:1,start_date:dateOffset(initialDate,n)}))
+    await withPage(browser,{...mobile,viewport:{width:320,height:900}},async page=>{
+      await login(page,app,owner)
+      await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
+      await page.locator('.boxTick26').waitFor()
+      await page.locator('.box25 summary').click()
+      await page.getByText('Box prüfen 2',{exact:true}).first().waitFor()
+      assert.equal(await page.getByText('Box prüfen 3',{exact:true}).count(),0)
+      await verifyFits(page)
+      await page.screenshot({path:'/tmp/box26.png'})
+      await page.locator('.boxTick26').click()
+      await page.locator('.confirm18 .yes18').click()
+      await page.locator('.boxTick26').waitFor({state:'detached'})
+      assert.equal(state.completions.size,2)
+      assert.ok(await page.getByText('Box prüfen 2',{exact:true}).first().isVisible())
+    })
+  }else if(process.env.CM_RECOVER3823_ONLY){
     for(const width of [320,390,820]){
       state=makeFixture()
       const entry={id:crypto.randomUUID(),farm_id:farm.id,calf_id:calf.id,status:'in_treatment',onset_date:dateOffset(initialDate,-3),diagnosis:'Testfall',notes:'Notiz bleibt'}
@@ -259,7 +277,7 @@ try {
         const agenda=page.locator('.agenda3815')
         await agenda.locator('.dayBox24 summary').first().waitFor()
         for(const toggle of await agenda.locator('.dayBox24 summary').all())await toggle.click()
-        const vaccine=agenda.locator('article').filter({hasText:'Folgeimpfung: Mira'})
+        const vaccine=agenda.locator('.entry25').filter({hasText:'Folgeimpfung: Mira'}).locator('..')
         await vaccine.locator('.task-calf-link').waitFor({timeout:4000})
         assert.equal(await vaccine.getByText('Kalb öffnen').count(),0)
         await vaccine.locator('.tick388').click()
@@ -307,9 +325,9 @@ try {
       await dashboard(page)
       await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
       const group=page.locator('.group3810')
-      await page.locator('.dayBox24 summary').first().click()
       await group.getByText('Alle erledigen (2)').waitFor()
-      assert.equal(await group.locator('article').count(),2)
+      assert.equal(await group.locator('.member25').count(),2)
+      await group.locator('.expand25').click()
       await group.locator('.tick388').first().click()
       await group.waitFor({state:'detached'})
       assert.equal(state.completions.size,1)
@@ -1587,7 +1605,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.25', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.26', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1757,7 +1775,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-25'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-26'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
