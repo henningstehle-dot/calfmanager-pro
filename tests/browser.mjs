@@ -56,7 +56,53 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_PLAN32_ONLY){
+  if(process.env.CM_COMBO33_ONLY){
+   state=makeFixture()
+   const case33=crypto.randomUUID()
+   state.tables.calf_events=['Test A','Test B'].map(name=>({...state.tables.calf_events[0],kind:'task',task_status:'open',calf_id:calf.id,id:crypto.randomUUID(),group_id:crypto.randomUUID(),case33,diagnosis33:'Testfall',due_date:initialDate,details:'[BEHANDLUNG:'+legacyTemplate.id+'] '+name}))
+   await withPage(browser,{...mobile,viewport:{width:360,height:850}},async page=>{
+    page.setDefaultTimeout(7500)
+    await login(page,app,employee)
+    await page.locator('.combo33 summary').click()
+    assert.equal(await page.locator('.combo33 .tick388').count(),2)
+    await navigate(page,'Einstellungen')
+    await page.getByText('Wiederkehrende Aufgaben',{exact:true}).click()
+    await page.locator('.options31 button').first().click()
+    const step=page.locator('.step31')
+    await step.locator('input').first().fill('1.5')
+    await step.locator('select').selectOption('g')
+    await step.locator('input').nth(2).fill('4')
+    await step.getByText('Vorgabe speichern').click()
+    await page.getByText('Halocur gespeichert.').waitFor()
+    await dashboard(page)
+    await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click()
+    await page.locator('.choose31').click()
+    await page.locator('.options31 button').first().click()
+    const r=JSON.parse(await page.locator('[name=routines31]').inputValue())[0]
+    assert.equal(r.dose,'1.5');assert.equal(r.days,'4')
+    await page.locator('.routine31 .head31 button').click()
+    await step.locator('input').first().fill('2')
+    assert.equal(state.tables.routine_defaults_3833[0].dose,1.5)
+    await verifyFits(page)
+   })
+   await withPage(browser,mobile,async page=>{
+    await login(page,app,employee)
+    await navigate(page,'Einstellungen')
+    await page.getByText('Behandlungspläne',{exact:true}).click()
+    await page.locator('.entry3821').filter({hasText:'Kälbergrippe'}).click()
+    for(const n of [1,2]){
+     await page.locator('.med33').click()
+     const block=page.locator('.step3821').last()
+     await block.getByLabel('Medikament').fill('Test '+n)
+     await block.getByLabel('Menge pro Gabe').fill(String(n))
+     await block.getByLabel('Einheit').selectOption('ml')
+     await block.getByLabel('Dauer (Tage)').fill(String(n+2))
+    }
+    await page.locator('.plans3821 .primary').click()
+    await page.getByText('Kälbergrippe gespeichert.').waitFor()
+    assert.deepEqual(state.catalog.find(r=>r.label==='Kälbergrippe').steps.map(s=>s.days),[3,4])
+   })
+  }else if(process.env.CM_PLAN32_ONLY){
    state=makeFixture()
    await withPage(browser,{...mobile,viewport:{width:360,height:850}},async page=>{
     await login(page,app,employee)
@@ -86,7 +132,7 @@ try {
     await login(page,app,employee)
     await navigate(page,'Einstellungen')
     await page.getByText('Wiederkehrende Aufgaben',{exact:true}).click()
-    await page.locator('.options31 strong').waitFor()
+    await page.locator('.options31 button').waitFor()
     await page.locator('.routine31 input').fill('Milchpulver')
     await page.getByRole('button',{name:'Maßnahme anlegen'}).click()
     await page.locator('.options31').getByText('Milchpulver').waitFor()
@@ -1723,7 +1769,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.32', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.33', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1893,7 +1939,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-32'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-33'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

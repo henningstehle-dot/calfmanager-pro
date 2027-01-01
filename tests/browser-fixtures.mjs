@@ -62,7 +62,7 @@ export function makeFixture() {
       farms: [farm], calves: structuredClone([calf, secondCalf, unboxedCalf, archivedCalf]),
       calf_events: [legacyTask, { ...legacyTask, id: randomUUID(), calf_id: archivedCalf.id, details: 'Archivierte Aufgabe' }],
       farm_boxes: boxes, calf_feeding_rounds: [], calf_box_moves: [],
-      calf_health_cases: [], calf_vaccinations: [], routine_names_3831: [], calf_followups: [], calf_treatments: [], farm_medicines: [],
+      calf_health_cases: [], calf_vaccinations: [], routine_defaults_3833: [], routine_names_3831: [], calf_followups: [], calf_treatments: [], farm_medicines: [],
       farm_milk_curves: [{ id: randomUUID(), farm_id: farm.id, name: 'Tränkekurve', breed: calf.breed,
         sex: calf.sex, milk_type: 'whole', grams_per_liter: 140, feedings_per_day: 2,
         points: [{ day: 0, liters: 7 }, { day: 1000, liters: 7 }] }],
@@ -177,7 +177,7 @@ function taskRows(state, calfId) {
     if (!calfId && completion && completion.completed_at.slice(0, 10) !== state.today) continue;
     const isTreatment = task.details.startsWith('[BEHANDLUNG:');
     rows.push(makeRow({
-      source: 'legacy', treatment_batch:task.batch, assignment_id: null, event_id: task.id, group_id: task.group_id??null,
+      source: 'legacy', case33:task.case33,diagnosis33:task.diagnosis33,treatment_batch:task.batch, assignment_id: null, event_id: task.id, group_id: task.group_id??null,
       name: task.details.replace(/^\[(?:BEHANDLUNG:[^\]]+|AUTO-GESUNDHEIT)\]\s*/, ''),
       notes: null, due_date: task.due_date, occurrence: isTreatment ? 1 : null, times_per_day: isTreatment ? 1 : null,
       treatment_day: isTreatment ? 1 : null, treatment_days: isTreatment ? legacyTemplate.days : null, priority: task.priority,

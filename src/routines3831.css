@@ -8,3 +8,4 @@
 .routine31 :is(label,input,select){min-width:0;width:100%;box-sizing:border-box}
 .routine31 .head31{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .routine31 button.stop31{width:auto;color:#a52c29;border-color:#e4b7b1;background:white;min-height:44px;flex:none}
+.plans3821 button.med33{width:100%;margin:12px 0;background:#e6f5ea;color:#105637;white-space:normal}.routine31 .step31 small{display:block;font-weight:400}.routine31 .head31{min-width:0;overflow-wrap:anywhere}

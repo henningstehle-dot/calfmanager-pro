@@ -619,7 +619,7 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
     })
     const sections=new Map<string,typeof groups>()
     for(const g of groups){
-      const key=g.first.due_date+':'+(g.box||g.id)
+      const key=g.first.due_date+':'+(g.first.case33?'case:'+g.first.case33+':'+g.first.calf_id:(g.box||g.id))
       sections.set(key,[...sections.get(key)||[],g])
     }
     const dates=[...new Set(groups.map(g=>g.first.due_date))]
@@ -651,7 +651,7 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
           const header=!dashboard&&groups.find(g=>g.first.due_date===date)===head
           return <div key={key} className={colors.get(date)}>
            {header&&<h3 className="day26">{date===tasks.today?'Heute · ':date===addTaskDays(tasks.today,1)?'Morgen · ':''}{displayDate3815.format(new Date(date+'T12:00:00Z'))}<small>{groups.filter(g=>g.first.due_date===date).length}</small></h3>}
-           {!wrap||entries.length===1?cards:<div className="wrap26">
+           {head.first.case33&&entries.length>1?<details className="box25 dayBox24 combo33"><summary><strong>{head.first.diagnosis33} · {entries.length} Gaben<small style={{display:"block"}}>{head.first.ear_tag}</small></strong><CompactDue25 row={head.first} today={tasks.today}/><ChevronDown size={18}/></summary><button type="button" className="task-calf-link" onClick={()=>onOpenCalf?.(head.first.calf_id)}>{head.first.ear_tag}</button>{cards}</details>:!wrap||entries.length===1?cards:<div className="wrap26">
            <button className="tick388 boxTick26" aria-label={boxName+' · Alle Aufgaben am '+localDate(date)+' erledigen'} disabled={busy||!tasks.online||!tasks.available} onClick={()=>void complete(all,boxName)}><span/></button>
            <details className="box25 dayBox24">
            <summary><Warehouse size={18}/><strong>{boxName} · {entries.length} Aufgaben</strong><CompactDue25 row={head.first} today={tasks.today}/><ChevronDown size={18} aria-hidden="true"/></summary>

@@ -7,6 +7,7 @@ export type TaskSource = 'farm' | 'assignment' | 'legacy' | 'followup' | 'vaccin
 export type FarmTask = {
   source: TaskSource;
   treatment_batch?: string | null;
+  case33?:string; diagnosis33?:string;
   recurring?: boolean | null;
   assignment_id: string | null;
   event_id: string | null;

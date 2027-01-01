@@ -39,6 +39,8 @@ export function HealthPlans({client,farm,owner,online}:{client:SupabaseClient;fa
   e.preventDefault()
   if(!edit||!owner||saving.current||!online||loading)return
   if(!edit.label.trim()||edit.steps.some(s=>s.kind==='treatment'?missing(s):!s.name.trim())){fail('Bitte alle Bezeichnungen und Vorlagen prüfen.');return}
+  const meds=edit.steps.filter(s=>s.kind==='dose'||s.kind==='treatment').map(s=>(s.kind==='dose'?s.name:templates.find(t=>t.id===s.template)?.name||'').trim().toLowerCase())
+  if(new Set(meds).size!==meds.length){fail('Medikament doppelt ausgewählt. Bitte Plan prüfen.');return}
   const steps=edit.steps.map(s=>({...s,days:Number(s.days),runs:Number(s.runs),offset:Number(s.offset)}))
   if(edit.revision&&steps.length===0&&rows.find(r=>r.code===edit.code)?.steps.length&&!await ask18('Alle Maßnahmen aus diesem Plan entfernen? Der Katalogeintrag bleibt erhalten.'))return
   saving.current=true;lock(true);fail('')
@@ -98,6 +100,7 @@ export function HealthPlans({client,farm,owner,online}:{client:SupabaseClient;fa
  <small>0 Tage bedeutet Beginn am Erfassungstag.</small>
  <label>Hinweise (optional)<textarea rows={2} maxLength={1000} value={s.note} onChange={e=>change(i,{note:e.target.value})}/></label>
  </div>)}
+ {owner&&<button className="outline med33" type="button" data-mark18="" onClick={()=>{setEdit({...edit,steps:[...edit.steps,blank()]});requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.step3821:nth-last-of-type(2) input')?.focus())}}><Plus size={18}/>{edit.steps.some(s=>s.kind==='dose'||s.kind==='treatment')?'Weiteres Medikament hinzufügen':'Medikament hinzufügen'}</button>}
  {owner&&<div className="line3821"><button className="outline" type="button" data-mark18="" onClick={()=>setEdit({...edit,steps:[...edit.steps,blank()]})}><Plus size={18}/> Maßnahme hinzufügen</button>
  <button className="primary" type="submit" disabled={!online||loading||busy}>{busy?'Speichert …':'Speichern'}</button></div>}
  </fieldset></form></>}
