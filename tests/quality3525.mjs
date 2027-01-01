@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 const suites=[
+ ['Wiederkehrende Aufgaben','ROUTINE31'],
  ['Nachkontrollen und Ergebnis','REVIEW29'],
  ['Aktionsauswahl und Dialog schließen','MENU27'],
  ['Fütterung, Krankheit und Erledigung im Team','BOOK3824'],

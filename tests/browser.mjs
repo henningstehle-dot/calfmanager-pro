@@ -56,7 +56,38 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_REVIEW29_ONLY){
+  if(process.env.CM_ROUTINE31_ONLY){
+   state=makeFixture()
+   await withPage(browser,{...mobile,viewport:{width:360,height:850}},async page=>{
+    await login(page,app,employee)
+    await navigate(page,'Einstellungen')
+    await page.getByText('Wiederkehrende Aufgaben',{exact:true}).click()
+    await page.locator('.options31 strong').waitFor()
+    await page.locator('.routine31 input').fill('Milchpulver')
+    await page.getByRole('button',{name:'Maßnahme anlegen'}).click()
+    await page.locator('.options31').getByText('Milchpulver').waitFor()
+    await dashboard(page)
+    await page.getByRole('button',{name:'Kalb anlegen',exact:true}).first().click()
+    const f=page.locator('.calf-entry-dialog')
+    assert.equal(await f.locator('[name=status]').count(),0)
+    await f.locator('[name=ear_tag]').fill('778831')
+    await f.locator('.choose31').click()
+    await f.locator('.options31 button').filter({hasText:'Halocur'}).click()
+    await f.locator('.options31 button').filter({hasText:'Milchpulver'}).click()
+    await f.locator('.stop31').first().click()
+    await f.locator('.step31 input').first().fill('2')
+    await f.locator('.step31 select').selectOption('g')
+    await f.locator('.step31 input').nth(2).fill('4')
+    await verifyFits(page)
+    await f.evaluate(el=>el.requestSubmit())
+    await f.waitFor({state:'hidden'})
+    await page.locator('.today24').getByText(/Milchpulver/).first().waitFor()
+    await page.locator('.today24').getByText('778831').first().click()
+    await page.locator('.routine31 .stop31').click()
+    await page.locator('.confirm18 .yes18').click()
+    await page.locator('.routine31 .stop31').waitFor({state:'hidden'})
+   })
+  }else if(process.env.CM_REVIEW29_ONLY){
    for(const [action,outcome,width] of [['Genesen','well',320],['Weitere Nachkontrolle','check',390],['Weitere Behandlung erforderlich','treat',820]]){
     state=makeFixture()
     state.tables.calf_events=[]
@@ -435,8 +466,8 @@ try {
       await page.locator('.calf-entry-dialog input[name=ear_tag]').waitFor()
       assert.equal(await page.locator('.calf-entry-dialog input[type=file]').count(),0)
       const entry=page.locator('.calf-entry-dialog')
-      const order=await entry.locator('select[name=milk_curve_id],.treatment-birth359 summary,select[name=status],textarea[name=notes]').evaluateAll(nodes=>nodes.map(el=>el.name||el.innerText))
-      assert.deepEqual(order,['milk_curve_id','status','notes'])
+      const order=await entry.locator('select[name=milk_curve_id],.treatment-birth359 summary,input[name=routines31],textarea[name=notes]').evaluateAll(nodes=>nodes.map(el=>el.name||el.innerText))
+      assert.deepEqual(order,['milk_curve_id','routines31','notes'])
       console.log('Alterssortierung und Kalb anlegen OK')
     })
   }else if(process.env.CM_DAY_ONLY){
@@ -1668,7 +1699,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.30', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.31', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1838,7 +1869,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-30'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-31'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

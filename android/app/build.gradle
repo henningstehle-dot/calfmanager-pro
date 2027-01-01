@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "de.hnstallsoft.calfmanagerpro"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 30831
-        versionName "3.8.30"
+        versionCode 30832
+        versionName "3.8.31"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

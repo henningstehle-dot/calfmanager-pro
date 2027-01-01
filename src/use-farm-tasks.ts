@@ -243,7 +243,7 @@ export function useFarmTasks(
     });
     if (error) throw new Error(taskError(error));
     const series = taskSeriesKey(row);
-    recordChange(task => task.category === 'completed' || taskSeriesKey(task) !== series);
+    recordChange(task => task.category === 'completed' || (row.source==='legacy' && row.group_id && row.is_treatment ? task.group_id!==row.group_id || task.calf_id!==row.calf_id : taskSeriesKey(task) !== series));
   }
 
   async function saveTemplate(values: TaskTemplateValues, id?: string) {

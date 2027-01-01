@@ -62,7 +62,7 @@ export function makeFixture() {
       farms: [farm], calves: structuredClone([calf, secondCalf, unboxedCalf, archivedCalf]),
       calf_events: [legacyTask, { ...legacyTask, id: randomUUID(), calf_id: archivedCalf.id, details: 'Archivierte Aufgabe' }],
       farm_boxes: boxes, calf_feeding_rounds: [], calf_box_moves: [],
-      calf_health_cases: [], calf_vaccinations: [], calf_followups: [], calf_treatments: [], farm_medicines: [],
+      calf_health_cases: [], calf_vaccinations: [], routine_names_3831: [], calf_followups: [], calf_treatments: [], farm_medicines: [],
       farm_milk_curves: [{ id: randomUUID(), farm_id: farm.id, name: 'Tränkekurve', breed: calf.breed,
         sex: calf.sex, milk_type: 'whole', grams_per_liter: 140, feedings_per_day: 2,
         points: [{ day: 0, liters: 7 }, { day: 1000, liters: 7 }] }],
@@ -177,7 +177,7 @@ function taskRows(state, calfId) {
     if (!calfId && completion && completion.completed_at.slice(0, 10) !== state.today) continue;
     const isTreatment = task.details.startsWith('[BEHANDLUNG:');
     rows.push(makeRow({
-      source: 'legacy', treatment_batch:task.batch, assignment_id: null, event_id: task.id, group_id: null,
+      source: 'legacy', treatment_batch:task.batch, assignment_id: null, event_id: task.id, group_id: task.group_id??null,
       name: task.details.replace(/^\[(?:BEHANDLUNG:[^\]]+|AUTO-GESUNDHEIT)\]\s*/, ''),
       notes: null, due_date: task.due_date, occurrence: isTreatment ? 1 : null, times_per_day: isTreatment ? 1 : null,
       treatment_day: isTreatment ? 1 : null, treatment_days: isTreatment ? legacyTemplate.days : null, priority: task.priority,
@@ -400,6 +400,15 @@ export async function mockApi(request, response, state) {
       }
       case 'list_farm_tasks_322': return json(200, { today: state.today, rows: requestBody.p_farm_id === farm.id ? taskRows(state) : [] });
       case 'list_calf_task_history_322': return json(200, taskRows(state, requestBody.p_calf_id));
+      case 'calf_routines_3831': {
+        const id=randomUUID()
+        state.tables.calves.push({...requestBody.p_calf,id,health_status:'green'})
+        for(const s of requestBody.p_steps){
+          const group_id=randomUUID()
+          state.tables.calf_events.push({id:randomUUID(),group_id,farm_id:farm.id,calf_id:id,kind:'task',details:'[BEHANDLUNG:'+group_id+'] Routine · '+s.name+' · '+s.dose+' '+s.unit,event_date:state.today,due_date:state.today,task_status:'open',priority:'normal',weight_kg:null})
+        }
+        return json(200,{id})
+      }
       case 'book_3824': {
         const d=requestBody.p_data
         if(state.failNextGroup&&d.ids.length>1){state.failNextGroup=false;return json(400,{code:'P0001',message:'Testfehler bei der Gruppenaufgabe'})}

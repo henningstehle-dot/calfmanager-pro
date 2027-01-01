@@ -1,0 +1,10 @@
+.routine31{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere;min-width:0}
+.routine31 .choose31{justify-content:flex-start;white-space:normal;text-align:left;gap:8px;min-height:48px}
+.routine31 .options31{display:flex;flex-wrap:wrap;gap:8px}
+.routine31 .options31 strong{padding:10px;border-radius:10px;background:#e6f4eb;color:#17452e}
+.routine31 .options31 button{white-space:normal;max-width:100%;min-height:44px}
+.routine31 .step31{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px;background:#edf7ef;padding:12px;border-radius:14px}
+.routine31 .step31 label:has(input[type=date]){grid-column:1/-1}
+.routine31 :is(label,input,select){min-width:0;width:100%;box-sizing:border-box}
+.routine31 .head31{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.routine31 button.stop31{width:auto;color:#a52c29;border-color:#e4b7b1;background:white;min-height:44px;flex:none}

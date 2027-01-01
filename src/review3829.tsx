@@ -52,7 +52,7 @@ export function Course29({client,farm,calf,rows,revision}:{client:SupabaseClient
  },[client,farm,calf,revision])
  const open=rows.filter(r=>r.calf_id===calf&&r.category!=='completed').sort((a,b)=>a.due_date.localeCompare(b.due_date)||(a.occurrence||0)-(b.occurrence||0))
  const meds=new Map<string,FarmTask>()
- for(const r of open)if(r.is_treatment&&!meds.has(r.group_id||r.name))meds.set(r.group_id||r.name,r)
+ for(const r of open)if(r.is_treatment&&!(r.name.startsWith('Routine · ')&&r.group_id&&r.can_end)&&!meds.has(r.group_id||r.name))meds.set(r.group_id||r.name,r)
  const check=open.find(isCheck29)
  if(!cases.length&&!meds.size&&!check&&!error)return null
  return <section className="course29"><strong>Behandlungsstand</strong>
