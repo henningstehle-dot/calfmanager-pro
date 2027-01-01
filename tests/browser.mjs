@@ -75,6 +75,15 @@ try {
      const [item]=state.requests.find(r=>r.route.endsWith('/review_3829')).body.p_items
      assert.equal(item.outcome,outcome)
      assert.equal(item.next,outcome==='check'?dateOffset(initialDate,1):null)
+     await navigate(page,'Kälber')
+     await page.getByRole('button',{name:calf.ear_tag,exact:true}).click()
+     const profile=page.getByRole('dialog',{name:'Kalb '+calf.ear_tag})
+     await profile.getByRole('button',{name:'Historie',exact:true}).click()
+     await profile.locator('.history30 summary').click()
+     const record=profile.locator('.history30 article')
+     await record.getByText(/Toni Test/).waitFor()
+     assert.ok((await record.locator('span').innerText()).includes(action))
+     if(item.next)assert.ok((await record.innerText()).includes(item.next.split('-').reverse().join('.')))
      await verifyFits(page)
     })
    }
@@ -1489,6 +1498,7 @@ async function verifyMobile(page, context, app) {
   assert.equal(await page.getByText('Archivierte Aufgabe', { exact: true }).count(), 0);
   await taskSection(page,'Heute').first().waitFor();
   await verifyFits(page);
+  await page.locator('.run30').filter({hasText:'Durchführung 2/2'}).first().waitFor()
   await completeCalfTask(page, recurringTemplate.name, calf);
   await completionButton(page, recurringTemplate.name, calf).nth(1).waitFor({ state: 'detached' });
   assert.equal(await completionButton(page, recurringTemplate.name, calf).count(), 1);
@@ -1658,7 +1668,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.29', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.30', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1828,7 +1838,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-29'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-30'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

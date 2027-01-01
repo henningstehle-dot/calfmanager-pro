@@ -5,3 +5,10 @@
 .result29 .more29{background:#fff1ef;color:#902c22}
 .course29{border-radius:14px;background:#edf7ef;padding:14px;margin:12px 0;color:#163f2f}
 .course29 small{display:block}
+.history30{margin:12px 0;background:white;border:1px solid #d5e5db;border-radius:14px;overflow:hidden;overflow-wrap:anywhere}
+.history30 summary{background:#e5f3ea;color:#15462e;cursor:pointer;padding:14px;font-weight:700}
+.history30 article{padding:12px;display:grid;gap:5px;border-top:1px solid #dfebe3}
+.history30 article span,.tags26 .run30{justify-self:start;border-radius:8px;font-size:.86rem;padding:4px 7px;background:#e4f4e9;color:#125035;font-weight:650}
+.history30 .treat{background:#fff0ee;color:#952c27}
+.history30 .check{background:#fff5da;color:#664809}
+.history30 small{color:#425c50}

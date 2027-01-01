@@ -548,12 +548,12 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
     if(boxLabel){
       if(!skip&&!await ask18(summary+'\nAlle aufgeführten Aufgaben tatsächlich durchgeführt und alle angegebenen Gaben verabreicht? Impfungen separat im Profil dokumentieren.'))return
     } else if (!skip && items.length > 1 && (!future||first.is_treatment)) {
-      const scope = [first.name, taskSummary(first)].filter(Boolean).join(' · ');
+      const scope = [first.name, first.category==='today'?localDate(first.due_date):'',taskSummary(first)].filter(Boolean).join(' · ')+'\n'+items.map(r=>r.ear_tag).join(', ')+'\n';
       const question = first.is_treatment
         ? `${scope} bei ${pluralCalves(items.length)} tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.`
         : `${scope} für ${pluralCalves(items.length)} als erledigt bestätigen?`;
       if (!await ask18(question)) return;
-    } else if (!skip && first.is_treatment && !await ask18('Arzneimittel tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.')) {
+    } else if (!skip && first.is_treatment && !await ask18([first.ear_tag,first.name,localDate(first.due_date),occurrenceLabel(first)].filter(Boolean).join(' · ')+'\nArzneimittel tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.')) {
       return;
     }
     const decisions:Review29[]=[]
@@ -642,7 +642,7 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
               {multi?<><small>{pluralCalves(members.length)}</small>{members.map(r=><div className="member25" key={taskKey(r)}>{tick(r)}{link(r)}{r.notes!==first.notes&&r.notes&&<p>{r.notes}</p>}</div>)}</>:null}
               {!dashboard&&members.map(r=>r.can_end&&<button key={taskKey(r)} type="button" className="outline" disabled={busy||!tasks.online} onClick={()=>void end(r)}>Aufgabe beenden · {r.ear_tag}</button>)}
             </DashboardRow25>
-             <div className="tags26">{members.map(r=>r.source==='farm'?<small key={taskKey(r)}>{boxName||'Betrieb'}</small>:<button key={taskKey(r)} className="task-calf-link" onClick={()=>onOpenCalf?.(r.calf_id)}>{r.ear_tag||'Ohrmarke fehlt'}</button>)}</div></div>
+             <div className="tags26">{occurrenceLabel(first)&&<span className="run30">{first.is_treatment?'Gabe':'Durchführung'} {first.occurrence}/{first.times_per_day}</span>}{members.map(r=>r.source==='farm'?<small key={taskKey(r)}>{boxName||'Betrieb'}</small>:<button key={taskKey(r)} className="task-calf-link" onClick={()=>onOpenCalf?.(r.calf_id)}>{r.ear_tag||'Ohrmarke fehlt'}</button>)}</div></div>
           })
           const date=head.first.due_date
           const all=entries.flatMap(e=>e.members)

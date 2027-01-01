@@ -12,7 +12,7 @@ export function review29(row:FarmTask,today:string){
   dlg.setAttribute('aria-label','Nachkontrolle abschließen')
   const heading=document.createElement('h2'),label=document.createElement('p')
   heading.textContent=row.ear_tag
-  label.textContent=row.name
+  label.textContent=row.name+' · '+fmt(row.due_date)+(Number(row.times_per_day)>1?' · '+row.occurrence+'/'+row.times_per_day:'')
   dlg.append(heading,label)
   const finish=(value:Review29|null)=>{dlg.close();dlg.remove();resolve(value)}
   dlg.oncancel=e=>{e.preventDefault();finish(null)}
@@ -44,6 +44,7 @@ export function Course29({client,farm,calf,rows,revision}:{client:SupabaseClient
  const [error,warn]=useState(false)
  useEffect(()=>{
   let live=true
+  set([]);warn(false)
   void client.from('calf_health_cases').select('id,diagnosis,onset_date,status').eq('farm_id',farm).eq('calf_id',calf).then(({data,error})=>{
    if(live){warn(!!error);set((data||[]).filter(r=>['open','in_treatment'].includes(r.status)))}
   })
@@ -60,4 +61,32 @@ export function Course29({client,farm,calf,rows,revision}:{client:SupabaseClient
  {[...meds.values()].map(r=><div key={r.event_id}><b>{r.name}</b>
  <small>{r.treatment_day?"Beginn "+fmt(addTaskDays(r.due_date,1-r.treatment_day))+" · ":""}Nächste Gabe · {fmt(r.due_date)}{r.treatment_day&&r.treatment_days?' · Tag '+r.treatment_day+' von '+r.treatment_days:''}</small></div>)}
  {check&&<div>Nächste Nachkontrolle · {fmt(check.due_date)}</div>}</section>
+}
+
+type Result30={title:string;outcome:'well'|'check'|'treat';due:string;next:string|null;at:string;actor:string|null}
+const labels30={well:'Genesen',check:'Weitere Nachkontrolle',treat:'Weitere Behandlung erforderlich'}
+const berlin30=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'})
+export function ReviewHistory30({client,farm,calf,revision}:{client:SupabaseClient;farm:string;calf:string;revision:number}){
+ const [entries,set]=useState<Result30[]>([])
+ const [error,warn]=useState(false)
+ const [retry,reload]=useState(0)
+ useEffect(()=>{
+  let live=true
+  warn(false);set([])
+  void client.rpc('review_history_3830',{p_farm_id:farm,p_calf_id:calf}).then(({data,error})=>{
+    if(!live)return
+    if(error||!Array.isArray(data))warn(true)
+    else set(data)
+  })
+  return ()=>{live=false}
+ },[client,farm,calf,revision,retry])
+ if(error)return <div role="status">Ergebnisse der Nachkontrollen konnten nicht geladen werden. <button className="outline" type="button" onClick={()=>reload(v=>v+1)}>Erneut laden</button></div>
+ if(!entries.length)return null
+ return <details className="history30"><summary>Nachkontrollen · {entries.length}</summary>
+ {entries.map((r,i)=><article key={r.at+i}>
+  <strong>{r.title}</strong>
+  <span className={r.outcome}>{labels30[r.outcome]}{r.next?' · '+fmt(r.next):''}</span>
+  <small>Geplant für {fmt(r.due)}</small>
+  <small>Erfasst am {berlin30.format(new Date(r.at))} · {r.actor||'Name nicht verfügbar'}</small>
+ </article>)}</details>
 }
