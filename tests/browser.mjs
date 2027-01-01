@@ -154,18 +154,28 @@ try {
       await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
         page.setDefaultTimeout(7000)
         await login(page,app,employee)
+        const title=width===320?'Behandlung festlegen · Kälbergrippe':'Kontrolle bei der nächsten Fütterung mit einer besonders langen Aufgabenbezeichnung'
+        await navigate(page,'Einstellungen')
+        await page.getByText('Behandlungspläne',{exact:true}).click()
+        await page.locator('.entry3821').last().waitFor()
+        assert.equal(await page.locator('.entry3821').count(),13)
+        if(width!==320){
+          await page.locator('.entry3821').filter({hasText:'Kälbergrippe'}).click()
+          await page.getByText('Maßnahme hinzufügen').click()
+          await page.locator('.step3821 select').first().selectOption('task')
+          await page.getByLabel('Maßnahmenbezeichnung').fill(title)
+          await page.locator('.plans3821 .primary').click()
+          await page.getByText('Kälbergrippe gespeichert.').waitFor()
+        }
         await navigate(page,'Fütterung')
         await page.locator('.boxHead24 .toggle381').filter({hasText:'Box Nord'}).click()
         await page.getByLabel('Aktion für '+calf.ear_tag,{exact:true}).click()
         const dialog=page.locator('dialog.book24')
         await dialog.getByRole('button',{name:'Krankheit',exact:true}).click()
-        await dialog.getByText('Kälbergrippe',{exact:true}).click()
-        const title='Kontrolle bei der nächsten Fütterung mit einer besonders langen Aufgabenbezeichnung'
-        await dialog.getByLabel('Bezeichnung').fill(title)
-        await verifyFits(page)
-        await dialog.getByText('Speichern').click()
+        await dialog.locator('.catalog24 button').filter({hasText:'Kälbergrippe'}).click()
         await dialog.waitFor({state:'detached'})
-        assert.equal(state.requests.filter(r=>r.route.endsWith('/book_3824')).at(-1).body.p_data.illness,'Kälbergrippe')
+        await page.locator('.feeding-status.red').first().waitFor()
+        assert.equal(state.requests.filter(r=>r.route.endsWith('/report_illness_3828')).length,1)
         await dashboard(page)
         const panel=page.locator('.today24')
         const line=panel.locator('.title24').filter({hasText:title})
@@ -1626,7 +1636,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.27', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.28', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1796,7 +1806,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-27'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-28'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

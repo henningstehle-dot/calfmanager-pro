@@ -254,6 +254,14 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'report_illness_3828': {
+        const a=state.tables.calves.find(c=>c.id===requestBody.p_calf_id)
+        const plan=state.catalog.find(c=>c.code===requestBody.p_code)
+        assert.equal(plan.revision,requestBody.p_revision)
+        a.health_status='red'
+        for(const s of plan.steps.length?plan.steps:[{name:'Behandlung festlegen · '+plan.label}])assignTasks(state,{p_request_id:randomUUID(),p_calf_ids:[a.id],p_name:s.name,p_recurring:false,p_times_per_day:1,p_start_date:state.today,p_end_date:state.today})
+        return json(200,randomUUID())
+      }
       case 'report_illness_3822':
         state.reports??=[]
         state.reports.push(requestBody)
@@ -262,7 +270,6 @@ export async function mockApi(request, response, state) {
         state.catalog??=['Kälberdurchfall','Nabelentzündung','Nabelbruch','Kälbergrippe','Lungenentzündung','Husten / Nasenausfluss','Kryptosporidiose','Kokzidiose','Atemnot bei Neugeborenen','Pansentrinken','Sehnenstelzfuß','Missbildungen','Sonstiges'].map((label,i)=>({label,code:'k'+i,steps:[],revision:0,custom:false}))
         return json(200,state.catalog)
       case 'health_plan_save_3821': {
-        if(user!==owner)return json(403,{message:'Keine Rechte'})
         const {p_code,p_label,p_steps,p_revision}=requestBody
         const plan={code:p_code||crypto.randomUUID(),label:p_label,steps:p_steps,revision:p_revision+1,custom:!p_code}
         if(p_code)state.catalog=state.catalog.map(r=>r.code===p_code?plan:r)

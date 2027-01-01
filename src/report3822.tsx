@@ -47,7 +47,7 @@ export function Report3822({client,farm,animal,close}:{client:SupabaseClient;far
     {!plan.steps.length&&<p>Kein Plan hinterlegt. Nur die Erkrankung wird im Profil gespeichert.</p>}
     {plan.steps.map((s,i)=>{
      const t=drugs[s.template]
-     return <article key={i}><small>{{task:'Aufgabe',check:'Nachkontrolle',treatment:'Behandlung'}[s.kind]}</small>
+     return <article key={i}><small>{{dose:'Behandlung',task:'Aufgabe',check:'Nachkontrolle',treatment:'Behandlung'}[s.kind]}</small>
       <strong>{s.kind==='treatment'?t?.name||'Vorlage fehlt':s.name}</strong>
       {t&&<div>{t.dose_359} {t.unit_359} je Anwendung<br/>{t.notes}</div>}
       <div>Ab {date(+s.offset)} · {s.days} {+s.days===1?'Tag':'Tage'} · {s.runs}× täglich</div>{s.note}</article>
