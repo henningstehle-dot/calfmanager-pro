@@ -56,7 +56,31 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_ROUTINE31_ONLY){
+  if(process.env.CM_PLAN32_ONLY){
+   state=makeFixture()
+   await withPage(browser,{...mobile,viewport:{width:360,height:850}},async page=>{
+    await login(page,app,employee)
+    assert.equal(await page.locator('.planning32').count(),0)
+    await navigate(page,'Aufgaben')
+    await page.getByRole('button',{name:'Geplante Aufgaben',exact:true}).click()
+    const f=page.locator('.book24')
+    await f.getByText('Aufgabe für Kälber').click()
+    await f.locator('.animals27 label').filter({hasText:calf.ear_tag}).first().click()
+    await f.locator('[name=name]').fill('Terminprüfung')
+    for(const n of [2,3,4]){
+     await f.getByText('In '+n+' Wochen').click()
+     assert.equal(await f.locator('[name=day]').inputValue(),dateOffset(initialDate,n*7))
+    }
+    await verifyFits(page)
+    await f.getByText('Speichern',{exact:true}).click()
+    await page.locator('.more32').click()
+    await page.getByText('Terminprüfung',{exact:true}).first().waitFor()
+    assert.ok(state.assignments.some(a=>a.calf_id===calf.id&&a.start_date===dateOffset(initialDate,28)&&!a.recurring))
+    await page.getByRole('button',{name:'Wiederkehrende Aufgaben',exact:true}).click()
+    await f.getByText('Betriebsaufgabe').click()
+    assert.equal(await f.getByText('Serie',{exact:true}).getAttribute('aria-pressed'),'true')
+   })
+  }else if(process.env.CM_ROUTINE31_ONLY){
    state=makeFixture()
    await withPage(browser,{...mobile,viewport:{width:360,height:850}},async page=>{
     await login(page,app,employee)
@@ -149,7 +173,7 @@ try {
       await dialog.waitFor({state:'detached'})
       assert.equal(state.requests.filter(r=>r.route.endsWith('/book_3824')).length,0)
       await navigate(page,'Aufgaben')
-      await page.locator('.farmPlus24').click()
+      await page.locator('.planning32 button').last().click();await page.getByRole('button',{name:'Betriebsaufgabe'}).click()
       await dialog.getByRole('heading',{name:'Betriebsaufgabe'}).waitFor()
     })
   }else if(process.env.CM_BOX26_ONLY){
@@ -493,7 +517,7 @@ try {
         await page.locator('.day388').waitFor()
         assert.equal(await page.locator('.hub3812').count(),0)
         assert.equal(await page.getByRole('button',{name:'Aufgabe anlegen'}).count(),0)
-        await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).click()
+        await page.locator('.planning32 button').first().click();await page.getByRole('button',{name:'Betriebsaufgabe',exact:true}).click()
         const form=page.locator('.book24')
         await form.getByText('Serie',{exact:true}).click()
         await form.getByText('7 Tage',{exact:true}).click()
@@ -1152,7 +1176,7 @@ try {
         await check('Dashboard');
         await navigate(page,'Aufgaben');
         await check('Aufgabenauswahl');
-        await page.locator('.farmPlus24').waitFor()
+        await page.locator('.planning32').waitFor()
         await check('Aufgaben');
         await dashboard(page);
         await page.locator('.skip24').focus();
@@ -1323,7 +1347,7 @@ try {
         assert.equal(await page.locator('.health-choice.selected').evaluate(e=>getComputedStyle(e).opacity),'1');
         await page.getByRole("dialog").getByRole("button",{name:"Schließen",exact:true}).first().click()
         await navigate(page,'Aufgaben')
-        await page.getByRole('button',{name:'Betriebsaufgabe'}).click()
+        await page.locator('.planning32 button').last().click();await page.getByRole('button',{name:'Betriebsaufgabe'}).click()
         const task=page.locator('.book24')
         await task.getByLabel('Bemerkung').fill('Kontrolle')
         await task.getByLabel('Schließen').click()
@@ -1699,7 +1723,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.31', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.32', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1869,7 +1893,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-31'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-32'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

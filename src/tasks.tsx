@@ -609,9 +609,10 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
     (pending.every(r=>r.source==='legacy'&&r.is_treatment&&r.treatment_batch&&r.event_id)&&new Set(pending.map(r=>r.calf_id)).size===pending.length))&&
     <button className="outline all3814" type="button" disabled={busy||!tasks.online||!tasks.available}
       aria-label={pending[0].name+' · Alle erledigen ('+pending.length+')'} onClick={()=>void complete(pending)}><Check size={17} aria-hidden="true"/> {pending[0].category==='planned'?'Alle bearbeiten':'Alle erledigen'} ({pending.length})</button>
+  const [later32,extend32]=useState(false)
   if(day) {
 
-    const groups=ordered(rows.filter(r=>r.category!=='completed'&&(dashboard?r.category!=='planned':r.due_date<=addTaskDays(tasks.today,13)))).flatMap(g=>{
+    const groups=ordered(rows.filter(r=>r.category!=='completed'&&(dashboard?r.category!=='planned':later32||r.due_date<=addTaskDays(tasks.today,13)))).flatMap(g=>{
       const byBox=new Map<string,FarmTask[]>()
       for(const row of g.members){const key=row.box_id||'';byBox.set(key,[...(byBox.get(key)||[]),row])}
       return [...byBox].map(([box,members])=>({id:g.id+box,first:members[0],members,box}))
@@ -626,7 +627,8 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
     const colors=new Map(dates.map((date,i)=>[date,(i-anchor)%2===0?'mint3816':'white3816']))
     return <div className="day388 agenda3815">
       {feedback && <p role={feedback.failed?'alert':'status'}>{feedback.text}</p>}
-      {!groups.length&&!tasks.loading&&<p>Keine offenen Aufgaben.</p>}
+      {!dashboard&&rows.some(r=>r.category==='planned'&&r.due_date>addTaskDays(tasks.today,13))&&<button type="button" className="outline more32" aria-expanded={later32} onClick={()=>extend32(!later32)}>{later32?'Nur nächste 14 Tage':'Spätere Termine einblenden'}</button>}
+      {!groups.length&&!tasks.loading&&<p>{dashboard?'Keine offenen Aufgaben.':'Keine offenen Aufgaben im angezeigten Zeitraum.'}</p>}
       {[...sections].map(([key,entries])=>{
         const head=entries[0],boxName=boxes.find(b=>b.id===head.box)?.name
         const wrap=head.members.length>1|| (!!boxName&&entries.length>1)

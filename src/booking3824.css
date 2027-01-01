@@ -45,3 +45,10 @@ dialog.book24[open]{margin:auto;padding:16px;border:0;border-radius:18px;color:#
 .book24 .animals27{max-height:29dvh;overflow:auto;background:#f3f8f4;border-radius:12px;padding:10px}
 .book24 .animals27 label{border-top:1px solid #dfeae3}
 .book24 header button{flex:none;min-height:44px;min-width:44px}
+.planning32{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px;margin-bottom:12px}
+body .planning32 button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:84px;white-space:normal;line-height:1.2;font-size:1rem;font-weight:700;color:white;border:0;border-radius:16px;background:linear-gradient(115deg,#18794e,#07563a);box-shadow:0 3px 8px #1937291c;padding:12px 6px}
+body .planning32 button+button{background:linear-gradient(115deg,#207978,#105360)}
+.planning32 button svg{width:24px;height:24px}
+.book24 .weeks32{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+body .book24 .weeks32 button{font-size:.87rem;white-space:normal;line-height:1.2;padding:6px 2px;min-height:46px}
+body .more32{width:100%;margin-bottom:10px}
