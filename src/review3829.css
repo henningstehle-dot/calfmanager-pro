@@ -1,0 +1,7 @@
+.result29[open],.course29{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
+.result29 [hidden]{display:none!important}
+.result29 :is(button,input){min-height:46px;white-space:normal;width:100%;min-width:0}
+.result29 .again29{background:#fff4d6;color:#664400}
+.result29 .more29{background:#fff1ef;color:#902c22}
+.course29{border-radius:14px;background:#edf7ef;padding:14px;margin:12px 0;color:#163f2f}
+.course29 small{display:block}

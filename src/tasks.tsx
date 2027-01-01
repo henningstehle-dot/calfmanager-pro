@@ -1,3 +1,4 @@
+import {review29,isCheck29,type Review29} from './review3829'
 import {groupKeys24} from './access3524'
 import {Save22,reason22,once19,explain19} from './quality3519'
 import {ask18,leave18} from './dialog3518'
@@ -555,15 +556,23 @@ function TaskRows({ dashboard, day, rows, tasks, boxes, onOpenCalf, visibleCateg
     } else if (!skip && first.is_treatment && !await ask18('Arzneimittel tatsächlich verabreicht? Datum, Uhrzeit und dein Benutzerkonto werden dokumentiert.')) {
       return;
     }
+    const decisions:Review29[]=[]
+    if(!skip)for(const r of items.filter(isCheck29)){
+      const answer=await review29(r,tasks.today)
+      if(!answer)return
+      decisions.push(answer)
+    }
+    const rest=skip?items:items.filter(r=>!isCheck29(r))
     locked.current = true;
     setBusy(true);
     setFeedback(undefined);
     try {
       let count=0
-      if(boxLabel){
-        const regular=items.filter(r=>r.source!=='farm'&&r.source!=='vaccination')
+      if(boxLabel||decisions.length){
+        const regular=rest.filter(r=>r.source!=='farm'&&r.source!=='vaccination')
         if(regular.length)count+=await tasks.complete(regular,skip)
-        for(const r of items)if(r.source==='farm'||r.source==='vaccination')count+=await tasks.complete([r],skip)
+        for(const r of rest)if(r.source==='farm'||r.source==='vaccination')count+=await tasks.complete([r],skip)
+        if(decisions.length)count+=await tasks.review(decisions)
       }else count=await tasks.complete(items,skip);
       setFeedback({ failed: false, text: skip ? (count ? 'Termin entfällt. Keine Durchführung erfasst.' : 'Liste aktualisiert.') : first.source === 'vaccination' ? 'Aufgabe abgehakt. Impfung separat im Profil dokumentieren.' : count ? `${count === 1 ? 'Durchführung' : `${count} Durchführungen`} erledigt.` : 'Die Aufgabenliste wurde aktualisiert.' });
     } catch (error) {

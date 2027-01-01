@@ -56,7 +56,29 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_MENU27_ONLY){
+  if(process.env.CM_REVIEW29_ONLY){
+   for(const [action,outcome,width] of [['Genesen','well',320],['Weitere Nachkontrolle','check',390],['Weitere Behandlung erforderlich','treat',820]]){
+    state=makeFixture()
+    state.tables.calf_events=[]
+    state.assignments=[{id:crypto.randomUUID(),group_id:crypto.randomUUID(),calf_id:calf.id,name:'Nachkontrolle · Test',recurring:false,times_per_day:1,start_date:initialDate}]
+    await withPage(browser,{...mobile,viewport:{width,height:900}},async page=>{
+     await login(page,app,employee)
+     const tick=page.locator('.today24 .tick388')
+     await tick.click()
+     const dlg=page.locator('.result29')
+     await dlg.getByText('Abbrechen').click()
+     assert.equal(state.requests.filter(r=>r.route.endsWith('/review_3829')).length,0)
+     await tick.click()
+     await dlg.getByText(action,{exact:true}).click()
+     if(outcome==='check')await dlg.getByText('Termin speichern').click()
+     await tick.waitFor({state:'detached'})
+     const [item]=state.requests.find(r=>r.route.endsWith('/review_3829')).body.p_items
+     assert.equal(item.outcome,outcome)
+     assert.equal(item.next,outcome==='check'?dateOffset(initialDate,1):null)
+     await verifyFits(page)
+    })
+   }
+  }else if(process.env.CM_MENU27_ONLY){
     state=makeFixture()
     await withPage(browser,{...mobile,viewport:{width:320,height:900}},async page=>{
       await login(page,app,owner)
@@ -1636,7 +1658,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.28', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.29', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1806,7 +1828,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-28'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-29'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

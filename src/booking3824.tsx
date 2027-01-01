@@ -7,7 +7,7 @@ import './booking3824.css'
 
 type Animal={id:string;ear_tag:string}
 export type Scope24={animals:Animal[];box?:string;label:string;farmWide?:boolean;group?:boolean}
-export function Booking24({client,farm,scope,close}:{client:SupabaseClient;farm:string;scope:Scope24;close:(saved:boolean,message?:string)=>void}){
+export function Booking24({client,farm,scope,close,ongoing=[]}:{ongoing?:string[];client:SupabaseClient;farm:string;scope:Scope24;close:(saved:boolean,message?:string)=>void}){
  const ref=useRef<HTMLDialogElement>(null),pending=useRef(false)
  const [discard,ask]=useState(false)
  const dirty=useRef(false)
@@ -68,6 +68,7 @@ export function Booking24({client,farm,scope,close}:{client:SupabaseClient;farm:
  }
  return <dialog ref={ref} className="book24" aria-labelledby="booktitle" onCancel={e=>{e.preventDefault();cancel()}}>
  <header><strong>{scope.label}</strong><button className="outline" aria-label="Schließen" disabled={busy} type="button" onClick={cancel}>×</button></header>
+ {(medical||selecting)&&ids.some(id=>ongoing.includes(id))&&<p role="alert">Bereits offene Gaben für {scope.animals.filter(a=>ids.includes(a.id)&&ongoing.includes(a.id)).map(a=>a.ear_tag).join(', ')}. Vor einer weiteren Planung prüfen.</p>}
  <h2 id="booktitle">{selecting?'Krankheit auswählen':scope.farmWide?'Betriebsaufgabe':choices.find(c=>c.id===kind)?.name||'Was möchtest du erfassen?'}</h2>
  {discard&&<div className="pair24"><button className="outline" onClick={()=>ask(false)}>Weiter bearbeiten</button><button className="primary" onClick={()=>close(false)}>Verwerfen</button></div>}
  {!kind?<div className="catalog24 choices27">{choices.map(({id,name,Icon})=><button type="button" className="outline" key={id} onClick={()=>{change(id);show(id==='task');warn('')}}><Icon aria-hidden="true"/><span>{name}</span><ChevronRight aria-hidden="true"/></button>)}</div>:selecting?<div className="catalog24">

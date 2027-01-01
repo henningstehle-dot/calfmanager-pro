@@ -1,0 +1,7 @@
+# CalfManager Pro · 3.8.29
+1. Auf dem Stand 3.8.28 zuerst supabase/migration_3_8_29.sql in Supabase ausführen. Die Migration ergänzt das Ergebnisprotokoll, die Abschlussfunktion und die Ampelprüfung beim Abschluss von Gaben.
+2. Projekt über GitHub Desktop übernehmen, Android neu bauen und iPhone-Web-App neu öffnen. Beide Geräte auf 3.8.29 prüfen.
+3. Im Testbetrieb einen Fall mit geplanter Gabe und verknüpfter Nachkontrolle anlegen. Im Profil unter Übersicht den Behandlungsstand prüfen. Bei offener zugehöriger Kontrolle und ohne weitere Erkrankung wechselt Rot nach Abschluss der letzten Gabe auf Gelb.
+4. Über Aufgaben eine Nachkontrolle abhaken. Genesen schließt nur den verknüpften Fall. Ohne eindeutige Zuordnung bleiben offene Fälle bestehen. Weitere Nachkontrolle benötigt einen neuen Termin. Weitere Behandlung erforderlich erzeugt eine Aufgabe zur Festlegung der Behandlung. Keine automatische neue Gabe.
+5. Als Mitarbeiter und Betriebsleitung prüfen, ob der Abschluss auf beiden Geräten sichtbar wird. Bei Sammelabschlüssen wird das Ergebnis je Kontrolle abgefragt. Bei einem Verbindungsfehler vor erneutem Bestätigen aktualisieren, da unterschiedliche Aufgabenarten getrennt gespeichert werden.
+Die Warnung vor offenen Gaben beruht auf den geladenen Aufgaben. Sie ersetzt keine Prüfung gleichartiger, separat angelegter Behandlungen. Das bisherige manuelle Gesundmelden im Profil bleibt unverändert.

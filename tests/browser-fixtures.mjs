@@ -254,6 +254,15 @@ export async function mockApi(request, response, state) {
     const rpc = pathname.split('/').at(-1);
     if (requestBody?.p_farm_id && !farmIds.includes(requestBody.p_farm_id)) return json(403, { message: 'Kein Betriebszugriff' });
     switch (rpc) {
+      case 'review_3829': {
+        for(const r of requestBody.p_items){
+         const a=state.assignments.find(a=>a.id===r.assignment_id)
+         assert.ok(a && a.calf_id===r.calf_id)
+         a.ended=true
+         state.tables.calves.find(c=>c.id===a.calf_id).health_status={well:'green',check:'yellow',treat:'red'}[r.outcome]
+        }
+        return json(200,requestBody.p_items.length)
+      }
       case 'report_illness_3828': {
         const a=state.tables.calves.find(c=>c.id===requestBody.p_calf_id)
         const plan=state.catalog.find(c=>c.code===requestBody.p_code)

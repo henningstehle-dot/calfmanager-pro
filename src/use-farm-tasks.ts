@@ -1,3 +1,4 @@
+import type {Review29} from './review3829'
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { readSnapshot, saveSnapshot } from './offline';
@@ -17,6 +18,7 @@ export function useFarmTasks(
   farmId: string | undefined,
   online: boolean,
   userId?: string,
+  syncHealth?:()=>void,
 ) {
   const scope = farmId && userId ? `${userId}:${farmId}` : '';
   const cacheKey = farmId ? `__tasks__:${farmId}` : '';
@@ -174,6 +176,16 @@ export function useFarmTasks(
     return Number(data);
   }
 
+  async function review(items:Review29[]){
+    const {db,farmId}=assertWrite()
+    const {data,error}=await db.rpc('review_3829',{p_farm:farmId,p_items:items.map(({row,outcome,next})=>({
+      source:row.source,calf_id:row.calf_id,event_id:row.event_id,assignment_id:row.assignment_id,due_date:row.due_date,occurrence:row.occurrence,outcome,next
+    }))})
+    if(error||data!==items.length)throw Error(error?taskError(error):'Ergebnis nicht bestätigt.')
+    recordChange();syncHealth?.()
+    return Number(data)
+  }
+
   async function complete(rows: FarmTask[],skip=false) {
     const future=rows[0].category==='planned'
     const options=future?{p_skip:skip}:{}
@@ -212,6 +224,7 @@ export function useFarmTasks(
       })),
     });
     if (error) throw new Error(taskError(error));
+    if(rows.some(r=>r.is_treatment))syncHealth?.()
     const keys = new Set(rows.map(taskKey));
     recordChange(row => row.category === 'completed' || !keys.has(taskKey(row)));
     return Number(data);
@@ -270,7 +283,7 @@ export function useFarmTasks(
     refresh,
     refreshTemplates,
     create,
-    complete,
+    complete,review,
     end,
     history: async (before?: {completed_at:string;order_id:string;due_date:string;occurrence:number}) => { const {db,farmId}=assertWrite(); const {data,error}=await db.rpc('farm_work_history_page_340',{p_farm_id:farmId,p_before:before?.completed_at??null,p_order:before?.order_id??null,p_due:before?.due_date??null,p_occurrence:before?.occurrence??null}); if(error) throw new Error(taskError(error)); if(activeScope.current!==scope) throw new Error('Betrieb gewechselt.'); return data as {order_id:string;name:string;due_date:string;occurrence:number;completed_at:string;completed_by_name:string}[]; },
     saveTemplate,
