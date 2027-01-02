@@ -1,4 +1,4 @@
-const CACHE='calfmanager-shell-v3-8-34';
+const CACHE='calfmanager-shell-v3-8-35';
 const PRECACHE_ASSETS = [];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(async cache => {

@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {Pin,Plus,Stethoscope,ChevronDown} from 'lucide-react'
 import type {SupabaseClient} from '@supabase/supabase-js'
-import {dateInFarmTime} from './task-model'
+import {addTaskDays,dateInFarmTime} from './task-model'
 import './extra3834.css'
 
 type Props={client:SupabaseClient;farm:string}
@@ -44,8 +44,9 @@ export function Notes34({client,farm,close}:{close:()=>void}&Props){
  {!rows.length&&!error&&<p>Noch keine Notizen im Betrieb.</p>}</>}
  {error&&<p role="alert">{error}</p>}</Sheet>
 }
-type Visit={id:string;day:string;diagnosis:string;meds:{name:string;dose:number;unit:string}[]}
-export function Vet34({client,farm,calf,birth,active,online,history=false}:Props&{calf:string;birth:string;active:boolean;online:boolean;history?:boolean}){
+type Visit={id:string;day:string;diagnosis:string;meds:{name:string;dose:number;unit:string;start?:string;days?:number;runs?:number}[];review_on?:string|null}
+export function Vet34({onReview,client,farm,calf,birth,active,online,history=false}:Props&{calf:string;birth:string;active:boolean;online:boolean;history?:boolean;onReview?:()=>void}){
+ const [review,plan]=useState(false)
  const [rows,set]=useState<Visit[]>([]),[show,open]=useState(false),[ids,fields]=useState([0]),[busy,lock]=useState(false),[error,warn]=useState('')
  const dirty=useRef(false)
  useEffect(()=>{
@@ -56,27 +57,32 @@ export function Vet34({client,farm,calf,birth,active,online,history=false}:Props
  },[farm,calf,client,online,show])
  function back(){if(!busy&&(!dirty.current||window.confirm('Eingaben verwerfen?')))open(false)}
  return <section className="vet34">
- {!history&&active&&<button type="button" className="primary" disabled={!online} onClick={()=>{dirty.current=false;fields([0]);open(true)}}><Stethoscope/>Tierarztbehandlung<Plus/></button>}
+ {!history&&active&&<button type="button" className="primary" disabled={!online} onClick={()=>{dirty.current=false;fields([0]);plan(false);warn('');open(true)}}><Stethoscope/>Tierarztbehandlung<Plus/></button>}
  {!show&&error&&<small role="alert">{error}</small>}
- {!!rows.length&&<details open={history}><summary>Tierarztbehandlungen ({rows.length})</summary>{rows.map(v=><article key={v.id}><strong>{v.day.split('-').reverse().join('.')} · {v.diagnosis||'Tierarztbehandlung'}</strong>{v.meds.map((m,i)=><div key={i}>{m.name} · {m.dose.toLocaleString('de-DE',{maximumSignificantDigits:15})} {m.unit}</div>)}</article>)}</details>}
+ {!!rows.length&&<details open={history}><summary>Tierarztbehandlungen ({rows.length})</summary>{rows.map(v=><article key={v.id}><strong>{v.day.split('-').reverse().join('.')} · {v.diagnosis||'Tierarztbehandlung'}</strong>{v.meds.map((m,i)=><div key={i}>{m.name} · {m.dose.toLocaleString('de-DE',{maximumSignificantDigits:15})} {m.unit}{m.start&&m.days&&m.runs&&<div><small>Ab {m.start.split('-').reverse().join('.')} · {m.days} {m.days===1?'Tag':'Tage'} · {m.runs}× täglich</small></div>}</div>)}{v.review_on&&<small>Nachkontrolle geplant für {v.review_on.split('-').reverse().join('.')}</small>}</article>)}</details>}
  {show&&<Sheet title="Tierarztbehandlung" close={back}><form onChange={()=>dirty.current=true} onSubmit={async e=>{
  e.preventDefault();e.stopPropagation();if(busy)return
- const f=new FormData(e.currentTarget),meds=ids.map(i=>({name:String(f.get('med'+i)).trim(),dose:Number(f.get('dose'+i)),unit:String(f.get('unit'+i))}))
+ const f=new FormData(e.currentTarget),meds=ids.map(i=>({name:String(f.get('med'+i)).trim(),dose:Number(f.get('dose'+i)),unit:String(f.get('unit'+i)),start:String(f.get('start'+i)),days:Number(f.get('days'+i)),runs:Number(f.get('runs'+i))}))
  if(meds.some(m=>!m.name||!(m.dose>0)))return warn('Bitte Medikament und Menge prüfen.')
  lock(true)
  try{
- const {error}=await client.from('vet_visits_3834').insert({farm_id:farm,calf_id:calf,day:f.get('day'),diagnosis:String(f.get('diagnosis')).trim(),meds})
+ const {error}=await client.from('vet_visits_3834').insert({farm_id:farm,calf_id:calf,day:f.get('day'),review_on:review?f.get("review"):null,diagnosis:String(f.get('diagnosis')).trim(),meds})
  if(error)return warn('Speichern nicht bestätigt. Bitte Eingaben und Verbindung prüfen.')
- warn('');open(false)
+ warn('');open(false);if(review)onReview?.()
  }finally{lock(false)}
  }}>
  <label>Datum<input type="date" name="day" required min={birth} max={dateInFarmTime()} defaultValue={dateInFarmTime()}/></label>
  <label>Diagnose (optional)<input name="diagnosis" maxLength={300}/></label>
  {ids.map(i=><article key={i}><label>Medikament<input required name={'med'+i} maxLength={100}/></label>
- <div className="pair24"><label>Menge<input type="number" step="any" min="0.000001" inputMode="decimal" required name={'dose'+i}/></label><label>Einheit<select name={'unit'+i} required defaultValue=""><option value="">Wählen</option>{['ml','mg','g','Stück','I.E.'].map(u=><option key={u}>{u}</option>)}</select></label></div>
+ <div className="pair24"><label>Menge je Gabe<input type="number" step="any" min="0.000001" inputMode="decimal" required name={'dose'+i}/></label><label>Einheit<select name={'unit'+i} required defaultValue=""><option value="">Wählen</option>{['ml','mg','g','Stück','I.E.'].map(u=><option key={u}>{u}</option>)}</select></label></div>
+ <label>Beginn<input type="date" name={'start'+i} min={birth} required defaultValue={dateInFarmTime()}/></label>
+ <div className="pair24"><label>Dauer in Tagen<input type="number" inputMode="numeric" name={'days'+i} required min="1" max="90" step="1" defaultValue="1"/></label>
+ <label>Gaben pro Tag<input type="number" inputMode="numeric" name={'runs'+i} required min="1" max="6" step="1" defaultValue="1"/></label></div>
  {ids.length>1&&<button type="button" className="outline" onClick={()=>fields(ids.filter(n=>n!==i))}>Entfernen</button>}</article>)}
- <button type="button" className="outline" onClick={()=>fields([...ids,Math.max(...ids)+1])}><Plus/>Weiteres Medikament</button>
- <small>Nur im Kälberprofil. Es entstehen keine Aufgaben.</small>
+ <button type="button" className="outline" onClick={()=>fields([...ids,Math.max(...ids)+1])}><Plus/>Weiteres Medikament hinzufügen</button>
+ <label className="row34"><input type="checkbox" checked={review} onChange={e=>plan(e.target.checked)}/>Nachkontrolle planen</label>
+ {review&&<label>Kontrolltermin<input type="date" name="review" required min={dateInFarmTime()} defaultValue={addTaskDays(dateInFarmTime(),1)}/></label>}
+ <small>Die Gaben werden im Profil dokumentiert. Sie erzeugen keine täglichen Aufgaben.</small>
  {error&&<p role="alert">{error}</p>}<button className="primary" disabled={busy}>Behandlung speichern</button></form></Sheet>}
  </section>
 }

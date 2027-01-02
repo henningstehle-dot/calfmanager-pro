@@ -91,10 +91,17 @@ try {
      await f.locator('[name=unit'+i+']').selectOption('g')
     }
     await verifyFits(page)
+    await f.locator('[name=days1]').fill('3')
+    await f.locator('[name=runs1]').fill('2')
+    await f.getByLabel('Nachkontrolle planen').check()
     await f.getByText('Behandlung speichern').click()
     await page.locator('.vet34 summary').click()
     await page.locator('.vet34').getByText('Test 1 · 1 g').waitFor()
-    assert.equal(state.tables.vet_visits_3834[0].meds.length,2)
+    const visit=state.tables.vet_visits_3834[0]
+    assert.equal(visit.meds.length,2)
+    assert.deepEqual(visit.meds.map(m=>[m.start,m.days,m.runs]),[[initialDate,1,1],[initialDate,3,2]])
+    assert.equal(visit.review_on,switchingDay)
+    await page.locator('.vet34').getByText(/3 Tage · 2× täglich/).waitFor()
     assert.equal(state.requests.filter(r=>r.route.endsWith('/book_3824')).length,1)
    })
   }else if(process.env.CM_COMBO33_ONLY){
@@ -1814,7 +1821,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.34', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.35', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1984,7 +1991,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-34'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-35'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);
