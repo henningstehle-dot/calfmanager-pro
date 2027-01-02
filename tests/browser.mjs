@@ -1716,6 +1716,7 @@ async function groupAssignment(page, title, start, failFirst = false) {
   await page.getByRole('button',{name:'Gruppenaufgabe Box Nord'}).click()
   const form=page.locator('.book24')
   await form.getByRole('button',{name:'Nachkontrolle'}).click()
+  await form.locator('.picker34 details summary').filter({hasText:'Box Nord'}).click()
   const individual=form.getByLabel(secondCalf.ear_tag)
   assert.ok(await individual.isChecked())
   await individual.uncheck()
