@@ -1,0 +1,19 @@
+body .app.farmer-app .mobile-nav button span{font-size:clamp(9px,2.7vw,14px)}
+body .farmer-app .planning32 button:only-child{grid-column:1/-1;min-height:60px;flex-direction:row;gap:12px;padding:12px;line-height:1.3}
+.vet34{grid-column:1/-1;margin-block:8px;min-width:0}
+body .vet34>button{width:100%;background:linear-gradient(110deg,#197775,#105360);justify-content:space-between;min-height:50px}
+.sheet34 article,.vet34 article{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere;border-radius:12px;background:#edf6f0;padding:12px;margin:6px 0}
+.sheet34 article p{margin:0;white-space:pre-wrap}
+.tools34,.group34 summary{display:flex;align-items:center;justify-content:space-between;gap:5px}
+body dialog.book24 .row34{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 8px;cursor:pointer;overflow-wrap:anywhere;font-size:.95rem;margin:0}
+body dialog.book24 :is(.row34,.group34) input[type=checkbox]{appearance:auto;width:21px;height:21px;min-height:21px;flex:none;margin:0;accent-color:#125882}
+body .book24 .picker34 .animals27{padding:0;max-height:34dvh;border-radius:10px}
+.row34:nth-child(even){background:white}
+.row34 b{margin-left:auto}
+.row34:has(:checked),.group34:has(>input:checked){background:#d6eafe;box-shadow:inset 4px 0 #125882}
+.group34{position:relative;background:#bce2ce;padding:0 8px}
+.group34>input{position:absolute;top:12px;left:8px}
+body .book24 .group34 summary{background:transparent;padding:0;cursor:pointer;min-height:46px;padding-left:33px;overflow-wrap:anywhere;font-weight:bold}
+.group34 details{margin:0;border:0;padding:0;background:transparent}
+.group34 details[open] svg{transform:rotate(180deg)}
+body .sheet34 :is(input,textarea,select){min-width:0;max-width:100%}

@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 const suites=[
+ ['Notizen und Tierarztbehandlung','TEAM34'],
  ['Kombinationsplan und Vorgaben','COMBO33'],
  ['Terminplanung','PLAN32'],
  ['Wiederkehrende Aufgaben','ROUTINE31'],

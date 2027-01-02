@@ -5,7 +5,7 @@ body .farmer-app .gear388[aria-current]{background:#ffffff30}
  body .app.farmer-app .farmer-sidebar{display:none!important}
  body .app.farmer-app .farmer-content{width:100%;margin:0;min-width:0}
  body .app.farmer-app .main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
- body .app.farmer-app .mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));bottom:0;left:0;right:0;background:white;z-index:7;border-top:1px solid #dfe7df;padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:0}
+ body .app.farmer-app .mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));bottom:0;left:0;right:0;background:white;z-index:7;border-top:1px solid #dfe7df;padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:0}
  body .app.farmer-app .mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0;min-height:54px;font-size:clamp(10px,2.95vw,14px);background:white;color:#234136;border:0;border-bottom:3px solid transparent}
  body .app.farmer-app .mobile-nav button.active{background:#edf5e9;color:#07572e;border-bottom-color:#176d3b}
  .farmer-app .farmer-toolbar{display:grid;grid-template-columns:1fr minmax(0,42%);align-items:center}

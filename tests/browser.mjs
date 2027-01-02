@@ -56,7 +56,48 @@ try {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const desktop = { viewport: { width: 1366, height: 900 } };
 
-  if(process.env.CM_COMBO33_ONLY){
+  if(process.env.CM_TEAM34_ONLY){
+   state=makeFixture()
+   await withPage(browser,{...mobile,viewport:{width:320,height:820}},async page=>{
+    page.setDefaultTimeout(6000)
+    await login(page,app,employee)
+    await page.locator('.mobile-nav button').last().click()
+    const f=page.locator('.sheet34')
+    await f.getByText('Neue Notiz').click()
+    await f.locator('textarea').fill('Übergabe')
+    await f.getByText('Speichern').click()
+    await f.locator('article p').getByText('Übergabe').waitFor()
+    await f.getByLabel('Schließen').click()
+    await navigate(page,'Aufgaben')
+    await page.locator('.planning32 button').click()
+    const b=page.locator('.book24')
+    await b.getByText('Impfung',{exact:true}).click()
+    await b.getByText('Ohne Tierbezug').click()
+    assert.equal(await b.locator('.animals27,[name=dose]').count(),0)
+    await b.locator('[name=name]').fill('Termin')
+    await b.getByText('In 2 Wochen').click()
+    await b.getByText('Speichern').click()
+    await b.waitFor({state:'detached'})
+    assert.equal(state.lastBooking34.kind,'farm')
+    assert.deepEqual(state.lastBooking34.ids,[])
+    await navigate(page,'Fütterung')
+    await page.locator('.boxHead24 .toggle381').filter({hasText:'Box Nord'}).click()
+    await page.getByRole('button',{name:calf.ear_tag,exact:true}).first().click()
+    await page.locator('.vet34>button').click()
+    await f.getByText('Weiteres Medikament').click()
+    for(const i of [0,1]){
+     await f.locator('[name=med'+i+']').fill('Test '+i)
+     await f.locator('[name=dose'+i+']').fill('1')
+     await f.locator('[name=unit'+i+']').selectOption('g')
+    }
+    await verifyFits(page)
+    await f.getByText('Behandlung speichern').click()
+    await page.locator('.vet34 summary').click()
+    await page.locator('.vet34').getByText('Test 1 · 1 g').waitFor()
+    assert.equal(state.tables.vet_visits_3834[0].meds.length,2)
+    assert.equal(state.requests.filter(r=>r.route.endsWith('/book_3824')).length,1)
+   })
+  }else if(process.env.CM_COMBO33_ONLY){
    state=makeFixture()
    const case33=crypto.randomUUID()
    state.tables.calf_events=['Test A','Test B'].map(name=>({...state.tables.calf_events[0],kind:'task',task_status:'open',calf_id:calf.id,id:crypto.randomUUID(),group_id:crypto.randomUUID(),case33,diagnosis33:'Testfall',due_date:initialDate,details:'[BEHANDLUNG:'+legacyTemplate.id+'] '+name}))
@@ -108,9 +149,10 @@ try {
     await login(page,app,employee)
     assert.equal(await page.locator('.planning32').count(),0)
     await navigate(page,'Aufgaben')
-    await page.getByRole('button',{name:'Geplante Aufgaben',exact:true}).click()
+    await page.getByRole('button',{name:'Geplante oder wiederkehrende Aufgaben',exact:true}).click()
     const f=page.locator('.book24')
     await f.getByText('Aufgabe für Kälber').click()
+    await f.locator('.group34 summary').first().click()
     await f.locator('.animals27 label').filter({hasText:calf.ear_tag}).first().click()
     await f.locator('[name=name]').fill('Terminprüfung')
     for(const n of [2,3,4]){
@@ -122,8 +164,9 @@ try {
     await page.locator('.more32').click()
     await page.getByText('Terminprüfung',{exact:true}).first().waitFor()
     assert.ok(state.assignments.some(a=>a.calf_id===calf.id&&a.start_date===dateOffset(initialDate,28)&&!a.recurring))
-    await page.getByRole('button',{name:'Wiederkehrende Aufgaben',exact:true}).click()
+    await page.getByRole('button',{name:'Geplante oder wiederkehrende Aufgaben',exact:true}).click()
     await f.getByText('Betriebsaufgabe').click()
+    await f.getByText('Serie',{exact:true}).click()
     assert.equal(await f.getByText('Serie',{exact:true}).getAttribute('aria-pressed'),'true')
    })
   }else if(process.env.CM_ROUTINE31_ONLY){
@@ -546,7 +589,8 @@ try {
       if(width===320)state.tables.farm_treatment_templates_320=[]
       await withPage(browser,{...mobile,viewport:{width,height:844}},async page=>{
         await login(page,app,owner)
-        assert.equal(await page.locator('.mobile-nav button:visible').count(),5)
+        assert.equal(await page.locator('.mobile-nav button:visible').count(),6)
+        assert.equal(await page.locator(".mobile-nav button:visible").evaluateAll(nodes=>new Set(nodes.map(n=>n.offsetTop)).size),1)
         assert.deepEqual(await page.locator('.dashboard-primary-grid .navigation-tile-name').allTextContents(),['Fütterung','Aufgaben','Kalb anlegen'])
         await page.screenshot({path:'/tmp/home389-'+width+'.png'})
         await page.locator('.dashboard-primary-grid button').filter({hasText:'Aufgaben'}).click()
@@ -1424,7 +1468,7 @@ try {
     await withPage(browser, desktop, async (employeePage) => {
       await login(employeePage, app, employee);
       await navigate(employeePage, 'Einstellungen');
-      await employeePage.getByRole('heading', { name: 'Betriebseinstellungen', exact: true }).waitFor();
+      await employeePage.getByRole('heading', { name: 'Einstellungen', exact: true }).waitFor();
       assert.equal(await employeePage.getByRole('button', { name: 'Vorlage anlegen', exact: true }).isVisible(), false);
       await dashboard(employeePage);
       await assertDueCount(employeePage, 1);
@@ -1769,7 +1813,7 @@ async function verifyFeedingStatus(browser, mobile, app) {
 
   await withPage(browser, mobile, async page => {
     await login(page, app, owner);
-    await page.getByText('VERSION 3.8.33', { exact: true }).waitFor({state:'attached'});
+    await page.getByText('VERSION 3.8.34', { exact: true }).waitFor({state:'attached'});
     await openFeeding(page);
     await picker(page, calf).selectOption('yellow');
     await expectStatus(page, calf, 'yellow');
@@ -1939,7 +1983,7 @@ async function feedingAndMat(page) {
 async function offlineWeight(page, context) {
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const cacheNames = await page.evaluate(() => caches.keys());
-  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-33'));
+  assert.ok(cacheNames.includes('calfmanager-shell-v3-8-34'));
   assert.ok(!cacheNames.includes('calfmanager-shell-v3-2-1'));
   await dashboard(page);
   await context.setOffline(true);

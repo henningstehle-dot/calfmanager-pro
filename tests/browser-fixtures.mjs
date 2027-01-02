@@ -62,7 +62,7 @@ export function makeFixture() {
       farms: [farm], calves: structuredClone([calf, secondCalf, unboxedCalf, archivedCalf]),
       calf_events: [legacyTask, { ...legacyTask, id: randomUUID(), calf_id: archivedCalf.id, details: 'Archivierte Aufgabe' }],
       farm_boxes: boxes, calf_feeding_rounds: [], calf_box_moves: [],
-      calf_health_cases: [], calf_vaccinations: [], routine_defaults_3833: [], routine_names_3831: [], calf_followups: [], calf_treatments: [], farm_medicines: [],
+      calf_health_cases: [], calf_vaccinations: [], vet_visits_3834: [],team_notes_3834: [],routine_defaults_3833: [], routine_names_3831: [], calf_followups: [], calf_treatments: [], farm_medicines: [],
       farm_milk_curves: [{ id: randomUUID(), farm_id: farm.id, name: 'Tränkekurve', breed: calf.breed,
         sex: calf.sex, milk_type: 'whole', grams_per_liter: 140, feedings_per_day: 2,
         points: [{ day: 0, liters: 7 }, { day: 1000, liters: 7 }] }],
@@ -410,7 +410,7 @@ export async function mockApi(request, response, state) {
         return json(200,{id})
       }
       case 'book_3824': {
-        const d=requestBody.p_data
+        const d=requestBody.p_data;state.lastBooking34=d
         if(state.failNextGroup&&d.ids.length>1){state.failNextGroup=false;return json(400,{code:'P0001',message:'Testfehler bei der Gruppenaufgabe'})}
         if(d.kind==='treatment'){
           assert.equal(d.name,legacyTemplate.name)
@@ -514,7 +514,7 @@ export async function mockApi(request, response, state) {
       }
       const conflictKeys = searchParams.get('on_conflict')?.split(',');
       const existing = conflictKeys && rows.find(row => conflictKeys.every(key => row[key] === requestBody[key]));
-      const defaults = table === 'farm_treatment_templates_320' ? {archived_359:false} : table === 'farm_task_templates_322' ? { active: true } : {};
+      const defaults = table==='team_notes_3834'?{author:'Test',created_at:new Date().toISOString()}:table === 'farm_treatment_templates_320' ? {archived_359:false} : table === 'farm_task_templates_322' ? { active: true } : {};
       const item = existing ?? { id: randomUUID(), ...defaults, ...requestBody };
       if (!existing) rows.push(item);
       else if (!request.headers.prefer?.includes('ignore-duplicates')) Object.assign(item, requestBody);
